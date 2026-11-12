@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
@@ -58,10 +59,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: "ENCLOSURE",
     divisionName: "ENCLOSURE",
     description: "High-performance acoustic enclosures and modular power plant packages built for extreme environments.",
-    themeColor: "#0c6428", // Forest Green from branding
-    gradientLight: "#158c3a",
-    gradientDark: "#063d17",
-    bgLightColor: "#e7f6ec", // Soft crisp light emerald/forest tint
+    themeColor: "#0e6b7c", // Deep Teal — distinct from Storage's green
+    gradientLight: "#148a9c",
+    gradientDark: "#06434f",
+    bgLightColor: "#e8f4f6", // Soft light teal tint
     mainProduct: {
       image: "/images/enclosure.png",
       alt: "Four Lines acoustic modular power generator enclosure",
@@ -86,11 +87,78 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 const AUTOPLAY_DURATION = 6500;
+// SSR/initial paint values. After mount, GSAP is the only thing that writes the
+// gradient stops and section background, so React must never re-write them.
+const INITIAL_SLIDE = HERO_SLIDES[0];
+// One optimized image variant per slide, shared by the stage and the thumbnails,
+// so the thumbnail that grows into the stage is already the full-size picture.
+const PRODUCT_SIZES = "(max-width: 768px) 95vw, (max-width: 1200px) 85vw, 1100px";
+
+// Drop shadows of the stage and thumbnail pictures (must match the Tailwind
+// classes below). Filters scale with the FLIP transform, so during a flight the
+// shadow is counter-tweened to stay visually continuous.
+const STAGE_SHADOW = { y: 24, blur: 38, alpha: 0.28 };
+const THUMB_SHADOW = { y: 8, blur: 16, alpha: 0.35 };
+const dropShadow = (y: number, blur: number, alpha: number) =>
+  `drop-shadow(0px ${y}px ${blur}px rgba(0,0,0,${alpha}))`;
+
+// The divisions form a ring in slide order. The thumbnail row shows the next
+// three; picking one k steps ahead rotates the ring by k, the shape by k steps,
+// and the row by k slots. Three steps forward is taken as one step back.
+const SLIDE_COUNT = HERO_SLIDES.length;
+const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
+
+// Thumbnail row for a given active slide: the next three in ring order.
+function ringAfter(index: number) {
+  return Array.from({ length: SLIDE_COUNT - 1 }, (_, k) => (index + k + 1) % SLIDE_COUNT);
+}
+
+// Signed number of ring steps from `from` to `to`, taking the shorter way.
+function ringSteps(from: number, to: number) {
+  const forward = (to - from + SLIDE_COUNT) % SLIDE_COUNT;
+  return forward > SLIDE_COUNT / 2 ? forward - SLIDE_COUNT : forward;
+}
+
+// Per-product scale so the four pictures carry similar visual weight on stage.
+function stageScaleClass(id: string) {
+  switch (id) {
+    case "storage":
+      return "scale-[1.26] sm:scale-[1.36]";
+    case "enclosure":
+      return "scale-[1.25] sm:scale-[1.35]";
+    case "rental":
+      return "scale-[1.28] sm:scale-[1.38]";
+    default:
+      return "scale-100";
+  }
+}
+
+// Rendered size of an object-contain image inside a box, given the image aspect (w/h).
+function containedSize(boxW: number, boxH: number, aspect: number) {
+  return boxW / boxH > aspect ? { w: boxH * aspect, h: boxH } : { w: boxW, h: boxW / aspect };
+}
+
+// Transform for the element now occupying `to` so that it appears where `from` was:
+// uniform scale from the contained image widths, translation between box centres.
+function flipFrom(from: DOMRect, to: DOMRect, aspect: number) {
+  const a = containedSize(from.width, from.height, aspect);
+  const b = containedSize(to.width, to.height, aspect);
+  return {
+    x: from.left + from.width / 2 - (to.left + to.width / 2),
+    y: from.top + from.height / 2 - (to.top + to.height / 2),
+    scale: a.w / b.w,
+  };
+}
+
+function imageAspect(box: HTMLElement | undefined, fallback: DOMRect) {
+  const img = box?.querySelector("img");
+  return img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : fallback.width / fallback.height;
+}
 
 export default function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [activeProductImage, setActiveProductImage] = useState<string>(HERO_SLIDES[0].mainProduct.image);
-  const [activeProductName, setActiveProductName] = useState<string>(HERO_SLIDES[0].mainProduct.name);
+  // Title/description lag the swap so the old text can fade out first.
+  const [textIndex, setTextIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -101,197 +169,270 @@ export default function HeroSection() {
   const gradStopLightRef = useRef<SVGStopElement>(null);
   const gradStopMidRef = useRef<SVGStopElement>(null);
   const gradStopDarkRef = useRef<SVGStopElement>(null);
+  const stageLayerRef = useRef<HTMLDivElement>(null);
   const productContainerRef = useRef<HTMLDivElement>(null);
+  const stageFlipRef = useRef<HTMLDivElement>(null);
+  const stageBoxRefs = useRef(new Map<string, HTMLDivElement>());
+  const thumbBoxRefs = useRef(new Map<string, HTMLDivElement>());
   const titleRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
-  const thumbnailsRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+  const transitioningRef = useRef(false);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  // Cumulative target angle of the coloured shape. Absolute targets mean an
+  // interrupted turn can never leave the shape off the 90° grid.
+  const shapeAngleRef = useRef(0);
 
-  const activeSlide = HERO_SLIDES[currentIndex];
+  const textSlide = HERO_SLIDES[textIndex];
+  // The three inactive slides, left → right, as shown in the thumbnail row.
+  const queue = ringAfter(currentIndex);
 
-  // ── CLOCKWISE ROTATING COLOR SECTION (Image remains clean & stable) ──
+  // ── SLIDE TRANSITION ─────────────────────────────────────────────
+  // One master timeline. The React swap happens synchronously at t=0 so the
+  // stage and thumbnail row can be measured before and after it; everything
+  // else (shape, colours, text) rides on the same timeline.
   const goToSlide = useCallback(
-    (newIndex: number, direction: 1 | -1 = 1) => {
-      if (isTransitioning || newIndex === currentIndex) return;
+    (nextIndex: number) => {
+      if (transitioningRef.current || nextIndex === currentIndex) return;
+      if (nextIndex < 0 || nextIndex >= SLIDE_COUNT) return;
 
-      setIsTransitioning(true);
-      const nextSlideData = HERO_SLIDES[newIndex];
-
+      const shapeEl = shapeContainerRef.current;
       const productEl = productContainerRef.current;
-      const shapeContainerEl = shapeContainerRef.current;
-      const textEls = [titleRef.current, descRef.current].filter(Boolean);
-      const thumbsEl = thumbnailsRef.current;
+      const titleEl = titleRef.current;
+      const descEl = descRef.current;
+      const titleChars = () =>
+        titleEl ? Array.from(titleEl.querySelectorAll<HTMLElement>("[data-title-char]")) : [];
+      const sectionEl = sectionRef.current;
+      const stopLight = gradStopLightRef.current;
+      const stopMid = gradStopMidRef.current;
+      const stopDark = gradStopDarkRef.current;
+      const next = HERO_SLIDES[nextIndex];
+      const steps = ringSteps(currentIndex, nextIndex); // ±1 or ±2
+      const d = steps > 0 ? 1 : -1;
+      const queue = ringAfter(currentIndex);
+      const nextQueue = ringAfter(nextIndex);
+      const rest = queue.filter((i) => i !== nextIndex);
 
-      // ── OUTGOING TIMELINE ──────────────────────────────────────────
-      const tlOut = gsap.timeline({
-        onComplete: () => {
-          setCurrentIndex(newIndex);
-          setActiveProductImage(nextSlideData.mainProduct.image);
-          setActiveProductName(nextSlideData.mainProduct.name);
+      transitioningRef.current = true;
+      setIsTransitioning(true);
 
-          // ── INCOMING TIMELINE ──────────────────────────────────────
-          requestAnimationFrame(() => {
-            const tlIn = gsap.timeline({
-              onComplete: () => setIsTransitioning(false),
-            });
+      // Stop any hover-tilt tween so it can't fight the timeline.
+      if (productEl) {
+        gsap.killTweensOf(productEl);
+        gsap.set(productEl, { rotateX: 0, rotateY: 0, scale: 1 });
+      }
+      tlRef.current?.kill();
 
-            // 1. CLOCKWISE SWEEP ON COLOR SECTION (Organic Curved Shape)
-            // Entering from -28° and rotating clockwise to 0° with fluid deceleration
-            if (shapeContainerEl) {
-              tlIn.fromTo(
-                shapeContainerEl,
-                {
-                  rotate: direction > 0 ? -28 : 28,
-                  scale: 1.04,
-                },
-                {
-                  rotate: 0,
-                  scale: 1,
-                  duration: 0.9,
-                  ease: "power3.out",
-                },
-                0
-              );
-            }
+      // FIRST: where everything is now (tilt already reset, so the rects are clean).
+      const current = HERO_SLIDES[currentIndex];
+      const stageBoxBefore = stageBoxRefs.current.get(current.id);
+      const stageRect = stageBoxBefore?.getBoundingClientRect();
+      const outgoingAspect = stageRect ? imageAspect(stageBoxBefore, stageRect) : 1;
+      const thumbRects = new Map<string, DOMRect>();
+      let incomingAspect = 1;
+      for (const i of queue) {
+        const id = HERO_SLIDES[i].id;
+        const box = thumbBoxRefs.current.get(id);
+        if (!box) continue;
+        const r = box.getBoundingClientRect();
+        thumbRects.set(id, r);
+        if (i === nextIndex) incomingAspect = imageAspect(box, r);
+      }
 
-            // Dynamic color stops morphing to new division palette
-            if (gradStopLightRef.current) {
-              tlIn.to(gradStopLightRef.current, { stopColor: nextSlideData.gradientLight, duration: 0.85, ease: "power2.out" }, 0);
-            }
-            if (gradStopMidRef.current) {
-              tlIn.to(gradStopMidRef.current, { stopColor: nextSlideData.themeColor, duration: 0.85, ease: "power2.out" }, 0);
-            }
-            if (gradStopDarkRef.current) {
-              tlIn.to(gradStopDarkRef.current, { stopColor: nextSlideData.gradientDark, duration: 0.85, ease: "power2.out" }, 0);
-            }
-
-            // Animate section background to the new division's light tint
-            if (sectionRef.current) {
-              tlIn.to(
-                sectionRef.current,
-                { backgroundColor: nextSlideData.bgLightColor, duration: 0.85, ease: "power2.out" },
-                0
-              );
-            }
-
-            // 2. PRODUCT IMAGE: NOT ROTATING — stable, clean fade & scale in
-            if (productEl) {
-              tlIn.fromTo(
-                productEl,
-                {
-                  opacity: 0,
-                  scale: 0.94,
-                  y: direction > 0 ? 18 : -18,
-                  rotateY: 0,
-                  rotateX: 0,
-                  rotateZ: 0,
-                },
-                {
-                  opacity: 1,
-                  scale: 1,
-                  y: 0,
-                  rotateY: 0,
-                  rotateX: 0,
-                  rotateZ: 0,
-                  duration: 0.65,
-                  ease: "power3.out",
-                },
-                0.08
-              );
-            }
-
-            // 3. TEXT ENTRANCE ON WHITE SIDE
-            if (textEls.length > 0) {
-              tlIn.fromTo(
-                textEls,
-                {
-                  y: direction > 0 ? 18 : -18,
-                  opacity: 0,
-                },
-                {
-                  y: 0,
-                  opacity: 1,
-                  duration: 0.55,
-                  stagger: 0.05,
-                  ease: "power3.out",
-                },
-                0.12
-              );
-            }
-
-            // 4. THUMBNAILS ENTRANCE
-            if (thumbsEl) {
-              tlIn.fromTo(
-                thumbsEl,
-                { opacity: 0, y: 12 },
-                { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
-                0.18
-              );
-            }
-          });
-        },
+      // Swap the stage and the row now; the timeline animates from the old layout.
+      flushSync(() => {
+        setCurrentIndex(nextIndex);
       });
 
-      // 1. CLOCKWISE ROTATION ON COLOR SECTION (Outgoing)
-      // Rotates clockwise from 0° -> +22° as it exits
-      if (shapeContainerEl) {
-        tlOut.to(
-          shapeContainerEl,
-          {
-            rotate: direction > 0 ? 22 : -22,
-            scale: 0.96,
-            duration: 0.38,
-            ease: "power2.in",
-          },
+      // LAST: where everything is after the swap.
+      const newStageRect = stageBoxRefs.current.get(next.id)?.getBoundingClientRect();
+      const newThumbRects = new Map<string, DOMRect>();
+      for (const i of nextQueue) {
+        const id = HERO_SLIDES[i].id;
+        const box = thumbBoxRefs.current.get(id);
+        if (box) newThumbRects.set(id, box.getBoundingClientRect());
+      }
+
+      const SPIN = 1.0 + 0.15 * (Math.abs(steps) - 1); // seconds — a little longer for a half turn
+      const UNLOCK_AT = 1.05; // seconds — flight has landed; clicks are accepted again
+      const TYPE_AT = 0.95; // seconds — the title starts typing once the product has arrived
+      const CHAR_EVERY = 0.055; // seconds per typed character
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (stageLayerRef.current) gsap.set(stageLayerRef.current, { zIndex: 10 });
+          transitioningRef.current = false;
+          setIsTransitioning(false);
+        },
+      });
+      tlRef.current = tl;
+
+      // Unlock as soon as the flight has landed; the title may still be typing.
+      // A new pick kills this timeline and starts from whatever is on screen.
+      tl.call(
+        () => {
+          if (stageLayerRef.current) gsap.set(stageLayerRef.current, { zIndex: 10 });
+          transitioningRef.current = false;
+          setIsTransitioning(false);
+        },
+        [],
+        UNLOCK_AT
+      );
+
+      // ── Hand-off: thumbnail grows into the stage, product shrinks into the row ──
+      // Every fromTo here uses immediateRender so the inverted start is painted
+      // on this very frame; otherwise the incoming product flashes full-size.
+      const stageFlip = stageFlipRef.current;
+      const thumbFrom = thumbRects.get(next.id);
+      if (stageLayerRef.current) gsap.set(stageLayerRef.current, { zIndex: 25 }); // above the row in flight
+      if (stageFlip && thumbFrom && newStageRect) {
+        const inv = flipFrom(thumbFrom, newStageRect, incomingAspect);
+        tl.fromTo(
+          stageFlip,
+          inv,
+          { x: 0, y: 0, scale: 1, duration: 0.9, ease: "power3.inOut", immediateRender: true },
+          0.05
+        );
+        // A slight tilt on the way up, in the direction of travel.
+        tl.to(
+          stageFlip,
+          { keyframes: [{ rotation: 4 * d, duration: 0.4, ease: "sine.in" }, { rotation: 0, duration: 0.5, ease: "sine.out" }] },
+          0.05
+        );
+        // The incoming picture keeps its static stage shadow: animating a filter
+        // on a stage-sized image re-rasterises it every frame (measured 25 ms
+        // frames), and at thumbnail scale the difference is a few pixels.
+      }
+      const outgoingBox = thumbBoxRefs.current.get(current.id);
+      const outgoingTo = newThumbRects.get(current.id);
+      if (outgoingBox && stageRect && outgoingTo) {
+        const inv = flipFrom(stageRect, outgoingTo, outgoingAspect);
+        tl.fromTo(
+          outgoingBox,
+          inv,
+          { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut", immediateRender: true },
           0
+        );
+        tl.to(
+          outgoingBox,
+          { keyframes: [{ rotation: -6 * d, duration: 0.35, ease: "sine.in" }, { rotation: 0, duration: 0.45, ease: "sine.out" }] },
+          0
+        );
+        // Start with the stage's shadow (pre-scaled), end with the thumbnail's own.
+        const outImg = outgoingBox.querySelector("img");
+        if (outImg) {
+          tl.fromTo(
+            outImg,
+            { filter: dropShadow(STAGE_SHADOW.y / inv.scale, STAGE_SHADOW.blur / inv.scale, STAGE_SHADOW.alpha) },
+            {
+              filter: dropShadow(THUMB_SHADOW.y, THUMB_SHADOW.blur, THUMB_SHADOW.alpha),
+              duration: 0.8,
+              ease: "power3.inOut",
+              immediateRender: true,
+              clearProps: "filter",
+            },
+            0
+          );
+        }
+        const label = outgoingBox.parentElement?.querySelector<HTMLElement>("[data-thumb-label]");
+        if (label) {
+          tl.fromTo(
+            label,
+            { opacity: 0 },
+            { opacity: 0.9, duration: 0.4, immediateRender: true, clearProps: "opacity" },
+            0.45
+          );
+        }
+      }
+      // The two thumbnails that stay slide across to their new slots — picture
+      // and label together, since the button itself was re-ordered at the swap.
+      for (const i of rest) {
+        const id = HERO_SLIDES[i].id;
+        const box = thumbBoxRefs.current.get(id);
+        const before = thumbRects.get(id);
+        const after = newThumbRects.get(id);
+        if (!box || !before || !after) continue;
+        const dx = before.left - after.left;
+        if (Math.abs(dx) < 0.5) continue;
+        const label = box.parentElement?.querySelector<HTMLElement>("[data-thumb-label]");
+        // Ease in and out so they start from rest (no lurch) and settle softly,
+        // and swing a little on the way, like a wheel turning with the shape.
+        tl.fromTo(
+          [box, label].filter(Boolean),
+          { x: dx },
+          { x: 0, duration: 0.65, ease: "power2.inOut", immediateRender: true },
+          0.05
+        );
+        tl.to(
+          box,
+          {
+            keyframes: [
+              { rotation: dx > 0 ? -10 : 10, scale: 0.94, duration: 0.32, ease: "sine.in" },
+              { rotation: 0, scale: 1, duration: 0.33, ease: "sine.out" },
+            ],
+          },
+          0.05
         );
       }
 
-      // 2. PRODUCT IMAGE: NOT ROTATING — clean fade & scale out
-      if (productEl) {
-        tlOut.to(
-          productEl,
-          {
-            opacity: 0,
-            scale: 0.95,
-            y: direction > 0 ? -16 : 16,
-            rotateY: 0,
-            rotateX: 0,
-            rotateZ: 0,
-            duration: 0.32,
-            ease: "power2.in",
-          },
-          0
-        );
+      // ── Shape: a quarter turn per ring step — clockwise going forward,
+      //    counter-clockwise going back — so every division rests at its own
+      //    angle (index × 90°) however it was reached. The target is absolute and
+      //    cumulative, so an interrupted turn still lands on the grid.
+      shapeAngleRef.current += steps * SHAPE_STEP_DEG;
+      if (shapeEl) {
+        tl.to(shapeEl, { rotation: shapeAngleRef.current, duration: SPIN, ease: "power2.inOut" }, 0);
+        tl.to(shapeEl, { scale: 0.94, duration: SPIN / 2, ease: "sine.inOut" }, 0);
+        tl.to(shapeEl, { scale: 1, duration: SPIN / 2, ease: "sine.inOut" }, SPIN / 2);
       }
 
-      // 3. TEXT EXIT
-      if (textEls.length > 0) {
-        tlOut.to(
-          textEls,
-          {
-            y: direction > 0 ? -12 : 12,
-            opacity: 0,
-            duration: 0.28,
-            stagger: 0.02,
-            ease: "power2.in",
-          },
+      // ── Colour morph — centred on mid-spin, when the shape is furthest from home
+      const colour = { duration: 0.5, ease: "power2.inOut" } as const;
+      if (stopLight) tl.to(stopLight, { stopColor: next.gradientLight, ...colour }, 0.25);
+      if (stopMid) tl.to(stopMid, { stopColor: next.themeColor, ...colour }, 0.25);
+      if (stopDark) tl.to(stopDark, { stopColor: next.gradientDark, ...colour }, 0.25);
+      if (sectionEl) tl.to(sectionEl, { backgroundColor: next.bgLightColor, ...colour }, 0.25);
+
+      // ── Text: the old title's characters drop out one by one from the end, the
+      //    copy swaps while hidden, then the new title types itself in over the
+      //    arrived product (each character rises in); description follows.
+      const oldChars = titleChars();
+      if (oldChars.length) {
+        tl.to(
+          oldChars,
+          { opacity: 0, y: -14, duration: 0.22, stagger: { each: 0.02, from: "end" }, ease: "power2.in" },
           0
         );
       }
+      if (descEl) tl.to(descEl, { opacity: 0, y: -10 * d, duration: 0.25, ease: "power2.in" }, 0);
+      tl.call(
+        () => {
+          // Commit synchronously, then hide the new characters before this frame paints.
+          flushSync(() => setTextIndex(nextIndex));
+          const chars = titleChars();
+          gsap.set(chars, { opacity: 0, y: 16 });
+          if (descEl) gsap.set(descEl, { opacity: 0, y: 12 });
+          const CHAR_IN = 0.3;
+          if (chars.length) {
+            tl.to(chars, { opacity: 1, y: 0, duration: CHAR_IN, stagger: CHAR_EVERY, ease: "power3.out" }, TYPE_AT);
+          }
+          const typeEnd = TYPE_AT + chars.length * CHAR_EVERY + CHAR_IN;
+          if (descEl) tl.to(descEl, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, typeEnd - 0.25);
+        },
+        [],
+        0.3
+      );
     },
-    [currentIndex, isTransitioning]
+    [currentIndex]
   );
 
-  const nextSlide = useCallback(() => {
-    const nextIdx = (currentIndex + 1) % HERO_SLIDES.length;
-    goToSlide(nextIdx, 1);
-  }, [currentIndex, goToSlide]);
-
-  const prevSlide = useCallback(() => {
-    const prevIdx = (currentIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
-    goToSlide(prevIdx, -1);
-  }, [currentIndex, goToSlide]);
+  // "Next" takes the left-most thumbnail; the current product joins the right end.
+  const nextSlide = useCallback(() => goToSlide((currentIndex + 1) % SLIDE_COUNT), [currentIndex, goToSlide]);
+  // "Previous" brings the right-most back up; the current product joins the left end.
+  const prevSlide = useCallback(
+    () => goToSlide((currentIndex - 1 + SLIDE_COUNT) % SLIDE_COUNT),
+    [currentIndex, goToSlide]
+  );
 
   // Autoplay loop
   useEffect(() => {
@@ -301,6 +442,18 @@ export default function HeroSection() {
     }, AUTOPLAY_DURATION);
     return () => clearInterval(timer);
   }, [isPaused, nextSlide]);
+
+  // Kill an in-flight transition on unmount (or Fast Refresh) so its callbacks
+  // can't fire, and release the guard so the carousel isn't left disabled.
+  useEffect(() => {
+    const stageLayer = stageLayerRef.current;
+    return () => {
+      tlRef.current?.kill();
+      tlRef.current = null;
+      transitioningRef.current = false;
+      if (stageLayer) gsap.set(stageLayer, { zIndex: 10 });
+    };
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
@@ -333,7 +486,7 @@ export default function HeroSection() {
     const xPercent = (e.clientX - rect.left) / rect.width - 0.5;
     const yPercent = (e.clientY - rect.top) / rect.height - 0.5;
 
-    if (!isTransitioning && productContainerRef.current) {
+    if (!transitioningRef.current && productContainerRef.current) {
       gsap.to(productContainerRef.current, {
         rotateY: xPercent * 10,
         rotateX: -yPercent * 8,
@@ -346,7 +499,7 @@ export default function HeroSection() {
 
   const handleMouseLeave = () => {
     setIsPaused(false);
-    if (productContainerRef.current) {
+    if (!transitioningRef.current && productContainerRef.current) {
       gsap.to(productContainerRef.current, {
         rotateY: 0,
         rotateX: 0,
@@ -368,8 +521,8 @@ export default function HeroSection() {
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none transition-colors duration-700"
-      style={{ backgroundColor: activeSlide.bgLightColor }}
+      className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none"
+      style={{ backgroundColor: INITIAL_SLIDE.bgLightColor }}
     >
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)
@@ -385,13 +538,32 @@ export default function HeroSection() {
         aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none z-1  transform-gpu will-change-transform"
         style={{
-          transformOrigin: "75% 52%",
+          // Pivot on the pebble's own centre (its visual centroid sits at the right edge, ~66% down)
+          // so the full turn spins in place and the colour stays on the right.
+          transformOrigin: "100% 66%",
         }}
       >
+        {/* Shadow on its own static layer: it never repaints, so the blur is
+            rasterised once. Putting a drop-shadow filter on the gradient SVG
+            made the browser re-blur the whole viewport every frame of the
+            colour morph (measured 58 ms frames). */}
         <svg
           viewBox="0 0 1000 1000"
           preserveAspectRatio="none"
-          className="w-full h-full drop-shadow-[-22px_0_45px_rgba(0,0,0,0.18)] overflow-visible"
+          className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+          style={{ filter: "blur(22px)", transform: "translateX(-22px)", opacity: 0.18, willChange: "transform" }}
+        >
+          <g transform="translate(750, 500) scale(1.22) translate(-750, -500)">
+            <path
+              d="M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 C 615 760, 555 480, 553 285 C 545 220, 575 150, 630 130 Z"
+              fill="#000"
+            />
+          </g>
+        </svg>
+        <svg
+          viewBox="0 0 1000 1000"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full overflow-visible"
         >
           <defs>
             {/* Dynamic theme gradient with depth stops */}
@@ -399,17 +571,17 @@ export default function HeroSection() {
               <stop
                 ref={gradStopLightRef}
                 offset="0%"
-                stopColor={activeSlide.gradientLight}
+                stopColor={INITIAL_SLIDE.gradientLight}
               />
               <stop
                 ref={gradStopMidRef}
                 offset="50%"
-                stopColor={activeSlide.themeColor}
+                stopColor={INITIAL_SLIDE.themeColor}
               />
               <stop
                 ref={gradStopDarkRef}
                 offset="100%"
-                stopColor={activeSlide.gradientDark}
+                stopColor={INITIAL_SLIDE.gradientDark}
               />
             </linearGradient>
 
@@ -440,25 +612,62 @@ export default function HeroSection() {
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. "FOUR LINES" WATERMARK — 70% width, centered, static
+          2. "FOUR LINES" WATERMARK — centred on the stage, static
           ───────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
-        className="absolute top-[30%] left-1/2 -translate-x-1/2 w-[95%] text-center pointer-events-none select-none overflow-hidden"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] text-center pointer-events-none select-none"
         style={{ zIndex: 2 }}
       >
+        {/* Embossed watermark, letter by letter: every glyph is its own span with
+            its own highlight edge and shadows, so each letter reads as a raised
+            block (its shadow falls onto the next letter and the gaps stay clean)
+            instead of one soft halo around the whole word. The translucent white
+            fill lightens the coloured shape where the word crosses it. */}
         <span
-          className="font-handel block leading-[0.88] uppercase select-none w-full"
-          style={{
-            fontSize: "clamp(5rem, 10vw, 200px)",
-            letterSpacing: "0.05em",
-            color: "rgba(175,178,185,0.52)",
-            WebkitTextStroke: "1px rgba(110,115,130,0.16)",
-            textShadow: "0 2px 40px rgba(0,0,0,0.06), 0 1px 0 rgba(255,255,255,0.15)",
-            mixBlendMode: "multiply",
-          }}
+          className="font-handel block leading-[0.88] uppercase select-none w-full whitespace-nowrap"
+          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em" }}
         >
-          FOUR LINES
+          {"FOUR LINES".split("").map((ch, i) => (
+            // Two layers per glyph that read as one soft form: an edge layer
+            // (transparent glyph carrying the soft rim + shadows) and a face
+            // layer shaded light→dim along the same light direction, so the face
+            // flows into its edge instead of sitting on it like a flat plate.
+            // The whole letter is softened a touch so no boundary is crisp.
+            <span
+              key={i}
+              className="relative inline-block"
+              style={ch === " " ? { width: "0.22em" } : { filter: "blur(0.4px)" }}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  color: "transparent",
+                  textShadow: [
+                    "-1px -1px 1px rgba(255,255,255,0.45)",
+                    "0 2px 3px rgba(15,23,42,0.10)",
+                    "6px 8px 14px rgba(15,23,42,0.26)",
+                    "14px 18px 34px rgba(15,23,42,0.14)",
+                  ].join(", "),
+                }}
+              >
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+              <span
+                className="relative"
+                style={{
+                  color: "transparent",
+                  backgroundImage:
+                    "linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.6) 100%)",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                }}
+              >
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+            </span>
+          ))}
         </span>
       </div>
 
@@ -477,7 +686,7 @@ export default function HeroSection() {
           return (
             <button
               key={slide.id}
-              onClick={() => goToSlide(sIdx, sIdx > currentIndex ? 1 : -1)}
+              onClick={() => goToSlide(sIdx)}
               disabled={isTransitioning}
               aria-current={isCurrent ? "true" : undefined}
               className={`relative text-left transition-all duration-300 pb-1.5 w-fit cursor-pointer select-none group ${isCurrent
@@ -509,34 +718,47 @@ export default function HeroSection() {
       </nav>
 
       {/* ─────────────────────────────────────────────────────────────
-          4. MAIN CENTRAL 3D PRODUCT ROTATING STAGE (Spanning Center)
-             - Centered naturally across both white and colored zones
-             - Dynamic scale per product to balance visual weight across divisions
+          4. MAIN CENTRAL 3D PRODUCT STAGE (Spanning Center)
+             - All four products stay mounted (stacked); only the active one is visible,
+               so the picture that flies up from the row is already decoded
+             - stageFlipRef carries the flight transform; each slide box carries its
+               own visual-weight scale and is what gets measured
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-8" style={{ zIndex: 10 }}>
+      <div
+        ref={stageLayerRef}
+        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-8"
+        style={{ zIndex: 10 }}
+      >
         <div
           ref={productContainerRef}
           className="relative w-[86vw] max-w-[940px] h-[44vh] sm:h-[50vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
           style={{ perspective: 1200, transformStyle: "preserve-3d" }}
         >
-          <div
-            className={`relative w-full h-full transition-transform duration-500 ease-out ${activeSlide.id === "storage"
-                ? "scale-[1.26] sm:scale-[1.36]"
-                : activeSlide.id === "enclosure"
-                  ? "scale-[1.25] sm:scale-[1.35]"
-                  : activeSlide.id === "rental"
-                    ? "scale-[1.28] sm:scale-[1.38]"
-                    : "scale-100"
-              }`}
-          >
-            <Image
-              src={activeProductImage}
-              alt={activeProductName}
-              fill
-              priority
-              sizes="(max-width: 768px) 95vw, (max-width: 1200px) 85vw, 1100px"
-              className="object-contain object-center drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)]"
-            />
+          <div ref={stageFlipRef} className="relative w-full h-full will-change-transform">
+            {HERO_SLIDES.map((slide, sIdx) => {
+              const isActive = sIdx === currentIndex;
+              return (
+                <div
+                  key={slide.id}
+                  ref={(el) => {
+                    if (el) stageBoxRefs.current.set(slide.id, el);
+                    else stageBoxRefs.current.delete(slide.id);
+                  }}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 ${stageScaleClass(slide.id)}`}
+                  style={{ opacity: isActive ? 1 : 0 }}
+                >
+                  <Image
+                    src={slide.mainProduct.image}
+                    alt={isActive ? slide.mainProduct.name : ""}
+                    fill
+                    priority={sIdx === 0}
+                    sizes={PRODUCT_SIZES}
+                    className="object-contain object-center drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)]"
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -549,48 +771,62 @@ export default function HeroSection() {
       <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 left-8 sm:left-14 lg:left-24 z-20 max-w-[360px] sm:max-w-md pointer-events-auto">
         <h1
           ref={titleRef}
-          className="font-secondary text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm"
+          aria-label={textSlide.title}
+          className="font-secondary text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
         >
-          {activeSlide.title}
+          {/* One span per character so the title can type itself in; keyed by
+              slide so a swap mounts fresh nodes that are hidden before paint. */}
+          {textSlide.title.split("").map((ch, i) => (
+            <span key={`${textSlide.id}-${i}`} data-title-char aria-hidden="true" className="inline-block">
+              {ch}
+            </span>
+          ))}
         </h1>
 
         <p
           ref={descRef}
           className="font-secondary text-xs sm:text-sm text-gray-500 font-medium max-w-xs sm:max-w-sm mt-3 leading-relaxed select-none"
         >
-          {activeSlide.description}
+          {textSlide.description}
         </p>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          6. BOTTOM-RIGHT 3 OTHER DIVISIONS (Dynamic Floating Items)
-             - Displays the other 3 divisions with clean floating product & label
-             - Clicking any item triggers dynamic transition to that division
+          6. BOTTOM-RIGHT THUMBNAIL RING (the 3 inactive divisions)
+             - Ring order: the next three divisions after the active one
+             - The image box (thumbBoxRefs) carries the flight transform and has no
+               CSS transitions of its own; hover effects stay on the button and img
           ───────────────────────────────────────────────────────────── */}
-      <div
-        ref={thumbnailsRef}
-        className="absolute bottom-10 sm:bottom-14 lg:bottom-16 right-8 sm:right-14 lg:right-24 z-20 flex items-end gap-5 sm:gap-8 pointer-events-auto"
-      >
-        {HERO_SLIDES.map((otherSlide, sIdx) => {
-          if (sIdx === currentIndex) return null; // Show only the other 3 sections
+      <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 right-8 sm:right-14 lg:right-24 z-20 flex items-end gap-5 sm:gap-8 pointer-events-auto">
+        {queue.map((qIdx) => {
+          const otherSlide = HERO_SLIDES[qIdx];
           return (
             <button
               key={otherSlide.id}
-              onClick={() => goToSlide(sIdx, sIdx > currentIndex ? 1 : -1)}
+              onClick={() => goToSlide(qIdx)}
               disabled={isTransitioning}
               aria-label={`Switch to ${otherSlide.divisionName} division`}
               className="flex flex-col items-center p-1.5 transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer group"
             >
-              <div className="relative w-20 h-14 sm:w-28 sm:h-18">
+              <div
+                ref={(el) => {
+                  if (el) thumbBoxRefs.current.set(otherSlide.id, el);
+                  else thumbBoxRefs.current.delete(otherSlide.id);
+                }}
+                className="relative w-20 h-14 sm:w-28 sm:h-18 will-change-transform"
+              >
                 <Image
                   src={otherSlide.mainProduct.image}
                   alt={otherSlide.mainProduct.name}
                   fill
-                  sizes="140px"
+                  sizes={PRODUCT_SIZES}
                   className="object-contain object-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <span className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100">
+              <span
+                data-thumb-label
+                className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100"
+              >
                 {otherSlide.divisionName}
               </span>
             </button>
@@ -629,7 +865,7 @@ export default function HeroSection() {
           return (
             <button
               key={slide.id}
-              onClick={() => goToSlide(sIdx, sIdx > currentIndex ? 1 : -1)}
+              onClick={() => goToSlide(sIdx)}
               disabled={isTransitioning}
               aria-label={`Go to ${slide.divisionName}`}
               className={`h-1.5 rounded-full transition-all duration-300 ${isCurrent ? "w-8" : "w-2.5 opacity-40"

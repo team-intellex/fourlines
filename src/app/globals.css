@@ -1,18 +1,15 @@
 @import "tailwindcss";
 
-/* ─── Handel Gothic BT — local font for the "FOUR LINES" watermark ─── */
+/* ─── Handel Gothic BT — local font for the "FOUR LINES" watermark ───
+   HandelGo.ttf is the "HandelGothic BT" cut (byte-identical to the file in
+   handelgothic-bt.zip). It is the only cut used, at every weight, so the
+   watermark and any other .font-handel text never fall back to a different
+   Handel Gothic. (HandelGothic Regular.ttf, a non-BT cut, is intentionally
+   not referenced.) */
 @font-face {
   font-family: "HandelGothic";
   src: url("/fonts/HandelGo.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "HandelGothic";
-  src: url("/fonts/HandelGothic%20Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }

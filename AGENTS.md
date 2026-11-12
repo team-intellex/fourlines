@@ -31,10 +31,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Icons**: `lucide-react`.
 
 ## 3. Commands
-- **Dev Server**: `npm run dev` (starts Next.js Turbopack dev server)
-- **Production Build**: `npm run build`
-- **Lint**: `npm run lint` (ESLint 9 + Next.js core web vitals + TypeScript)
-- **Type Check**: `npx tsc --noEmit`
+- **Dev Server**: `pnpm dev` (starts Next.js Turbopack dev server)
+- **Production Build**: `pnpm build`
+- **Lint**: `pnpm lint` (ESLint 9 + Next.js core web vitals + TypeScript)
+- **Type Check**: `pnpm exec tsc --noEmit`
 
 ## 4. Project Architecture & Map
 ```
@@ -77,7 +77,7 @@ public/
 - Never import `@studio-freight/lenis` (use `lenis`).
 - Never introduce generic UI component libraries (shadcn, MUI) that clash with the bespoke "Cinematic Industrial" aesthetic.
 - Never remove the Next.js agent rules comment block at the top of this file.
-- Always verify changes with `npx tsc --noEmit` and `npm run lint`.
+- Always verify changes with `pnpm exec tsc --noEmit` and `pnpm lint`.
 
 ## 7. Canonical Component Pattern
 ```tsx

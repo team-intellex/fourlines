@@ -5,10 +5,10 @@ All project guidelines, tech stack specifications, commands, and rules are maint
 ## Quick Reference
 - **Stack**: Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4 (`@theme`), GSAP, `lenis`.
 - **Commands**:
-  - Dev: `npm run dev`
-  - Build: `npm run build`
-  - Lint: `npm run lint`
-  - Type Check: `npx tsc --noEmit`
+  - Dev: `pnpm dev`
+  - Build: `pnpm build`
+  - Lint: `pnpm lint`
+  - Type Check: `pnpm exec tsc --noEmit`
 - **Key Rules**:
   - Always add `"use client";` to interactive/animated components.
   - Filter `null` refs before animating with GSAP: `targets.filter(Boolean)`.
