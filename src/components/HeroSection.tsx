@@ -12,11 +12,12 @@ interface HeroSlide {
   id: string;
   title: string;
   divisionName: string;
+  /** True when the card colour is light enough that white labels on it fail. */
+  lightCard?: boolean;
   description: string;
   themeColor: string; // The signature division color
   gradientLight: string;
   gradientDark: string;
-  bgLightColor: string; // Dynamic background tint for each division
   mainProduct: {
     image: string;
     alt: string;
@@ -30,10 +31,9 @@ const HERO_SLIDES: HeroSlide[] = [
     title: "MOBILITY",
     divisionName: "MOBILITY",
     description: "Heavy-duty commercial trailers, tippers, and specialized transport systems engineered for GCC terrain.",
-    themeColor: "#1b1464", // Deep Midnight Indigo from brand reference
-    gradientLight: "#2d239c",
-    gradientDark: "#100b40",
-    bgLightColor: "#edf1fb", // Soft cool light indigo/blue tint
+    themeColor: "#250c78", // Brand sheet: Mobility indigo
+    gradientLight: "#3519a6",
+    gradientDark: "#170748",
     mainProduct: {
       image: "/images/equipment_original.png",
       alt: "Four Lines heavy tipper and tank semi-trailer",
@@ -45,10 +45,10 @@ const HERO_SLIDES: HeroSlide[] = [
     title: "STORAGE",
     divisionName: "STORAGE",
     description: "Safe and efficient transport solutions for liquid, gas and chemical products.",
-    themeColor: "#17632F", // User exact dark-green
-    gradientLight: "#228b43",
-    gradientDark: "#0d401e",
-    bgLightColor: "#eaf5ee", // Soft fresh light sage green tint
+    themeColor: "#cbe635", // Brand sheet: Storage lime
+    lightCard: true,
+    gradientLight: "#dcf24a",
+    gradientDark: "#a9c21c",
     mainProduct: {
       image: "/images/storage1.png",
       alt: "Four Lines custom storage tank and fuel dispensing unit",
@@ -60,10 +60,9 @@ const HERO_SLIDES: HeroSlide[] = [
     title: "ENCLOSURE",
     divisionName: "ENCLOSURE",
     description: "High-performance acoustic enclosures and modular power plant packages built for extreme environments.",
-    themeColor: "#0e6b7c", // Deep Teal — distinct from Storage's green
-    gradientLight: "#148a9c",
-    gradientDark: "#06434f",
-    bgLightColor: "#e8f4f6", // Soft light teal tint
+    themeColor: "#0b7328", // Brand sheet: Enclosure green
+    gradientLight: "#119636",
+    gradientDark: "#064d1a",
     mainProduct: {
       image: "/images/enclosure.png",
       alt: "Four Lines acoustic modular power generator enclosure",
@@ -75,10 +74,9 @@ const HERO_SLIDES: HeroSlide[] = [
     title: "RENTAL",
     divisionName: "RENTAL",
     description: "Comprehensive fleet rental solutions, ISO tanks, and heavy equipment for immediate deployment.",
-    themeColor: "#e8590c", // Industrial Orange from branding
-    gradientLight: "#ff6f22",
-    gradientDark: "#a83a00",
-    bgLightColor: "#fff1e8", // Soft warm light apricot/peach tint
+    themeColor: "#ec642a", // Brand sheet: Rental orange
+    gradientLight: "#f97d3e",
+    gradientDark: "#c04a16",
     mainProduct: {
       image: "/images/equipment_3_new.png",
       alt: "Four Lines heavy equipment fleet and rental units",
@@ -115,6 +113,9 @@ const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
 // edges. A rounded square is symmetric under a quarter turn, so every division
 // rests on exactly the same shape showing exactly the same area; the turn
 // between divisions sweeps the card around its own centre.
+/** The page behind the card never changes colour; only the card does. */
+const PAGE_BG = "#ffffff"; // pure white, continuous with the navbar
+
 const SHAPE_TILT_DEG = -12; // resting tilt (counter-clockwise), as in the mock
 const SHAPE_SIDE_FACTOR = 1.6; // card side = 1.6 × the larger viewport dimension
 const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the side)
@@ -266,7 +267,6 @@ export default function HeroSection() {
       const descEl = descRef.current;
       const titleChars = () =>
         titleEl ? Array.from(titleEl.querySelectorAll<HTMLElement>("[data-title-char]")) : [];
-      const sectionEl = sectionRef.current;
       const stopLight = gradStopLightRef.current;
       const stopMid = gradStopMidRef.current;
       const stopDark = gradStopDarkRef.current;
@@ -464,7 +464,6 @@ export default function HeroSection() {
       if (stopLight) tl.to(stopLight, { stopColor: next.gradientLight, ...colour }, 0.25);
       if (stopMid) tl.to(stopMid, { stopColor: next.themeColor, ...colour }, 0.25);
       if (stopDark) tl.to(stopDark, { stopColor: next.gradientDark, ...colour }, 0.25);
-      if (sectionEl) tl.to(sectionEl, { backgroundColor: next.bgLightColor, ...colour }, 0.25);
 
       // ── Text: the old title's characters drop out one by one from the end, the
       //    copy swaps while hidden, then the new title types itself in over the
@@ -595,7 +594,7 @@ export default function HeroSection() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
-      style={{ backgroundColor: INITIAL_SLIDE.bgLightColor }}
+      style={{ backgroundColor: PAGE_BG }}
     >
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)
@@ -649,14 +648,12 @@ export default function HeroSection() {
           2. "FOUR LINES" WATERMARK — upper third of the stage, static
              (centre ≈ 30% down the viewport, product overlaps its lower half)
 
-          Neumorphic: the letters are not painted a colour of their own — the
-          face and the top-left light are blended (soft-light) onto whatever
-          surface is beneath, so over the pale page they read as the page
-          pressed out, and over the coloured card as a lighter plate of that
-          same colour. The bottom-right shadow is a normal translucent dark.
-          For the blending to see the card, this layer and the shape layer must
-          share the section's stacking context: neither carries a z-index, the
-          shape paints first in DOM order, and the section is `isolate`.
+          Neumorphic, one constant off-white (#eceff3): the face is the same quiet tone
+          over the pale page and over the coloured card (the user wants the white
+          tone untouched by the background). Depth comes from a wide soft shadow
+          plus a tight contact shadow to the bottom-right; the top-left light is
+          only a hairline rim so it cannot halo on the card. All offsets are in em
+          so the relief scales with the glyphs (55px phone → 144px desktop).
           ───────────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
@@ -676,29 +673,28 @@ export default function HeroSection() {
                 className="relative inline-block"
                 style={ch === " " ? { width: "0.22em" } : undefined}
               >
-                {/* top-left light, blended into the surface */}
+                {/* bottom-right shadow: a wide soft one and a tight contact one.
+                    Painted per letter, so each glyph's shadow falls onto the
+                    glyph before it and the gaps stay clean. */}
                 <span
                   className="absolute inset-0"
                   style={{
                     color: "transparent",
-                    textShadow: "-0.03em -0.03em 0.06em rgba(255,255,255,0.7)",
-                    mixBlendMode: "soft-light",
+                    textShadow:
+                      "0.05em 0.07em 0.14em rgba(15,23,42,0.14), 0.012em 0.016em 0.025em rgba(15,23,42,0.08)",
                   }}
                 >
                   {glyph}
                 </span>
-                {/* bottom-right shadow */}
+                {/* face: one constant white, whatever surface is behind it; the
+                    top-left light is only a tight rim so it never halos on the card */}
                 <span
-                  className="absolute inset-0"
+                  className="relative"
                   style={{
-                    color: "transparent",
-                    textShadow: "0.05em 0.06em 0.11em rgba(15,23,42,0.28), 0.014em 0.02em 0.035em rgba(15,23,42,0.14)",
+                    color: "#eceff3",
+                    textShadow: "-0.012em -0.012em 0.012em rgba(255,255,255,1)",
                   }}
                 >
-                  {glyph}
-                </span>
-                {/* face: lifts the surface's own colour */}
-                <span className="relative" style={{ color: "#fff", mixBlendMode: "soft-light" }}>
                   {glyph}
                 </span>
               </span>
@@ -861,7 +857,11 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
+                className={`font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
+                  HERO_SLIDES[currentIndex].lightCard
+                    ? "text-slate-900 max-lg:[text-shadow:0_1px_2px_rgba(255,255,255,0.6)]"
+                    : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
+                }`}
               >
                 {otherSlide.divisionName}
               </span>

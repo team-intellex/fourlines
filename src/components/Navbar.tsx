@@ -37,23 +37,36 @@ const DIVISION_LINKS: DivisionLink[] = [
   },
 ];
 
+interface NavLink {
+  label: string;
+  href: string;
+  /** CSS selector of the page section this link represents; the link is
+   *  highlighted while that section is in the middle of the viewport. */
+  section?: string;
+}
+
 /** Centre links. Anchors point at the sections that exist on the home page;
  *  the two marked "#" are placeholders until their pages exist. */
-const NAV_LINKS = [
-  { label: "Overview", href: "/" },
-  { label: "Products", href: "#divisions" },
+const NAV_LINKS: NavLink[] = [
+  { label: "Overview", href: "/", section: 'section[aria-roledescription="carousel"]' },
+  { label: "Products", href: "#divisions", section: "#divisions" },
   { label: "Applications", href: "#" },
-  { label: "Services", href: "#about" },
+  { label: "Services", href: "#about", section: "#about" },
   { label: "Case Studies", href: "#" },
 ];
 
 const BLUE = "#1d4ed8";
+const BLUE_DEEP = "#1e40af";
+
+const FOCUS_RING =
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [division, setDivision] = useState("MOBILITY");
+  const [activeLabel, setActiveLabel] = useState<string>("Overview");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -74,6 +87,34 @@ export default function Navbar() {
     return () => window.removeEventListener(DIVISION_EVENT, onDivision);
   }, []);
 
+  // Highlight the link whose section currently crosses the middle of the viewport.
+  useEffect(() => {
+    const tracked = NAV_LINKS.filter((l) => l.section) as Required<NavLink>[];
+    const targets = tracked
+      .map((l) => ({ label: l.label, el: document.querySelector<HTMLElement>(l.section) }))
+      .filter((t): t is { label: string; el: HTMLElement } => !!t.el);
+    if (!targets.length) return;
+
+    const visible = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const label = targets.find((t) => t.el === entry.target)?.label;
+          if (!label) continue;
+          if (entry.isIntersecting) visible.set(label, entry.intersectionRatio);
+          else visible.delete(label);
+        }
+        if (visible.size) {
+          const [best] = [...visible.entries()].sort((a, b) => b[1] - a[1])[0];
+          setActiveLabel(best);
+        }
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.01, 0.25, 0.5, 1] }
+    );
+    targets.forEach((t) => observer.observe(t.el));
+    return () => observer.disconnect();
+  }, []);
+
   // Close mobile menu on desktop resize
   useEffect(() => {
     const handleResize = () => {
@@ -83,7 +124,7 @@ export default function Navbar() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Close dropdown on outside click or escape key
+  // Close menus on outside click or Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -91,7 +132,10 @@ export default function Navbar() {
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDropdownOpen(false);
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setIsOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -113,11 +157,29 @@ export default function Navbar() {
     }, 180);
   };
 
-  const pill =
-    "inline-flex items-center justify-center rounded-full font-secondary text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors duration-200";
+  const pill = `inline-flex items-center justify-center rounded-full font-secondary text-[13px] font-semibold tracking-tight whitespace-nowrap transition-all duration-200 ${FOCUS_RING}`;
+  const pillSolid = `${pill} h-10 px-5 text-white shadow-[0_6px_16px_rgba(29,78,216,0.28)] hover:-translate-y-px hover:shadow-[0_10px_22px_rgba(29,78,216,0.34)] active:translate-y-0 active:shadow-[0_3px_10px_rgba(29,78,216,0.28)]`;
+  const pillOutline = `${pill} h-10 px-5 border-[1.5px] hover:bg-blue-50 active:bg-blue-100`;
+  const pillLang = `${pill} h-10 pl-4 pr-3 gap-1.5 border border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50 cursor-pointer`;
+
+  // A render helper, not a component: a nested component would remount on
+  // every Navbar render and replay the swap animation on each scroll tick.
+  const divisionLabel = (className = "") => (
+    <span
+      className={`font-secondary text-[11px] font-extrabold uppercase tracking-[0.08em] leading-[1.15] flex flex-col ${className}`}
+      style={{ color: BLUE }}
+    >
+      {/* keyed so a new name re-mounts and plays the swap animation */}
+      <span key={division} className="nav-swap inline-block">
+        {division}
+      </span>
+      <span>DIVISION</span>
+    </span>
+  );
 
   return (
     <nav
+      aria-label="Primary"
       className={`fixed inset-x-0 top-0 z-50 bg-white text-slate-700 transition-shadow duration-300 ${
         scrolled || isOpen
           ? "shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
@@ -125,19 +187,24 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 xl:px-8">
-        <div className="flex items-center justify-between gap-6 h-[68px] xl:h-[76px]">
+        <div
+          className={`flex items-center justify-between gap-6 transition-[height] duration-300 ${
+            scrolled ? "h-[60px] xl:h-16" : "h-[68px] xl:h-[76px]"
+          }`}
+        >
 
           {/* ── LEFT: brand lockup | division switcher ── */}
           <div className="flex items-center shrink-0">
             <Link
               href="/"
-              className="flex items-center gap-2.5 group shrink-0"
+              className={`flex items-center gap-2.5 group shrink-0 rounded-md ${FOCUS_RING}`}
               onClick={() => setIsOpen(false)}
+              aria-label="Four Lines Industries — home"
             >
               <div className="relative w-9 h-9 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src="/bg_fourline_icon.png"
-                  alt="Four Lines Icon"
+                  alt=""
                   fill
                   sizes="40px"
                   className="object-contain"
@@ -167,15 +234,9 @@ export default function Navbar() {
                 aria-expanded={dropdownOpen}
                 aria-haspopup="true"
                 aria-label={`${division} division — open divisions menu`}
-                className="flex items-center gap-1.5 cursor-pointer select-none text-left group"
+                className={`flex items-center gap-1.5 cursor-pointer select-none text-left group rounded-md py-1 ${FOCUS_RING}`}
               >
-                <span
-                  className="font-secondary text-[11px] font-extrabold uppercase tracking-[0.08em] leading-[1.15] flex flex-col"
-                  style={{ color: BLUE }}
-                >
-                  <span className="transition-opacity duration-300">{division}</span>
-                  <span>DIVISION</span>
-                </span>
+                {divisionLabel()}
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform duration-300 ${
                     dropdownOpen ? "rotate-180" : ""
@@ -198,25 +259,46 @@ export default function Navbar() {
                     </span>
                   </div>
 
-                  {DIVISION_LINKS.map((sublink) => (
-                    <Link
-                      key={sublink.label}
-                      href={sublink.href}
-                      onClick={() => setDropdownOpen(false)}
-                      className="group/item flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-secondary font-bold tracking-wider uppercase text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-all cursor-pointer"
-                    >
-                      <div className="flex flex-col text-left">
-                        <span>{sublink.label}</span>
-                        <span className="font-tertiary text-[10px] font-normal normal-case text-slate-500 tracking-normal">
-                          {sublink.description}
-                        </span>
-                      </div>
-                      <ArrowRight
-                        className="w-3.5 h-3.5 opacity-0 -translate-x-2 transition-all duration-300 group-hover/item:opacity-100 group-hover/item:translate-x-0"
-                        style={{ color: BLUE }}
-                      />
-                    </Link>
-                  ))}
+                  {DIVISION_LINKS.map((sublink) => {
+                    const isCurrent = sublink.label.toUpperCase().startsWith(division);
+                    return (
+                      <Link
+                        key={sublink.label}
+                        href={sublink.href}
+                        onClick={() => setDropdownOpen(false)}
+                        aria-current={isCurrent ? "true" : undefined}
+                        className={`group/item flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-secondary font-bold tracking-wider uppercase transition-all cursor-pointer ${FOCUS_RING} ${
+                          isCurrent
+                            ? "bg-blue-50 text-slate-900"
+                            : "text-slate-700 hover:text-slate-900 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex flex-col text-left">
+                          <span className="flex items-center gap-2">
+                            {sublink.label}
+                            {isCurrent && (
+                              <span
+                                className="inline-block w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: BLUE }}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                          <span className="font-tertiary text-[10px] font-normal normal-case text-slate-500 tracking-normal">
+                            {sublink.description}
+                          </span>
+                        </div>
+                        <ArrowRight
+                          className={`w-3.5 h-3.5 transition-all duration-300 ${
+                            isCurrent
+                              ? "opacity-100 translate-x-0"
+                              : "opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0"
+                          }`}
+                          style={{ color: BLUE }}
+                        />
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -224,38 +306,44 @@ export default function Navbar() {
 
           {/* ── CENTRE: section links ── */}
           <div className="hidden xl:flex flex-1 items-center justify-center gap-7 2xl:gap-9 min-w-0">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="font-secondary text-[13px] font-medium text-slate-500 hover:text-slate-900 transition-colors duration-200 whitespace-nowrap"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = link.label === activeLabel;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative py-1.5 font-secondary text-[13px] font-medium whitespace-nowrap transition-colors duration-200 rounded-sm ${FOCUS_RING} ${
+                    isActive ? "text-slate-900" : "text-slate-500 hover:text-slate-900"
+                  } after:absolute after:left-0 after:-bottom-0.5 after:h-[2px] after:w-full after:rounded-full after:origin-left after:transition-transform after:duration-300 after:bg-[#1d4ed8] ${
+                    isActive ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           {/* ── RIGHT: actions ── */}
           <div className="hidden xl:flex items-center gap-2.5 shrink-0">
             <Link
               href="#contact"
-              className={`${pill} h-10 px-5 text-white hover:brightness-110`}
+              className={pillSolid}
               style={{ backgroundColor: BLUE }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = BLUE_DEEP)}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = BLUE)}
             >
               Request a Quote
             </Link>
             <Link
               href="#contact"
-              className={`${pill} h-10 px-5 border-[1.5px] hover:bg-blue-50`}
+              className={pillOutline}
               style={{ borderColor: BLUE, color: BLUE }}
             >
               Sales Enquiry
             </Link>
-            <button
-              type="button"
-              aria-label="Language: English"
-              className={`${pill} h-10 pl-4 pr-3 gap-1.5 border border-slate-300 text-slate-700 hover:border-slate-400 cursor-pointer`}
-            >
+            <button type="button" aria-label="Language: English" className={pillLang}>
               EN
               <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
             </button>
@@ -267,7 +355,8 @@ export default function Navbar() {
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle Navigation Menu"
               aria-expanded={isOpen}
-              className="inline-flex items-center justify-center p-2 rounded-md focus:outline-none transition-colors cursor-pointer"
+              aria-controls="primary-mobile-menu"
+              className={`inline-flex items-center justify-center p-2 rounded-md transition-colors cursor-pointer hover:bg-slate-50 ${FOCUS_RING}`}
               style={{ color: BLUE }}
             >
               {isOpen ? <X className="block h-7 w-7" /> : <Menu className="block h-7 w-7" />}
@@ -278,22 +367,41 @@ export default function Navbar() {
 
       {/* ── MOBILE MENU ── */}
       <div
+        id="primary-mobile-menu"
+        aria-hidden={!isOpen}
         className={`xl:hidden absolute top-full left-0 w-full transition-all duration-300 ease-in-out origin-top bg-white border-t border-slate-100 shadow-[0_20px_40px_rgba(15,23,42,0.12)] ${
           isOpen ? "opacity-100 scale-y-100 visible" : "opacity-0 scale-y-0 invisible"
         }`}
       >
-        <div className="px-5 py-5 space-y-5 max-h-[calc(100vh-5rem)] overflow-y-auto">
+        <div className="px-5 py-5 space-y-5 max-h-[calc(100dvh-5rem)] overflow-y-auto">
+          {/* Division on stage — the switcher is hidden on the narrowest screens */}
+          <div className="sm:hidden flex items-center justify-between px-3 pb-4 border-b border-slate-100">
+            <span className="text-[10px] font-secondary font-extrabold uppercase tracking-[0.25em] text-slate-400">
+              On stage
+            </span>
+            {divisionLabel("!flex-row gap-1")}
+          </div>
+
           <div className="space-y-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-[15px] font-secondary font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = link.label === activeLabel;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-[15px] font-secondary font-medium transition-colors ${FOCUS_RING} ${
+                    isActive ? "bg-blue-50 text-slate-900" : "text-slate-700 hover:text-slate-900 hover:bg-slate-50"
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: BLUE }} aria-hidden="true" />
+                  )}
+                </Link>
+              );
+            })}
           </div>
 
           <div>
@@ -306,7 +414,7 @@ export default function Navbar() {
                   key={sublink.label}
                   href={sublink.href}
                   onClick={() => setIsOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-xs font-secondary font-bold uppercase tracking-wider text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                  className={`block px-3 py-2 rounded-lg text-xs font-secondary font-bold uppercase tracking-wider text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors ${FOCUS_RING}`}
                 >
                   {sublink.label}
                 </Link>
@@ -318,7 +426,7 @@ export default function Navbar() {
             <Link
               href="#contact"
               onClick={() => setIsOpen(false)}
-              className={`${pill} h-10 px-5 text-white`}
+              className={pillSolid}
               style={{ backgroundColor: BLUE }}
             >
               Request a Quote
@@ -326,16 +434,12 @@ export default function Navbar() {
             <Link
               href="#contact"
               onClick={() => setIsOpen(false)}
-              className={`${pill} h-10 px-5 border-[1.5px]`}
+              className={pillOutline}
               style={{ borderColor: BLUE, color: BLUE }}
             >
               Sales Enquiry
             </Link>
-            <button
-              type="button"
-              aria-label="Language: English"
-              className={`${pill} h-10 pl-4 pr-3 gap-1.5 border border-slate-300 text-slate-700`}
-            >
+            <button type="button" aria-label="Language: English" className={pillLang}>
               EN
               <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
             </button>
