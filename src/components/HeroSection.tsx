@@ -6,10 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { DIVISION_EVENT } from "@/components/Navbar";
+import { DIVISION_EVENT, DIVISION_SELECT_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
 
 interface HeroSlide {
-  id: string;
+  id: DivisionId;
   title: string;
   divisionName: string;
   /** True when the card colour is light enough that white labels on it fail. */
@@ -176,6 +176,11 @@ export default function HeroSection() {
   const [textIndex, setTextIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  // Autoplay stops for good once a visitor picks a division (from the navbar,
+  // a thumbnail or the arrows), and holds while the hero is scrolled away, so
+  // the division-specific sections below never change under the reader.
+  const [autoplayLocked, setAutoplayLocked] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
 
   // Animation refs
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -238,7 +243,7 @@ export default function HeroSection() {
   // Tell the navbar which division is on stage so its label can follow.
   useEffect(() => {
     window.dispatchEvent(
-      new CustomEvent<string>(DIVISION_EVENT, { detail: HERO_SLIDES[currentIndex].divisionName })
+      new CustomEvent<DivisionId>(DIVISION_EVENT, { detail: HERO_SLIDES[currentIndex].id })
     );
   }, [currentIndex]);
 
@@ -506,14 +511,61 @@ export default function HeroSection() {
     [currentIndex, goToSlide]
   );
 
+  // Pause autoplay while the hero is off screen.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), {
+      threshold: 0.35,
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Division picked elsewhere (navbar, divisions panel): jump to it. A pick
+  // that lands mid-transition is retried once the transition has finished.
+  const goToSlideRef = useRef(goToSlide);
+  useEffect(() => {
+    goToSlideRef.current = goToSlide;
+  }, [goToSlide]);
+  useEffect(() => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const onSelect = (e: Event) => {
+      const id = (e as CustomEvent<unknown>).detail;
+      if (!isDivisionId(id)) return;
+      const index = HERO_SLIDES.findIndex((s) => s.id === id);
+      setAutoplayLocked(true);
+      clearTimeout(retry);
+      const attempt = (tries: number) => {
+        if (transitioningRef.current && tries > 0) {
+          retry = setTimeout(() => attempt(tries - 1), 120);
+          return;
+        }
+        goToSlideRef.current(index);
+      };
+      attempt(20);
+    };
+    window.addEventListener(DIVISION_SELECT_EVENT, onSelect);
+    return () => {
+      window.removeEventListener(DIVISION_SELECT_EVENT, onSelect);
+      clearTimeout(retry);
+    };
+  }, []);
+
+  /** A slide chosen by the visitor: go there and stop autoplay. */
+  const pickSlide = (index: number) => {
+    setAutoplayLocked(true);
+    goToSlide(index);
+  };
+
   // Autoplay loop
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || autoplayLocked || !heroInView) return;
     const timer = setInterval(() => {
       nextSlide();
     }, AUTOPLAY_DURATION);
     return () => clearInterval(timer);
-  }, [isPaused, nextSlide]);
+  }, [isPaused, autoplayLocked, heroInView, nextSlide]);
 
   // Kill an in-flight transition on unmount (or Fast Refresh) so its callbacks
   // can't fire, and release the guard so the carousel isn't left disabled.
@@ -529,13 +581,16 @@ export default function HeroSection() {
 
   // Keyboard navigation
   useEffect(() => {
+    // Only while the hero is on screen, so arrow keys can't swap the
+    // division sections someone is reading further down the page.
+    if (!heroInView) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") nextSlide();
       if (e.key === "ArrowLeft") prevSlide();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
+  }, [heroInView, nextSlide, prevSlide]);
 
   // Mobile Touch Swipe
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -718,7 +773,7 @@ export default function HeroSection() {
           return (
             <button
               key={slide.id}
-              onClick={() => goToSlide(sIdx)}
+              onClick={() => pickSlide(sIdx)}
               disabled={isTransitioning}
               aria-current={isCurrent ? "true" : undefined}
               className={`relative text-left transition-all duration-300 pb-1.5 w-fit cursor-pointer select-none group ${isCurrent
@@ -835,7 +890,7 @@ export default function HeroSection() {
           return (
             <button
               key={otherSlide.id}
-              onClick={() => goToSlide(qIdx)}
+              onClick={() => pickSlide(qIdx)}
               disabled={isTransitioning}
               aria-label={`Switch to ${otherSlide.divisionName} division`}
               className="flex flex-col items-center p-1.5 cursor-pointer group max-lg:flex-1 max-lg:min-w-0 max-lg:p-1"
@@ -876,7 +931,7 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────── */}
       {/* Left Arrow Button */}
       <button
-        onClick={prevSlide}
+        onClick={() => { setAutoplayLocked(true); prevSlide(); }}
         disabled={isTransitioning}
         aria-label="Previous division slide"
         className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-gray-500 hover:text-black hover:scale-110 active:scale-95 transition-all cursor-pointer rounded-full hover:bg-black/5"
@@ -886,7 +941,7 @@ export default function HeroSection() {
 
       {/* Right Arrow Button */}
       <button
-        onClick={nextSlide}
+        onClick={() => { setAutoplayLocked(true); nextSlide(); }}
         disabled={isTransitioning}
         aria-label="Next division slide"
         className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-white/80 hover:text-white hover:scale-110 active:scale-95 transition-all cursor-pointer rounded-full hover:bg-white/10"
@@ -901,7 +956,7 @@ export default function HeroSection() {
           return (
             <button
               key={slide.id}
-              onClick={() => goToSlide(sIdx)}
+              onClick={() => pickSlide(sIdx)}
               disabled={isTransitioning}
               aria-label={`Go to ${slide.divisionName}`}
               className={`h-1.5 rounded-full transition-all duration-300 ${isCurrent ? "w-8" : "w-2.5 opacity-40"

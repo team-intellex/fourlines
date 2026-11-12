@@ -42,14 +42,20 @@ src/
 ├── app/
 │   ├── globals.css      # Tailwind v4 @import, @theme tokens, @font-face HandelGothic, Lenis base rules
 │   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter fonts, metadata, LenisProvider & Navbar
-│   └── page.tsx         # Home page assembling HeroSection, AboutSection, DivisionsSection, Footer
+│   └── page.tsx         # Home page: HeroSection, DivisionSections, Footer
 ├── components/
 │   ├── Navbar.tsx       # Sticky glassmorphic navbar with desktop/mobile navigation
 │   ├── HeroSection.tsx  # Dynamic slideshow with GSAP transitions and industrial hero background
-│   ├── AboutSection.tsx # Blueprint/heritage section with ScrollTrigger animations
-│   ├── DivisionsSection.tsx # Interactive industrial divisions (Mobility, Storage & Process, etc.)
-│   ├── Footer.tsx       # Industrial footer with contact info, division links, and certifications
-│   └── LenisProvider.tsx# Client wrapper initializing smooth scroll via Lenis raf loop
+│   ├── division/        # Sections below the hero; they follow the hero's active division
+│   │   ├── DivisionSections.tsx  # Switches sections by division (Mobility has its own; others use DivisionIntro)
+│   │   ├── MobilityIntro.tsx     # "Your Cargo. Our Mobility." intro
+│   │   ├── MobilitySolutions.tsx # Filterable Mobility product grid (public/images/mobility/)
+│   │   ├── DivisionIntro.tsx     # Data-driven intro + product lines for divisions without designed sections
+│   │   └── DivisionsPanel.tsx    # Four colour-panel divisions accordion
+│   ├── Footer.tsx       # Light footer: division links, socials, CTAs, giant FOUR LINES wordmark
+│   └── LenisProvider.tsx# Lenis smooth scroll (+ anchors) and the scrollToTarget() helper
+├── lib/
+│   └── divisions.ts     # Division data (colours, copy, products) + DIVISION_EVENT / selectDivision()
 public/
 ├── fonts/               # HandelGo.ttf, HandelGothic Regular.ttf (watermark font)
 └── images/              # Industrial product photography, blueprints, and backgrounds

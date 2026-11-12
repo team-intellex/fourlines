@@ -1,232 +1,153 @@
 "use client";
 
-import Image from "next/image";
-import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { DIVISIONS, selectDivision } from "@/lib/divisions";
+import { scrollToTarget } from "@/components/LenisProvider";
 
-// Inline SVG brand icons — not available in this version of lucide-react
+const BLUE = "#1d4ed8";
+/** Where "Contact Us" goes. Placeholder until the real contact page/email is confirmed. */
+const CONTACT_HREF = "#";
+const INK = "#0b1020";
+
+// Brand icons are not in this version of lucide-react.
 const LinkedInIcon = () => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect x="2" y="9" width="4" height="12" />
-    <circle cx="4" cy="4" r="2" />
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
   </svg>
 );
 
 const InstagramIcon = () => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
   </svg>
 );
 
-const XIcon = () => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+const YouTubeIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
   </svg>
 );
 
-const NAV_LINKS = [
-  { label: "Mobility", href: "#divisions" },
-  { label: "Storage & Process", href: "#divisions" },
-  { label: "Enclosure & Systems", href: "#divisions" },
-  { label: "Rental & Service", href: "#divisions" },
-];
-
-const COMPANY_LINKS = [
-  { label: "About Us", href: "#about" },
-  { label: "Our Projects", href: "#projects" },
-  { label: "Certifications", href: "#certifications" },
-  { label: "Careers", href: "#careers" },
-  { label: "Contact", href: "#contact" },
-];
-
-const CONTACT_INFO = [
-  { icon: MapPin, text: "Mussafah Industrial Area, Abu Dhabi, UAE" },
-  { icon: Phone, text: "+971 2 550 1234" },
-  { icon: Mail, text: "info@fourlinesind.com" },
-];
-
 const SOCIALS = [
-  { icon: LinkedInIcon, href: "#", label: "LinkedIn" },
-  { icon: InstagramIcon, href: "#", label: "Instagram" },
-  { icon: XIcon, href: "#", label: "X (Twitter)" },
+  { icon: LinkedInIcon, label: "LinkedIn", href: "#" },
+  { icon: InstagramIcon, label: "Instagram", href: "#" },
+  { icon: YouTubeIcon, label: "YouTube", href: "#" },
 ];
+
+const FOCUS_RING =
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50 rounded-sm";
 
 export default function Footer() {
   return (
-    <footer id="contact" className="relative w-full overflow-hidden bg-[#030b17]">
+    <footer id="contact" className="relative w-full overflow-hidden bg-[#f1f2f4] text-slate-900">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 pt-14 sm:pt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-8">
+        <p className="min-w-0 font-tertiary text-lg sm:text-xl leading-snug text-slate-800 max-w-sm sm:col-span-2 lg:col-span-1">
+          Four Lines delivers engineered solutions for demanding industries.
+        </p>
 
-      {/* ── CTA HERO BLOCK with background image ── */}
-      <div className="relative w-full min-h-[520px] md:min-h-[600px] flex items-end overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/footer_1.png"
-            alt="Four Lines Industries industrial facility at night"
-            fill
-            className="object-cover object-center"
-            sizes="100vw"
-            priority
-          />
-          {/* Gradient overlays */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#030b17] via-[#030b17]/60 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030b17] via-[#030b17]/20 to-transparent" />
+        <nav aria-label="Divisions" className="min-w-0">
+          <h2 className="font-tertiary text-sm font-semibold text-slate-900">Explore</h2>
+          <ul className="mt-4 space-y-2.5">
+            {DIVISIONS.map((d) => (
+              <li key={d.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectDivision(d.id);
+                    scrollToTarget(0);
+                  }}
+                  className={`font-tertiary text-sm text-slate-500 hover:text-slate-900 transition-colors cursor-pointer ${FOCUS_RING}`}
+                >
+                  {d.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="min-w-0">
+          <h2 className="font-tertiary text-sm font-semibold text-slate-900">Follow Four Lines</h2>
+          <ul className="mt-4 space-y-3">
+            {SOCIALS.map(({ icon: Icon, label, href }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  className={`inline-flex items-center gap-3 font-tertiary text-sm text-slate-600 hover:text-slate-900 transition-colors ${FOCUS_RING}`}
+                >
+                  <Icon />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* CTA content */}
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16 pb-20 pt-32">
-          <div className="max-w-2xl space-y-6">
-            {/* Eyebrow */}
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-[2px] bg-blue-400" />
-              <span className="font-secondary text-[10px] font-bold tracking-[0.3em] uppercase text-blue-300">
-                Get In Touch
+        <div className="min-w-0 sm:col-span-2 lg:col-span-1 grid sm:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0">
+          <a href={CONTACT_HREF} className={`group block lg:pb-6 lg:border-b border-slate-300 ${FOCUS_RING}`}>
+            <span className="flex items-center gap-4">
+              <span className="font-tertiary text-xl font-semibold" style={{ color: BLUE }}>
+                Contact Us
               </span>
-            </div>
-
-            {/* Headline */}
-            <h2 className="font-primary text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black uppercase leading-none tracking-tighter text-white">
-              Build With<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
-                Four Lines.
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform duration-300 group-hover:rotate-45"
+                style={{ backgroundColor: BLUE }}
+              >
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </span>
-            </h2>
-
-            {/* Sub */}
-            <p className="font-tertiary text-sm sm:text-base text-gray-300 leading-relaxed max-w-md">
-              Whether you need a custom storage tank, offshore container, or full turnkey solution — our team engineers it to last.
-            </p>
-
-            {/* CTA buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a
-                href="mailto:info@fourlinesind.com"
-                className="group flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 transition-colors duration-300"
+            </span>
+            <span className="mt-1 block font-tertiary text-sm text-slate-500">Let&apos;s build a solution</span>
+          </a>
+          <a href="#products" className={`group block lg:pt-6 ${FOCUS_RING}`}>
+            <span className="flex items-center gap-4">
+              <span className="font-tertiary text-xl font-semibold" style={{ color: INK }}>
+                Explore Products
+              </span>
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform duration-300 group-hover:rotate-45"
+                style={{ backgroundColor: INK }}
               >
-                <span className="font-tertiary text-sm font-bold tracking-widest uppercase">Start a Project</span>
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </a>
-              <a
-                href="tel:+97125501234"
-                className="group flex items-center gap-3 border border-white/30 hover:border-white/60 text-white px-6 py-3 transition-colors duration-300"
-              >
-                <Phone size={14} />
-                <span className="font-tertiary text-sm font-bold tracking-widest uppercase">Call Us</span>
-              </a>
-            </div>
-          </div>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </span>
+            <span className="mt-1 block font-tertiary text-sm text-slate-500">Engineered for industry</span>
+          </a>
         </div>
       </div>
 
-      {/* ── FOOTER INFO GRID ── */}
-      <div className="relative z-10 w-full border-t border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16 py-16">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
-
-            {/* Brand column */}
-            <div className="space-y-6 sm:col-span-2 lg:col-span-1">
-              <div>
-                <div className="font-primary font-bold text-2xl tracking-tight uppercase text-white leading-none">
-                  FOUR<br />LINES
-                </div>
-                <span className="font-secondary text-[0.6rem] text-gray-400 font-semibold tracking-[0.3em] uppercase mt-1 block">
-                  Industries LLC
-                </span>
-              </div>
-              <p className="font-tertiary text-xs text-gray-400 leading-relaxed max-w-[220px]">
-                Engineering industrial excellence across the UAE and beyond since our founding.
-              </p>
-              {/* Socials */}
-              <div className="flex items-center gap-3">
-                {SOCIALS.map(({ icon: Icon, href, label }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    aria-label={label}
-                    className="w-8 h-8 flex items-center justify-center border border-white/20 text-gray-400 hover:text-white hover:border-blue-500 transition-colors duration-300"
-                  >
-                    <Icon />
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Divisions */}
-            <div className="space-y-5">
-              <h3 className="font-secondary text-[10px] font-bold tracking-[0.3em] uppercase text-blue-400">
-                Divisions
-              </h3>
-              <ul className="space-y-3">
-                {NAV_LINKS.map(({ label, href }) => (
-                  <li key={label}>
-                    <a
-                      href={href}
-                      className="font-tertiary text-xs text-gray-400 hover:text-white transition-colors duration-200 flex items-center gap-2 group"
-                    >
-                      <span className="w-0 group-hover:w-3 h-[1px] bg-blue-400 transition-all duration-300 flex-shrink-0" />
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div className="space-y-5">
-              <h3 className="font-secondary text-[10px] font-bold tracking-[0.3em] uppercase text-blue-400">
-                Company
-              </h3>
-              <ul className="space-y-3">
-                {COMPANY_LINKS.map(({ label, href }) => (
-                  <li key={label}>
-                    <a
-                      href={href}
-                      className="font-tertiary text-xs text-gray-400 hover:text-white transition-colors duration-200 flex items-center gap-2 group"
-                    >
-                      <span className="w-0 group-hover:w-3 h-[1px] bg-blue-400 transition-all duration-300 flex-shrink-0" />
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact */}
-            <div className="space-y-5">
-              <h3 className="font-secondary text-[10px] font-bold tracking-[0.3em] uppercase text-blue-400">
-                Contact
-              </h3>
-              <ul className="space-y-4">
-                {CONTACT_INFO.map(({ icon: Icon, text }) => (
-                  <li key={text} className="flex items-start gap-3">
-                    <Icon size={13} className="text-blue-400 mt-0.5 flex-shrink-0" />
-                    <span className="font-tertiary text-xs text-gray-400 leading-relaxed">{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+      {/* Giant wordmark, fitted edge to edge and cut off by the bottom bar */}
+      <div className="relative mt-16 sm:mt-24" aria-hidden="true">
+        <svg viewBox="0 0 1000 190" className="block w-full h-auto" preserveAspectRatio="none">
+          <text
+            x="0"
+            y="232"
+            textLength="1000"
+            lengthAdjust="spacingAndGlyphs"
+            fill={INK}
+            style={{ fontFamily: "var(--font-anton), 'Arial Narrow', sans-serif", fontSize: 262 }}
+          >
+            FOUR LINES
+          </text>
+        </svg>
       </div>
 
-      {/* ── BOTTOM BAR ── */}
-      <div className="border-t border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-16 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-tertiary text-[10px] text-gray-600 tracking-widest uppercase">
-            &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6">
-            <a href="#" className="font-tertiary text-[10px] text-gray-600 hover:text-gray-400 tracking-widest uppercase transition-colors">
+      <div className="relative -mt-6 sm:-mt-10 bg-white rounded-t-[1.75rem] sm:rounded-t-[2.5rem]">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-tertiary text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>FOUR LINES &copy; {new Date().getFullYear()}</span>
+            <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
+            <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Privacy Policy
             </a>
-            <a href="#" className="font-tertiary text-[10px] text-gray-600 hover:text-gray-400 tracking-widest uppercase transition-colors">
-              Terms of Use
+            <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
+            <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
+              Terms
             </a>
           </div>
+          <span>Mobility &bull; Storage &bull; Enclosure &bull; Rental</span>
         </div>
       </div>
-
     </footer>
   );
 }

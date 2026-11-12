@@ -1,0 +1,178 @@
+/**
+ * The four Four Lines divisions, shared by the navbar, the hero and the
+ * division-specific sections below the hero.
+ *
+ * Copy and product lists come from the company profile deck; colours from the
+ * branding sheet (fourlines demo.pdf, last page).
+ */
+
+export type DivisionId = "mobility" | "storage" | "enclosure" | "rental";
+
+/** The hero dispatches this (detail: DivisionId) whenever its active division changes. */
+export const DIVISION_EVENT = "fourlines:division";
+/** Anything may dispatch this (detail: DivisionId) to ask the hero to show a division. */
+export const DIVISION_SELECT_EVENT = "fourlines:select-division";
+
+export function selectDivision(id: DivisionId) {
+  window.dispatchEvent(new CustomEvent<DivisionId>(DIVISION_SELECT_EVENT, { detail: id }));
+}
+
+export interface Division {
+  id: DivisionId;
+  /** Short uppercase name used by the navbar label and hero title. */
+  shortName: string;
+  /** Full display name. */
+  name: string;
+  /** Title split into lines for the tall divisions panel. */
+  panelLines: string[];
+  color: string;
+  /** True when the colour is light enough that white text on it fails. */
+  light?: boolean;
+  tagline: string;
+  /** One-liner shown in the navbar menu. */
+  menuDescription: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  stats: { value?: string; label: string }[];
+  products: string[];
+}
+
+export const DIVISIONS: Division[] = [
+  {
+    id: "mobility",
+    shortName: "MOBILITY",
+    name: "Mobility",
+    panelLines: ["MOBILITY"],
+    color: "#250c78",
+    tagline: "Navigate performance. Drive reliability.",
+    menuDescription: "Tank trailers, tippers & heavy transport",
+    description:
+      "From highways to heavy-duty haulage, our engineering keeps industries on the move.",
+    image: "/images/equipment_original.png",
+    imageAlt: "Four Lines tipper semi-trailer",
+    stats: [
+      { value: "17+", label: "Vehicle types" },
+      { label: "GCC terrain tested" },
+      { label: "Custom builds" },
+    ],
+    products: [
+      "Trailers",
+      "Truck / Vehicle Bodies",
+      "Tankers",
+      "Armored Vehicles",
+      "Lowbeds",
+      "Flatbeds",
+      "Drawbars",
+      "Camper Vans",
+      "Cement Bulk Carriers",
+      "Frac Tanks",
+      "Trailers with Towers",
+      "Special Purpose Vehicles",
+    ],
+  },
+  {
+    id: "storage",
+    shortName: "STORAGE",
+    name: "Storage & Process",
+    panelLines: ["STORAGE &", "PROCESS"],
+    color: "#cbe635",
+    light: true,
+    tagline: "Store. Process. Perform.",
+    menuDescription: "Custom tanks, fuel stations & skids",
+    description: "Engineered storage and process solutions for a safer, more efficient tomorrow.",
+    image: "/images/storage1.png",
+    imageAlt: "Four Lines storage tank with fuel dispensing unit",
+    stats: [
+      { value: "50+", label: "Tank types" },
+      { label: "Global standards" },
+      { label: "Custom solutions" },
+    ],
+    products: [
+      "Storage Tanks",
+      "Pressure Vessels",
+      "Modular Skids",
+      "ISO Tanks",
+      "UL Tanks",
+      "DNV Tanks",
+      "Silos",
+      "Oilfield Equipment",
+      "Mud Recirculation Tanks",
+      "Acid Storage & Mixing Tanks",
+      "Remote Filling Stations",
+      "Dismantlable Fuel Storage Systems",
+    ],
+  },
+  {
+    id: "enclosure",
+    shortName: "ENCLOSURE",
+    name: "Enclosure & Systems",
+    panelLines: ["ENCLOSURE", "& SYSTEMS"],
+    color: "#0b7328",
+    tagline: "WeShield what powers progress.",
+    menuDescription: "Acoustic modular generator enclosures",
+    description: "Protecting technology, power, and people through smart enclosure solutions.",
+    image: "/images/enclosure.png",
+    imageAlt: "Four Lines acoustic generator enclosure",
+    stats: [
+      { value: "12", label: "Product lines" },
+      { label: "Extreme climates" },
+      { label: "Turnkey fit-out" },
+    ],
+    products: [
+      "Enclosures",
+      "Control Rooms",
+      "Steel Structures",
+      "Modular Units",
+      "E-Houses",
+      "Power Shelters",
+      "Porta Cabins",
+      "Technical Rooms",
+      "Equipment Containers",
+      "Generator Housings",
+      "Site Offices",
+      "Instrument Cabins",
+    ],
+  },
+  {
+    id: "rental",
+    shortName: "RENTAL",
+    name: "Rental & Service",
+    panelLines: ["RENTAL &", "SERVICE"],
+    color: "#ec642a",
+    tagline: "ServeOn demand. Always, all ways.",
+    menuDescription: "ISO tanks, fleet rental & equipment",
+    description:
+      "Ready, reliable, and responsive solutions that perform whenever and wherever you need them.",
+    image: "/images/equipment_3_new.png",
+    imageAlt: "Four Lines ISO tank available for rental",
+    stats: [
+      { value: "12", label: "Service lines" },
+      { label: "Rapid deployment" },
+      { label: "Flexible terms" },
+    ],
+    products: [
+      "Equipment Rentals",
+      "Generator & Tanker Rentals",
+      "Temporary Power Units",
+      "Mud Recirculation Tanks",
+      "Trailer Hire",
+      "Field Maintenance",
+      "Site Office Cabins",
+      "Acid Storage & Mixing Tanks",
+      "Tank Leasing",
+      "Turnkey Support Services",
+      "Mobile Workshops",
+      "Portable Fuel, Water & Chemical Tanks",
+    ],
+  },
+];
+
+export const DIVISION_BY_ID = Object.fromEntries(DIVISIONS.map((d) => [d.id, d])) as Record<
+  DivisionId,
+  Division
+>;
+
+export function isDivisionId(value: unknown): value is DivisionId {
+  return typeof value === "string" && value in DIVISION_BY_ID;
+}

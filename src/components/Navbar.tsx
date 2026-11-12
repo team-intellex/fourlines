@@ -4,38 +4,22 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
+import {
+  DIVISIONS,
+  DIVISION_BY_ID,
+  DIVISION_EVENT,
+  isDivisionId,
+  selectDivision,
+  type DivisionId,
+} from "@/lib/divisions";
+import { scrollToTarget } from "@/components/LenisProvider";
 
-/** Event the hero dispatches whenever its active division changes. */
-export const DIVISION_EVENT = "fourlines:division";
-
-interface DivisionLink {
-  label: string;
-  href: string;
-  description: string;
+/** Pick a division: the hero switches to it and the sections below follow.
+ *  Picking from further down the page brings the visitor back to the hero. */
+function pickDivision(id: DivisionId) {
+  selectDivision(id);
+  scrollToTarget(0);
 }
-
-const DIVISION_LINKS: DivisionLink[] = [
-  {
-    label: "Storage & Process",
-    href: "#divisions",
-    description: "Custom tanks, fuel stations & skids",
-  },
-  {
-    label: "Mobility",
-    href: "#divisions",
-    description: "Tank trailers, tippers & heavy transport",
-  },
-  {
-    label: "Enclosure & Systems",
-    href: "#divisions",
-    description: "Acoustic modular generator enclosures",
-  },
-  {
-    label: "Rental & Service",
-    href: "#divisions",
-    description: "ISO tanks, fleet rental & equipment",
-  },
-];
 
 interface NavLink {
   label: string;
@@ -45,13 +29,13 @@ interface NavLink {
   section?: string;
 }
 
-/** Centre links. Anchors point at the sections that exist on the home page;
- *  the two marked "#" are placeholders until their pages exist. */
+/** Centre links. They point at the division sections below the hero; the
+ *  ones marked "#" are placeholders until their sections exist. */
 const NAV_LINKS: NavLink[] = [
-  { label: "Overview", href: "/", section: 'section[aria-roledescription="carousel"]' },
-  { label: "Products", href: "#divisions", section: "#divisions" },
+  { label: "Overview", href: "#overview", section: 'section[aria-roledescription="carousel"], #overview' },
+  { label: "Products", href: "#products", section: "#products" },
   { label: "Applications", href: "#" },
-  { label: "Services", href: "#about", section: "#about" },
+  { label: "Services", href: "#divisions", section: "#divisions" },
   { label: "Case Studies", href: "#" },
 ];
 
@@ -65,7 +49,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [division, setDivision] = useState("MOBILITY");
+  const [divisionId, setDivisionId] = useState<DivisionId>("mobility");
+  const division = DIVISION_BY_ID[divisionId].shortName;
   const [activeLabel, setActiveLabel] = useState<string>("Overview");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -80,8 +65,8 @@ export default function Navbar() {
   // The division label mirrors the hero's active slide.
   useEffect(() => {
     const onDivision = (e: Event) => {
-      const name = (e as CustomEvent<string>).detail;
-      if (typeof name === "string" && name) setDivision(name);
+      const id = (e as CustomEvent<unknown>).detail;
+      if (isDivisionId(id)) setDivisionId(id);
     };
     window.addEventListener(DIVISION_EVENT, onDivision);
     return () => window.removeEventListener(DIVISION_EVENT, onDivision);
@@ -90,30 +75,31 @@ export default function Navbar() {
   // Highlight the link whose section currently crosses the middle of the viewport.
   useEffect(() => {
     const tracked = NAV_LINKS.filter((l) => l.section) as Required<NavLink>[];
-    const targets = tracked
-      .map((l) => ({ label: l.label, el: document.querySelector<HTMLElement>(l.section) }))
-      .filter((t): t is { label: string; el: HTMLElement } => !!t.el);
+    const targets = tracked.flatMap((l) =>
+      [...document.querySelectorAll<HTMLElement>(l.section)].map((el) => ({ label: l.label, el }))
+    );
     if (!targets.length) return;
 
-    const visible = new Map<string, number>();
+    const visible = new Map<HTMLElement, number>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const label = targets.find((t) => t.el === entry.target)?.label;
-          if (!label) continue;
-          if (entry.isIntersecting) visible.set(label, entry.intersectionRatio);
-          else visible.delete(label);
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) visible.set(el, entry.intersectionRatio);
+          else visible.delete(el);
         }
         if (visible.size) {
-          const [best] = [...visible.entries()].sort((a, b) => b[1] - a[1])[0];
-          setActiveLabel(best);
+          const [bestEl] = [...visible.entries()].sort((a, b) => b[1] - a[1])[0];
+          const best = targets.find((t) => t.el === bestEl)?.label;
+          if (best) setActiveLabel(best);
         }
       },
       { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.01, 0.25, 0.5, 1] }
     );
     targets.forEach((t) => observer.observe(t.el));
     return () => observer.disconnect();
-  }, []);
+    // The sections below the hero change with the division, so re-observe.
+  }, [divisionId]);
 
   // Close mobile menu on desktop resize
   useEffect(() => {
@@ -259,15 +245,18 @@ export default function Navbar() {
                     </span>
                   </div>
 
-                  {DIVISION_LINKS.map((sublink) => {
-                    const isCurrent = sublink.label.toUpperCase().startsWith(division);
+                  {DIVISIONS.map((d) => {
+                    const isCurrent = d.id === divisionId;
                     return (
-                      <Link
-                        key={sublink.label}
-                        href={sublink.href}
-                        onClick={() => setDropdownOpen(false)}
+                      <button
+                        type="button"
+                        key={d.id}
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          pickDivision(d.id);
+                        }}
                         aria-current={isCurrent ? "true" : undefined}
-                        className={`group/item flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-secondary font-bold tracking-wider uppercase transition-all cursor-pointer ${FOCUS_RING} ${
+                        className={`group/item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-secondary font-bold tracking-wider uppercase transition-all cursor-pointer ${FOCUS_RING} ${
                           isCurrent
                             ? "bg-blue-50 text-slate-900"
                             : "text-slate-700 hover:text-slate-900 hover:bg-slate-50"
@@ -275,7 +264,7 @@ export default function Navbar() {
                       >
                         <div className="flex flex-col text-left">
                           <span className="flex items-center gap-2">
-                            {sublink.label}
+                            {d.name}
                             {isCurrent && (
                               <span
                                 className="inline-block w-1.5 h-1.5 rounded-full"
@@ -285,7 +274,7 @@ export default function Navbar() {
                             )}
                           </span>
                           <span className="font-tertiary text-[10px] font-normal normal-case text-slate-500 tracking-normal">
-                            {sublink.description}
+                            {d.menuDescription}
                           </span>
                         </div>
                         <ArrowRight
@@ -296,7 +285,7 @@ export default function Navbar() {
                           }`}
                           style={{ color: BLUE }}
                         />
-                      </Link>
+                      </button>
                     );
                   })}
                 </div>
@@ -409,15 +398,26 @@ export default function Navbar() {
               Divisions
             </div>
             <div className="space-y-1">
-              {DIVISION_LINKS.map((sublink) => (
-                <Link
-                  key={sublink.label}
-                  href={sublink.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`block px-3 py-2 rounded-lg text-xs font-secondary font-bold uppercase tracking-wider text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors ${FOCUS_RING}`}
+              {DIVISIONS.map((d) => (
+                <button
+                  type="button"
+                  key={d.id}
+                  onClick={() => {
+                    setIsOpen(false);
+                    pickDivision(d.id);
+                  }}
+                  aria-current={d.id === divisionId ? "true" : undefined}
+                  className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg text-xs font-secondary font-bold uppercase tracking-wider transition-colors cursor-pointer ${FOCUS_RING} ${
+                    d.id === divisionId
+                      ? "bg-blue-50 text-slate-900"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                  }`}
                 >
-                  {sublink.label}
-                </Link>
+                  {d.name}
+                  {d.id === divisionId && (
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: BLUE }} aria-hidden="true" />
+                  )}
+                </button>
               ))}
             </div>
           </div>

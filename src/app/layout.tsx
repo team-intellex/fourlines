@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Syncopate, Montserrat, Inter } from "next/font/google";
+import { Syncopate, Montserrat, Inter, Anton } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Navbar from "@/components/Navbar";
@@ -21,6 +21,13 @@ const inter = Inter({
   variable: "--font-inter" 
 });
 
+// Condensed display face for the divisions panel titles and footer wordmark.
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
+});
+
 export const metadata: Metadata = {
   title: "Four Lines Industries LLC",
   description: "Industrial engineering, manufacturing, customized storage and transportation solutions.",
@@ -32,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} antialiased`}>
+    <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} ${anton.variable} antialiased`}>
       <body className="min-h-screen flex flex-col bg-black text-white selection:bg-blue-600/30 font-tertiary">
         <LenisProvider>
           <Navbar />

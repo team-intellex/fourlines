@@ -28,6 +28,7 @@
   --font-primary: var(--font-syncopate), sans-serif;
   --font-secondary: var(--font-montserrat), sans-serif;
   --font-tertiary: var(--font-inter), sans-serif;
+  --font-display: var(--font-anton), "Arial Narrow", sans-serif;
 }
 
 @layer base {
@@ -69,4 +70,16 @@ html.lenis, html.lenis body {
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-swap { animation: none; }
+}
+
+/* Division sections fade in when the active division changes */
+@keyframes division-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+.division-in {
+  animation: division-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .division-in { animation: none; }
 }
