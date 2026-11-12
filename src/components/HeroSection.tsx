@@ -108,6 +108,16 @@ const dropShadow = (y: number, blur: number, alpha: number) =>
 const SLIDE_COUNT = HERO_SLIDES.length;
 const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
 
+// The coloured shape: the traced organic pebble. Top, right and bottom sides
+// are the original trace (they are what shows at 90°/180°/270°). The left side
+// (what shows at 0°, the deep-blue state) was a near-straight run with a tight
+// top-left corner; it is now a broad convex arc so that orientation is as round
+// as the other three. Its middle sits off-screen in the other orientations.
+const SHAPE_PATH =
+  "M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 " +
+  "C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 " +
+  "C 621 840, 505 650, 520 470 C 535 290, 578 158, 630 130 Z";
+
 // Thumbnail row for a given active slide: the next three in ring order.
 function ringAfter(index: number) {
   return Array.from({ length: SLIDE_COUNT - 1 }, (_, k) => (index + k + 1) % SLIDE_COUNT);
@@ -182,6 +192,33 @@ export default function HeroSection() {
   // Cumulative target angle of the coloured shape. Absolute targets mean an
   // interrupted turn can never leave the shape off the 90° grid.
   const shapeAngleRef = useRef(0);
+  // Live angle/scale of the shape; the DOM transform is derived from these.
+  const shapeStateRef = useRef({ angle: 0, scale: 1 });
+
+  // On landscape screens (desktop) the shape rotates in screen space, exactly
+  // as designed. On portrait screens the shape, which is drawn in a square
+  // design space and stretched to the viewport, would distort badly when rotated
+  // on screen (a turn becomes a sliding band), so there it rotates in design
+  // space instead: matrix S·R·S⁻¹ (stretch · rotate · un-stretch). With r = 1
+  // the matrix is a pure rotation, so desktop is untouched. A plain CSS
+  // transform either way, so the blurred shadow layer is never re-rasterised.
+  const applyShapeTransform = useCallback(() => {
+    const el = shapeContainerRef.current;
+    if (!el) return;
+    const { angle, scale } = shapeStateRef.current;
+    const aspect = el.clientHeight ? el.clientWidth / el.clientHeight : 1;
+    const r = aspect < 1 ? aspect : 1;
+    const t = (angle * Math.PI) / 180;
+    const c = Math.cos(t) * scale;
+    const sn = Math.sin(t) * scale;
+    el.style.transform = `matrix(${c}, ${sn / r}, ${-sn * r}, ${c}, 0, 0)`;
+  }, []);
+
+  // Keep the resting transform correct if the viewport aspect changes.
+  useEffect(() => {
+    window.addEventListener("resize", applyShapeTransform);
+    return () => window.removeEventListener("resize", applyShapeTransform);
+  }, [applyShapeTransform]);
 
   const textSlide = HERO_SLIDES[textIndex];
   // The three inactive slides, left → right, as shown in the thumbnail row.
@@ -381,9 +418,18 @@ export default function HeroSection() {
       //    cumulative, so an interrupted turn still lands on the grid.
       shapeAngleRef.current += steps * SHAPE_STEP_DEG;
       if (shapeEl) {
-        tl.to(shapeEl, { rotation: shapeAngleRef.current, duration: SPIN, ease: "power2.inOut" }, 0);
-        tl.to(shapeEl, { scale: 0.94, duration: SPIN / 2, ease: "sine.inOut" }, 0);
-        tl.to(shapeEl, { scale: 1, duration: SPIN / 2, ease: "sine.inOut" }, SPIN / 2);
+        const shapeState = shapeStateRef.current;
+        tl.to(
+          shapeState,
+          { angle: shapeAngleRef.current, duration: SPIN, ease: "power2.inOut", onUpdate: applyShapeTransform },
+          0
+        );
+        tl.to(shapeState, { scale: 0.94, duration: SPIN / 2, ease: "sine.inOut", onUpdate: applyShapeTransform }, 0);
+        tl.to(
+          shapeState,
+          { scale: 1, duration: SPIN / 2, ease: "sine.inOut", onUpdate: applyShapeTransform },
+          SPIN / 2
+        );
       }
 
       // ── Colour morph — centred on mid-spin, when the shape is furthest from home
@@ -423,7 +469,7 @@ export default function HeroSection() {
         0.3
       );
     },
-    [currentIndex]
+    [currentIndex, applyShapeTransform]
   );
 
   // "Next" takes the left-most thumbnail; the current product joins the right end.
@@ -555,7 +601,7 @@ export default function HeroSection() {
         >
           <g transform="translate(750, 500) scale(1.22) translate(-750, -500)">
             <path
-              d="M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 C 615 760, 555 480, 553 285 C 545 220, 575 150, 630 130 Z"
+              d={SHAPE_PATH}
               fill="#000"
             />
           </g>
@@ -598,13 +644,13 @@ export default function HeroSection() {
             {/* Main Curved Organic Pebble with dynamic gradient */}
             <path
               ref={shapePathRef}
-              d="M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 C 615 760, 555 480, 553 285 C 545 220, 575 150, 630 130 Z"
+              d={SHAPE_PATH}
               fill="url(#themeGradient)"
             />
 
             {/* Surface Sheen Overlay */}
             <path
-              d="M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 C 615 760, 555 480, 553 285 C 545 220, 575 150, 630 130 Z"
+              d={SHAPE_PATH}
               fill="url(#surfaceSheen)"
             />
           </g>
@@ -825,7 +871,7 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100"
+                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100 max-lg:rounded-full max-lg:bg-black/30 max-lg:px-2.5 max-lg:py-0.5"
               >
                 {otherSlide.divisionName}
               </span>
