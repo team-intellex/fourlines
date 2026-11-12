@@ -108,15 +108,18 @@ const dropShadow = (y: number, blur: number, alpha: number) =>
 const SLIDE_COUNT = HERO_SLIDES.length;
 const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
 
-// The coloured shape: the traced organic pebble. Top, right and bottom sides
-// are the original trace (they are what shows at 90°/180°/270°). The left side
-// (what shows at 0°, the deep-blue state) was a near-straight run with a tight
-// top-left corner; it is now a broad convex arc so that orientation is as round
-// as the other three. Its middle sits off-screen in the other orientations.
-const SHAPE_PATH =
-  "M 630 130 C 760 60, 920 -35, 1100 -45 C 1240 -45, 1355 400, 1362 796 " +
-  "C 1362 1100, 1080 1315, 866 1315 C 750 1315, 675 1160, 648 1000 " +
-  "C 621 840, 505 650, 520 470 C 535 290, 578 158, 630 130 Z";
+// The coloured shape is a large, very rounded square "card" (per the design
+// mock), tilted SHAPE_TILT_DEG at rest, with its rounded top-left corner near
+// the top-centre of the hero and the rest running off the right and bottom
+// edges. A rounded square is symmetric under a quarter turn, so every division
+// rests on exactly the same shape showing exactly the same area; the turn
+// between divisions sweeps the card around its own centre.
+const SHAPE_TILT_DEG = -12; // resting tilt (counter-clockwise), as in the mock
+const SHAPE_SIDE_FACTOR = 1.6; // card side = 1.6 × the larger viewport dimension
+const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the side)
+// Where the card's top-left corner sits, as fractions of the hero's size.
+const SHAPE_CORNER_LANDSCAPE = { x: 0.47, y: 0.18 };
+const SHAPE_CORNER_PORTRAIT = { x: 0.28, y: 0.14 };
 
 // Thumbnail row for a given active slide: the next three in ring order.
 function ringAfter(index: number) {
@@ -174,8 +177,10 @@ export default function HeroSection() {
 
   // Animation refs
   const sectionRef = useRef<HTMLDivElement>(null);
-  const shapePathRef = useRef<SVGPathElement>(null);
   const shapeContainerRef = useRef<HTMLDivElement>(null);
+  const shapeCardRef = useRef<HTMLDivElement>(null);
+  const themeGradRef = useRef<SVGLinearGradientElement>(null);
+  const sheenGradRef = useRef<SVGLinearGradientElement>(null);
   const gradStopLightRef = useRef<SVGStopElement>(null);
   const gradStopMidRef = useRef<SVGStopElement>(null);
   const gradStopDarkRef = useRef<SVGStopElement>(null);
@@ -195,27 +200,41 @@ export default function HeroSection() {
   // Live angle/scale of the shape; the DOM transform is derived from these.
   const shapeStateRef = useRef({ angle: 0, scale: 1 });
 
-  // On landscape screens (desktop) the shape rotates in screen space, exactly
-  // as designed. On portrait screens the shape, which is drawn in a square
-  // design space and stretched to the viewport, would distort badly when rotated
-  // on screen (a turn becomes a sliding band), so there it rotates in design
-  // space instead: matrix S·R·S⁻¹ (stretch · rotate · un-stretch). With r = 1
-  // the matrix is a pure rotation, so desktop is untouched. A plain CSS
-  // transform either way, so the blurred shadow layer is never re-rasterised.
+  // Lays the card out from the hero's current size and applies its rotation.
+  // The card is a square of side S placed so that, at the resting tilt, its
+  // top-left corner lands on SHAPE_CORNER_*; it then rotates about its own
+  // centre by the accumulated angle. Pure rotation of a square card is the
+  // same on every viewport, so no aspect correction is needed.
   const applyShapeTransform = useCallback(() => {
-    const el = shapeContainerRef.current;
-    if (!el) return;
+    const host = shapeContainerRef.current;
+    const card = shapeCardRef.current;
+    if (!host || !card) return;
+    const W = host.clientWidth;
+    const H = host.clientHeight;
+    if (!W || !H) return;
     const { angle, scale } = shapeStateRef.current;
-    const aspect = el.clientHeight ? el.clientWidth / el.clientHeight : 1;
-    const r = aspect < 1 ? aspect : 1;
-    const t = (angle * Math.PI) / 180;
-    const c = Math.cos(t) * scale;
-    const sn = Math.sin(t) * scale;
-    el.style.transform = `matrix(${c}, ${sn / r}, ${-sn * r}, ${c}, 0, 0)`;
+    const corner = W < H ? SHAPE_CORNER_PORTRAIT : SHAPE_CORNER_LANDSCAPE;
+    const side = SHAPE_SIDE_FACTOR * Math.max(W, H);
+    const h = side / 2;
+    const t0 = (SHAPE_TILT_DEG * Math.PI) / 180;
+    // Centre such that the rotated (-h,-h) corner sits at the target point.
+    const cx = corner.x * W + h * (Math.cos(t0) - Math.sin(t0));
+    const cy = corner.y * H + h * (Math.sin(t0) + Math.cos(t0));
+    card.style.left = `${cx - h}px`;
+    card.style.top = `${cy - h}px`;
+    card.style.width = `${side}px`;
+    card.style.height = `${side}px`;
+    card.style.transform = `rotate(${SHAPE_TILT_DEG + angle}deg) scale(${scale})`;
+    // The card turns, but its lighting must not: counter-rotate the gradients
+    // about the card's centre so every resting state is lit identically.
+    const counter = `rotate(${-(SHAPE_TILT_DEG + angle)} 0.5 0.5)`;
+    themeGradRef.current?.setAttribute("gradientTransform", counter);
+    sheenGradRef.current?.setAttribute("gradientTransform", counter);
   }, []);
 
-  // Keep the resting transform correct if the viewport aspect changes.
+  // Lay the card out on mount and whenever the viewport changes.
   useEffect(() => {
+    applyShapeTransform();
     window.addEventListener("resize", applyShapeTransform);
     return () => window.removeEventListener("resize", applyShapeTransform);
   }, [applyShapeTransform]);
@@ -582,108 +601,67 @@ export default function HeroSection() {
       <div
         ref={shapeContainerRef}
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none z-1  transform-gpu will-change-transform"
-        style={{
-          // Pivot on the pebble's own centre (its visual centroid sits at the right edge, ~66% down)
-          // so the full turn spins in place and the colour stays on the right.
-          transformOrigin: "100% 66%",
-        }}
+        className="absolute inset-0 w-full h-full pointer-events-none z-1 overflow-visible"
       >
-        {/* Shadow on its own static layer: it never repaints, so the blur is
-            rasterised once. Putting a drop-shadow filter on the gradient SVG
-            made the browser re-blur the whole viewport every frame of the
-            colour morph (measured 58 ms frames). */}
-        <svg
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-          style={{ filter: "blur(22px)", transform: "translateX(-22px)", opacity: 0.18, willChange: "transform" }}
-        >
-          <g transform="translate(750, 500) scale(1.22) translate(-750, -500)">
-            <path
-              d={SHAPE_PATH}
-              fill="#000"
-            />
-          </g>
-        </svg>
-        <svg
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full overflow-visible"
-        >
-          <defs>
-            {/* Dynamic theme gradient with depth stops */}
-            <linearGradient id="themeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop
-                ref={gradStopLightRef}
-                offset="0%"
-                stopColor={INITIAL_SLIDE.gradientLight}
-              />
-              <stop
-                ref={gradStopMidRef}
-                offset="50%"
-                stopColor={INITIAL_SLIDE.themeColor}
-              />
-              <stop
-                ref={gradStopDarkRef}
-                offset="100%"
-                stopColor={INITIAL_SLIDE.gradientDark}
-              />
-            </linearGradient>
+        {/* The card: positioned and rotated by applyShapeTransform. */}
+        <div ref={shapeCardRef} className="absolute will-change-transform" style={{ transformOrigin: "50% 50%" }}>
+          {/* Shadow on its own static layer: it never repaints, so the blur is
+              rasterised once and the colour morph repaints only the gradient. */}
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+            style={{ filter: "blur(22px)", transform: "translateX(-22px)", opacity: 0.18, willChange: "transform" }}
+          >
+            <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="#000" />
+          </svg>
+          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+            <defs>
+              {/* Dynamic theme gradient with depth stops */}
+              <linearGradient ref={themeGradRef} id="themeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop ref={gradStopLightRef} offset="0%" stopColor={INITIAL_SLIDE.gradientLight} />
+                <stop ref={gradStopMidRef} offset="50%" stopColor={INITIAL_SLIDE.themeColor} />
+                <stop ref={gradStopDarkRef} offset="100%" stopColor={INITIAL_SLIDE.gradientDark} />
+              </linearGradient>
 
-            {/* Subtle glossy satin surface sheen overlay */}
-            <linearGradient id="surfaceSheen" x1="10%" y1="0%" x2="90%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.08" />
-              <stop offset="50%" stopColor="#ffffff" stopOpacity="0.01" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0.18" />
-            </linearGradient>
-          </defs>
-
-          {/* Enlarged Organic Shape Group (Scale increased by ~22%) */}
-          <g transform="translate(750, 500) scale(1.22) translate(-750, -500)">
-            {/* Main Curved Organic Pebble with dynamic gradient */}
-            <path
-              ref={shapePathRef}
-              d={SHAPE_PATH}
-              fill="url(#themeGradient)"
-            />
-
-            {/* Surface Sheen Overlay */}
-            <path
-              d={SHAPE_PATH}
-              fill="url(#surfaceSheen)"
-            />
-          </g>
-        </svg>
+              {/* Subtle glossy satin surface sheen overlay */}
+              <linearGradient ref={sheenGradRef} id="surfaceSheen" x1="10%" y1="0%" x2="90%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.08" />
+                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.01" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0.18" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
+            <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#surfaceSheen)" />
+          </svg>
+        </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. "FOUR LINES" WATERMARK — centred on the stage, static
+          2. "FOUR LINES" WATERMARK — upper third of the stage, static
+             (centre ≈ 30% down the viewport, product overlaps its lower half)
           ───────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none pt-4 pb-44 sm:pb-56 lg:pb-8"
+        className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh]"
         style={{ zIndex: 2 }}
       >
-        {/* Embossed watermark, letter by letter: every glyph is its own span with
-            its own highlight edge and shadows, so each letter reads as a raised
-            block (its shadow falls onto the next letter and the gaps stay clean)
-            instead of one soft halo around the whole word. The translucent white
-            fill lightens the coloured shape where the word crosses it. */}
+        {/* Neumorphic watermark, letter by letter: each glyph is a translucent
+            plate the colour of whatever surface it sits on, lifted by a soft
+            light from the top-left and a soft shadow to the bottom-right. Per
+            letter (not one text-shadow for the word) so each glyph's shadow
+            falls onto the next letter and the gaps stay clean. */}
         <span
           className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap"
-          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em", marginTop: "-4px" }}
+          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em" }}
         >
           {"FOUR LINES".split("").map((ch, i) => (
-            // Two layers per glyph that read as one soft form: an edge layer
-            // (transparent glyph carrying the soft rim + shadows) and a face
-            // layer shaded light→dim along the same light direction, so the face
-            // flows into its edge instead of sitting on it like a flat plate.
-            // The whole letter is softened a touch so no boundary is crisp.
+            // Two layers per glyph: a transparent edge layer that carries the
+            // highlight + shadows, and the translucent face on top of it.
             <span
               key={i}
               className="relative inline-block"
-              style={ch === " " ? { width: "0.22em" } : { filter: "blur(0.4px)" }}
+              style={ch === " " ? { width: "0.22em" } : undefined}
             >
               <span
                 aria-hidden="true"
@@ -691,25 +669,15 @@ export default function HeroSection() {
                 style={{
                   color: "transparent",
                   textShadow: [
-                    "-1px -1px 1px rgba(255,255,255,0.45)",
-                    "0 2px 3px rgba(15,23,42,0.10)",
-                    "6px 8px 14px rgba(15,23,42,0.26)",
-                    "14px 18px 34px rgba(15,23,42,0.14)",
+                    "-5px -5px 10px rgba(255,255,255,0.65)",
+                    "7px 9px 16px rgba(71,85,105,0.32)",
+                    "2px 3px 5px rgba(71,85,105,0.16)",
                   ].join(", "),
                 }}
               >
                 {ch === " " ? "\u00A0" : ch}
               </span>
-              <span
-                className="relative"
-                style={{
-                  color: "transparent",
-                  backgroundImage:
-                    "linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.8) 45%, rgba(255,255,255,0.6) 100%)",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                }}
-              >
+              <span className="relative" style={{ color: "rgba(255,255,255,0.6)" }}>
                 {ch === " " ? "\u00A0" : ch}
               </span>
             </span>
@@ -852,7 +820,7 @@ export default function HeroSection() {
               onClick={() => goToSlide(qIdx)}
               disabled={isTransitioning}
               aria-label={`Switch to ${otherSlide.divisionName} division`}
-              className="flex flex-col items-center p-1.5 transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer group"
+              className="flex flex-col items-center p-1.5 cursor-pointer group"
             >
               <div
                 ref={(el) => {
@@ -866,7 +834,7 @@ export default function HeroSection() {
                   alt={otherSlide.mainProduct.name}
                   fill
                   sizes={PRODUCT_SIZES}
-                  className="object-contain object-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105"
+                  className="object-contain object-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110 group-active:scale-95"
                 />
               </div>
               <span

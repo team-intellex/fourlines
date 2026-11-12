@@ -76,17 +76,17 @@ always rests at its own angle (index × 90°) however it was reached.
   typing. A new pick kills the running timeline and starts from whatever is
   on screen; shape angles are absolute cumulative targets, so an interrupted
   turn still lands on the 90° grid.
-- Shape path: the traced pebble is kept for the top, right and bottom sides
-  (what shows at 90°/180°/270°). Its left side, the only side visible at 0°
-  (deep blue), was a near-straight run with a tight top-left corner and is now
-  a broad convex arc so that state is as round as the other three; the arc's
-  middle is off-screen in the other orientations.
-- Rotation space: on landscape viewports (desktop) the shape rotates in
-  screen space, exactly as designed. On portrait viewports the shape, which is
-  designed in a square space and stretched to the viewport, is rotated in
-  design space instead (matrix S·R·S⁻¹ applied as a CSS transform each frame),
-  otherwise a turn on a tall phone degenerates into a sliding band. The rest
-  transform is re-applied on resize.
+- Shape: per the design mock, the coloured background is a large, very
+  rounded square "card" (side = 1.6 × the larger viewport dimension, corner
+  radius 15% of the side), tilted −12° at rest, placed so its rounded top-left
+  corner sits at 47% / 18% of the hero on landscape screens (28% / 14% on
+  portrait) with the rest running off the right and bottom. A rounded square
+  is symmetric under a quarter turn, so every division rests on exactly the
+  same shape showing exactly the same area. The depth gradient and sheen are
+  counter-rotated each frame so the lighting stays fixed to the screen.
+- Rotation: 90° per ring step about the card's own centre, a plain screen-space
+  rotation on every viewport (no aspect correction needed for a pixel-sized
+  card). The card is laid out from the hero's size on mount and on resize.
 - Small screens (< lg): the thumbnail row sits above the title block and the
   stage/watermark shift up to match; thumbnails stay small until xl; labels get
   a translucent pill because the full-width row can cross the light side.
