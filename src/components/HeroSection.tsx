@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { DIVISION_EVENT } from "@/components/Navbar";
 
 interface HeroSlide {
   id: string;
@@ -233,6 +234,13 @@ export default function HeroSection() {
   }, []);
 
   // Lay the card out on mount and whenever the viewport changes.
+  // Tell the navbar which division is on stage so its label can follow.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent<string>(DIVISION_EVENT, { detail: HERO_SLIDES[currentIndex].divisionName })
+    );
+  }, [currentIndex]);
+
   useEffect(() => {
     applyShapeTransform();
     window.addEventListener("resize", applyShapeTransform);
