@@ -119,7 +119,7 @@ const SHAPE_SIDE_FACTOR = 1.6; // card side = 1.6 × the larger viewport dimensi
 const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the side)
 // Where the card's top-left corner sits, as fractions of the hero's size.
 const SHAPE_CORNER_LANDSCAPE = { x: 0.47, y: 0.18 };
-const SHAPE_CORNER_PORTRAIT = { x: 0.28, y: 0.14 };
+const SHAPE_CORNER_PORTRAIT = { x: 0.5, y: 0.12 }; // phones/tablets: keep the bottom-left text column off the card
 
 // Thumbnail row for a given active slide: the next three in ring order.
 function ringAfter(index: number) {
@@ -586,7 +586,7 @@ export default function HeroSection() {
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none"
+      className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
       style={{ backgroundColor: INITIAL_SLIDE.bgLightColor }}
     >
       {/* ─────────────────────────────────────────────────────────────
@@ -601,7 +601,7 @@ export default function HeroSection() {
       <div
         ref={shapeContainerRef}
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none z-1 overflow-visible"
+        className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
       >
         {/* The card: positioned and rotated by applyShapeTransform. */}
         <div ref={shapeCardRef} className="absolute will-change-transform" style={{ transformOrigin: "50% 50%" }}>
@@ -640,48 +640,62 @@ export default function HeroSection() {
       {/* ─────────────────────────────────────────────────────────────
           2. "FOUR LINES" WATERMARK — upper third of the stage, static
              (centre ≈ 30% down the viewport, product overlaps its lower half)
-          ───────────────────────────────────────────────────────────── */}
+
+          Neumorphic: the letters are not painted a colour of their own — the
+          face and the top-left light are blended (soft-light) onto whatever
+          surface is beneath, so over the pale page they read as the page
+          pressed out, and over the coloured card as a lighter plate of that
+          same colour. The bottom-right shadow is a normal translucent dark.
+          For the blending to see the card, this layer and the shape layer must
+          share the section's stacking context: neither carries a z-index, the
+          shape paints first in DOM order, and the section is `isolate`.
+          ───────────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
         className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh]"
-        style={{ zIndex: 2 }}
       >
-        {/* Neumorphic watermark, letter by letter: each glyph is a translucent
-            plate the colour of whatever surface it sits on, lifted by a soft
-            light from the top-left and a soft shadow to the bottom-right. Per
-            letter (not one text-shadow for the word) so each glyph's shadow
-            falls onto the next letter and the gaps stay clean. */}
         <span
-          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap"
-          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em" }}
+          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14vw] md:text-[12vw] lg:text-[clamp(5rem,10vw,200px)]"
+          style={{ letterSpacing: "0.03em" }}
         >
-          {"FOUR LINES".split("").map((ch, i) => (
-            // Two layers per glyph: a transparent edge layer that carries the
-            // highlight + shadows, and the translucent face on top of it.
-            <span
-              key={i}
-              className="relative inline-block"
-              style={ch === " " ? { width: "0.22em" } : undefined}
-            >
+          {/* Per letter (not one text-shadow for the word) so each glyph's
+              shadow falls onto the next letter and the gaps stay clean. */}
+          {"FOUR LINES".split("").map((ch, i) => {
+            const glyph = ch === " " ? "\u00A0" : ch;
+            return (
               <span
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{
-                  color: "transparent",
-                  textShadow: [
-                    "-5px -5px 10px rgba(255,255,255,0.65)",
-                    "7px 9px 16px rgba(71,85,105,0.32)",
-                    "2px 3px 5px rgba(71,85,105,0.16)",
-                  ].join(", "),
-                }}
+                key={i}
+                className="relative inline-block"
+                style={ch === " " ? { width: "0.22em" } : undefined}
               >
-                {ch === " " ? "\u00A0" : ch}
+                {/* top-left light, blended into the surface */}
+                <span
+                  className="absolute inset-0"
+                  style={{
+                    color: "transparent",
+                    textShadow: "-4px -4px 8px rgba(255,255,255,0.7)",
+                    mixBlendMode: "soft-light",
+                  }}
+                >
+                  {glyph}
+                </span>
+                {/* bottom-right shadow */}
+                <span
+                  className="absolute inset-0"
+                  style={{
+                    color: "transparent",
+                    textShadow: "7px 9px 16px rgba(15,23,42,0.28), 2px 3px 5px rgba(15,23,42,0.14)",
+                  }}
+                >
+                  {glyph}
+                </span>
+                {/* face: lifts the surface's own colour */}
+                <span className="relative" style={{ color: "#fff", mixBlendMode: "soft-light" }}>
+                  {glyph}
+                </span>
               </span>
-              <span className="relative" style={{ color: "rgba(255,255,255,0.6)" }}>
-                {ch === " " ? "\u00A0" : ch}
-              </span>
-            </span>
-          ))}
+            );
+          })}
         </span>
       </div>
 
@@ -786,7 +800,7 @@ export default function HeroSection() {
         <h1
           ref={titleRef}
           aria-label={textSlide.title}
-          className="font-secondary text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
+          className="font-secondary text-[2.6rem] sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
         >
           {/* One span per character so the title can type itself in; keyed by
               slide so a swap mounts fresh nodes that are hidden before paint. */}
@@ -799,7 +813,7 @@ export default function HeroSection() {
 
         <p
           ref={descRef}
-          className="font-secondary text-xs sm:text-sm text-gray-500 font-medium max-w-xs sm:max-w-sm mt-3 leading-relaxed select-none"
+          className="font-secondary text-xs sm:text-sm text-gray-500 font-medium max-w-[270px] sm:max-w-sm mt-3 leading-relaxed select-none"
         >
           {textSlide.description}
         </p>
@@ -811,7 +825,7 @@ export default function HeroSection() {
              - The image box (thumbBoxRefs) carries the flight transform and has no
                CSS transitions of its own; hover effects stay on the button and img
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-12 xl:right-24 xl:gap-8">
+      <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-12 xl:right-24 xl:gap-8 max-lg:gap-0 max-lg:w-[min(100%_-_2rem,420px)]">
         {queue.map((qIdx) => {
           const otherSlide = HERO_SLIDES[qIdx];
           return (
@@ -820,14 +834,14 @@ export default function HeroSection() {
               onClick={() => goToSlide(qIdx)}
               disabled={isTransitioning}
               aria-label={`Switch to ${otherSlide.divisionName} division`}
-              className="flex flex-col items-center p-1.5 cursor-pointer group"
+              className="flex flex-col items-center p-1.5 cursor-pointer group max-lg:flex-1 max-lg:min-w-0 max-lg:p-1"
             >
               <div
                 ref={(el) => {
                   if (el) thumbBoxRefs.current.set(otherSlide.id, el);
                   else thumbBoxRefs.current.delete(otherSlide.id);
                 }}
-                className="relative w-20 h-14 xl:w-28 xl:h-18 will-change-transform"
+                className="relative w-20 h-14 max-lg:w-24 max-lg:h-16 xl:w-28 xl:h-18 will-change-transform"
               >
                 <Image
                   src={otherSlide.mainProduct.image}
@@ -839,7 +853,7 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100 max-lg:rounded-full max-lg:bg-black/30 max-lg:px-2.5 max-lg:py-0.5"
+                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:rounded-full max-lg:bg-black/30 max-lg:px-2.5 max-lg:py-0.5"
               >
                 {otherSlide.divisionName}
               </span>
