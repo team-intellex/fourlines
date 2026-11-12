@@ -673,7 +673,7 @@ export default function HeroSection() {
                   className="absolute inset-0"
                   style={{
                     color: "transparent",
-                    textShadow: "-4px -4px 8px rgba(255,255,255,0.7)",
+                    textShadow: "-0.03em -0.03em 0.06em rgba(255,255,255,0.7)",
                     mixBlendMode: "soft-light",
                   }}
                 >
@@ -684,7 +684,7 @@ export default function HeroSection() {
                   className="absolute inset-0"
                   style={{
                     color: "transparent",
-                    textShadow: "7px 9px 16px rgba(15,23,42,0.28), 2px 3px 5px rgba(15,23,42,0.14)",
+                    textShadow: "0.05em 0.06em 0.11em rgba(15,23,42,0.28), 0.014em 0.02em 0.035em rgba(15,23,42,0.14)",
                   }}
                 >
                   {glyph}
@@ -841,7 +841,7 @@ export default function HeroSection() {
                   if (el) thumbBoxRefs.current.set(otherSlide.id, el);
                   else thumbBoxRefs.current.delete(otherSlide.id);
                 }}
-                className="relative w-20 h-14 max-lg:w-24 max-lg:h-16 xl:w-28 xl:h-18 will-change-transform"
+                className="relative w-20 h-14 xl:w-28 xl:h-18 will-change-transform"
               >
                 <Image
                   src={otherSlide.mainProduct.image}
@@ -853,7 +853,7 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:rounded-full max-lg:bg-black/30 max-lg:px-2.5 max-lg:py-0.5"
+                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
               >
                 {otherSlide.divisionName}
               </span>
