@@ -616,7 +616,7 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95%] text-center pointer-events-none select-none"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
         style={{ zIndex: 2 }}
       >
         {/* Embossed watermark, letter by letter: every glyph is its own span with
@@ -625,8 +625,8 @@ export default function HeroSection() {
             instead of one soft halo around the whole word. The translucent white
             fill lightens the coloured shape where the word crosses it. */}
         <span
-          className="font-handel block leading-[0.88] uppercase select-none w-full whitespace-nowrap"
-          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em" }}
+          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap"
+          style={{ fontSize: "clamp(5rem, 10vw, 200px)", letterSpacing: "0.03em", marginTop: "-4px" }}
         >
           {"FOUR LINES".split("").map((ch, i) => (
             // Two layers per glyph that read as one soft form: an edge layer
