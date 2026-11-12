@@ -116,13 +116,17 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Giant wordmark, fitted edge to edge and cut off by the bottom bar */}
-      <div className="relative mt-16 sm:mt-24" aria-hidden="true">
+      {/* Giant wordmark, fitted edge to edge; its foot is cut flat and the two
+          outer bottom corners are rounded, as in the design. */}
+      <div
+        className="relative mt-16 sm:mt-24 overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
+        aria-hidden="true"
+      >
         <svg viewBox="0 0 1000 190" className="block w-full h-auto" preserveAspectRatio="none">
           <text
-            x="0"
+            x="-9"
             y="232"
-            textLength="1000"
+            textLength="1018"
             lengthAdjust="spacingAndGlyphs"
             fill={INK}
             style={{ fontFamily: "var(--font-anton), 'Arial Narrow', sans-serif", fontSize: 262 }}
@@ -132,7 +136,7 @@ export default function Footer() {
         </svg>
       </div>
 
-      <div className="relative -mt-6 sm:-mt-10 bg-white rounded-t-[1.75rem] sm:rounded-t-[2.5rem]">
+      <div className="relative bg-white">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-tertiary text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>FOUR LINES &copy; {new Date().getFullYear()}</span>

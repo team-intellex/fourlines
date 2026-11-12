@@ -12,11 +12,13 @@ interface Solution {
   name: string;
   image: string;
   category: Category;
-  /** object-position for the crop, when the subject isn't centred. */
-  focus?: string;
 }
 
-/** Product photography from the company profile deck (Mobility Division, pages 8–10). */
+/**
+ * Product cut-outs (transparent PNGs in /images/mobility/cutouts/), made from
+ * the company profile deck photos (Mobility Division, pages 8–10) with the
+ * macOS Vision foreground mask. The original photos sit in /images/mobility/.
+ */
 const SOLUTIONS: Solution[] = [
   { name: "Helipad Trailer", image: "helipad-trailer", category: "Trailers" },
   { name: "Low Bed Trailer", image: "low-bed-trailer", category: "Trailers" },
@@ -26,11 +28,11 @@ const SOLUTIONS: Solution[] = [
   { name: "Frac Tank", image: "frac-tank", category: "Tankers & Bulk" },
   { name: "Armored Vehicles", image: "armored-vehicle", category: "Special Vehicles" },
   { name: "Special Trailers", image: "special-trailer", category: "Trailers" },
-  { name: "Acid Tankers", image: "acid-tanker", category: "Tankers & Bulk", focus: "75% 60%" },
+  { name: "Acid Tankers", image: "acid-tanker", category: "Tankers & Bulk" },
   { name: "Oilfield Trailers", image: "oilfield-trailer", category: "Trailers" },
-  { name: "Tower Units", image: "tower-unit", category: "Special Vehicles", focus: "50% 70%" },
+  { name: "Tipper Semi-Trailer", image: "tipper-trailer", category: "Trailers" },
   { name: "Trailer with Porta Cabin", image: "porta-cabin-trailer", category: "Trailers" },
-  { name: "Fuel Tanker Systems", image: "fuel-system", category: "Tankers & Bulk", focus: "60% 50%" },
+  { name: "Fuel Tanker Systems", image: "fuel-system", category: "Tankers & Bulk" },
   { name: "Airport Trailers", image: "airport-trailer", category: "Trailers" },
   { name: "Caravans", image: "caravan", category: "Special Vehicles" },
   { name: "Flatbed Trailer", image: "flatbed", category: "Trailers" },
@@ -41,6 +43,9 @@ const FILTERS: ("All" | Category)[] = ["All", "Trailers", "Tankers & Bulk", "Spe
 /** "Our wide range of solutions" — the Mobility product grid. */
 export default function MobilitySolutions() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  // One card is always highlighted, as in the design: the last one hovered or
+  // focused (the second card to begin with).
+  const [active, setActive] = useState(1);
   const shown = filter === "All" ? SOLUTIONS : SOLUTIONS.filter((s) => s.category === filter);
 
   return (
@@ -90,31 +95,42 @@ export default function MobilitySolutions() {
         </div>
 
         <ul className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
-          {shown.map((s) => (
+          {shown.map((s, i) => (
             <li key={s.name} className="min-w-0 division-in">
               <a
                 href="#contact"
                 aria-label={`${s.name} — enquire`}
-                className="group flex h-full flex-col bg-slate-100 p-2.5 transition-colors duration-300 hover:bg-[#1d4ed8] focus:outline-none focus-visible:bg-[#1d4ed8]"
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                data-active={i === active || undefined}
+                className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-slate-200">
+                {/* blue face, faded in so the gradient can transition */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-0 transition-opacity duration-300 group-data-active:opacity-100"
+                  style={{
+                    background:
+                      "radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,0.14), rgba(255,255,255,0) 60%), linear-gradient(150deg, #1a5fe6 0%, #0b46c2 55%, #0838a3 100%)",
+                  }}
+                />
+                <span className="absolute inset-x-[11%] top-[13%] bottom-[31%]">
                   <Image
-                    src={`/images/mobility/${s.image}.jpg`}
+                    src={`/images/mobility/cutouts/${s.image}.png`}
                     alt={s.name}
                     fill
-                    sizes="(max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                    style={s.focus ? { objectPosition: s.focus } : undefined}
+                    sizes="(max-width: 1024px) 40vw, 22vw"
+                    className="object-contain drop-shadow-[0_10px_8px_rgba(15,23,42,0.22)] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
-                </div>
-                <div className="flex items-center justify-between gap-3 px-1.5 pt-3 pb-1.5">
-                  <span className="font-tertiary text-[13px] text-slate-700 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white truncate">
+                </span>
+                <span className="relative flex items-center justify-between gap-3 px-3 sm:px-5 pb-3 sm:pb-5">
+                  <span className="min-w-0 truncate font-tertiary text-xs sm:text-sm text-slate-800 transition-colors duration-300 group-data-active:text-white">
                     {s.name}
                   </span>
-                  <span className="flex items-center gap-1 shrink-0 font-tertiary text-[11px] text-white opacity-0 -translate-x-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
-                    Learn more <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:flex items-center gap-1.5 shrink-0 font-tertiary text-sm text-white opacity-0 -translate-x-1 transition-all duration-300 group-data-active:opacity-100 group-data-active:translate-x-0">
+                    Learn more <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </span>
-                </div>
+                </span>
               </a>
             </li>
           ))}
