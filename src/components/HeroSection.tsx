@@ -736,18 +736,41 @@ export default function HeroSection() {
                   style={{
                     color: "transparent",
                     textShadow:
-                      "0.05em 0.07em 0.14em rgba(15,23,42,0.14), 0.012em 0.016em 0.025em rgba(15,23,42,0.08)",
+                      "0.05em 0.07em 0.14em rgba(15,23,42,0.16), 0.012em 0.016em 0.025em rgba(15,23,42,0.14)",
                   }}
                 >
                   {glyph}
                 </span>
-                {/* face: one constant white, whatever surface is behind it; the
-                    top-left light is only a tight rim so it never halos on the card */}
+                {/* glass face: a translucent frosted fill (the card tints it
+                    slightly), brightest at the top like a lit glass edge, a soft
+                    caustic glow along the bottom, and a crisp white rim. */}
                 <span
                   className="relative"
                   style={{
-                    color: "#eceff3",
-                    textShadow: "-0.012em -0.012em 0.012em rgba(255,255,255,1)",
+                    color: "transparent",
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(241,245,249,0.8) 22%, rgba(214,222,234,0.52) 52%, rgba(203,213,225,0.46) 80%, rgba(255,255,255,0.75) 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    WebkitTextStroke: "0.008em rgba(255,255,255,0.95)",
+                    textShadow: "-0.012em -0.012em 0.012em rgba(255,255,255,0.9)",
+                  }}
+                >
+                  {glyph}
+                </span>
+                {/* specular glint: a narrow diagonal highlight in the upper part
+                    of each glyph, the reflection that reads as polished glass */}
+                <span
+                  className="absolute inset-0"
+                  style={{
+                    color: "transparent",
+                    backgroundImage:
+                      "linear-gradient(118deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.85) 30%, rgba(255,255,255,0) 44%)",
+                    backgroundSize: "100% 60%",
+                    backgroundRepeat: "no-repeat",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    mixBlendMode: "screen",
                   }}
                 >
                   {glyph}
