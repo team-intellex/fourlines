@@ -616,7 +616,7 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none pt-4 pb-44 sm:pb-56 lg:pb-8"
         style={{ zIndex: 2 }}
       >
         {/* Embossed watermark, letter by letter: every glyph is its own span with
@@ -726,12 +726,12 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────── */}
       <div
         ref={stageLayerRef}
-        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-8"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-44 sm:pb-56 lg:pb-8"
         style={{ zIndex: 10 }}
       >
         <div
           ref={productContainerRef}
-          className="relative w-[86vw] max-w-[940px] h-[44vh] sm:h-[50vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
+          className="relative w-[86vw] max-w-[940px] h-[44vh] sm:h-[42vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
           style={{ perspective: 1200, transformStyle: "preserve-3d" }}
         >
           <div ref={stageFlipRef} className="relative w-full h-full will-change-transform">
@@ -797,7 +797,7 @@ export default function HeroSection() {
              - The image box (thumbBoxRefs) carries the flight transform and has no
                CSS transitions of its own; hover effects stay on the button and img
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 right-8 sm:right-14 lg:right-24 z-20 flex items-end gap-5 sm:gap-8 pointer-events-auto">
+      <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-12 xl:right-24 xl:gap-8">
         {queue.map((qIdx) => {
           const otherSlide = HERO_SLIDES[qIdx];
           return (
@@ -813,7 +813,7 @@ export default function HeroSection() {
                   if (el) thumbBoxRefs.current.set(otherSlide.id, el);
                   else thumbBoxRefs.current.delete(otherSlide.id);
                 }}
-                className="relative w-20 h-14 sm:w-28 sm:h-18 will-change-transform"
+                className="relative w-20 h-14 xl:w-28 xl:h-18 will-change-transform"
               >
                 <Image
                   src={otherSlide.mainProduct.image}
@@ -825,7 +825,7 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100"
+                className="font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] mt-2 text-center truncate max-w-[120px] opacity-90 group-hover:opacity-100"
               >
                 {otherSlide.divisionName}
               </span>
