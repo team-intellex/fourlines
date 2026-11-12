@@ -703,12 +703,12 @@ export default function HeroSection() {
           2. "FOUR LINES" WATERMARK — upper third of the stage, static
              (centre ≈ 30% down the viewport, product overlaps its lower half)
 
-          Neumorphic, one constant off-white (#eceff3): the face is the same quiet tone
-          over the pale page and over the coloured card (the user wants the white
-          tone untouched by the background). Depth comes from a wide soft shadow
-          plus a tight contact shadow to the bottom-right; the top-left light is
-          only a hairline rim so it cannot halo on the card. All offsets are in em
-          so the relief scales with the glyphs (55px phone → 144px desktop).
+          Soft embossed neumorphism (like the "CUSTOM 01" reference): the face
+          is nearly the page's own pale tone, lifted only by a wide, very soft
+          shadow and a tight contact shadow to the bottom-right, with a thin
+          light rim top-left. Edges stay crisp; only the shadow is soft. The face is slightly translucent, so over the coloured card
+          it reads as a pale tint of the division colour. All offsets are in em
+          so the relief scales with the glyphs (55px phone → 200px desktop).
           ───────────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
@@ -728,49 +728,27 @@ export default function HeroSection() {
                 className="relative inline-block"
                 style={ch === " " ? { width: "0.22em" } : undefined}
               >
-                {/* bottom-right shadow: a wide soft one and a tight contact one.
-                    Painted per letter, so each glyph's shadow falls onto the
-                    glyph before it and the gaps stay clean. */}
+                {/* bottom-right shade: a broad, very soft falloff plus a gentle
+                    nearer one. Painted per letter, so each glyph's shadow falls
+                    onto the glyph after it and the gaps stay clean. */}
                 <span
                   className="absolute inset-0"
                   style={{
                     color: "transparent",
                     textShadow:
-                      "0.05em 0.07em 0.14em rgba(15,23,42,0.16), 0.012em 0.016em 0.025em rgba(15,23,42,0.14)",
+                      "0.04em 0.06em 0.12em rgba(15,23,42,0.16), 0.008em 0.012em 0.014em rgba(15,23,42,0.16)",
                   }}
                 >
                   {glyph}
                 </span>
-                {/* glass face: a translucent frosted fill (the card tints it
-                    slightly), brightest at the top like a lit glass edge, a soft
-                    caustic glow along the bottom, and a crisp white rim. */}
+                {/* face: pale and slightly translucent, with crisp edges; the
+                    top-left light is a tight rim, not a glow, so it never
+                    blurs the letter edge or halos on the card */}
                 <span
                   className="relative"
                   style={{
-                    color: "transparent",
-                    backgroundImage:
-                      "linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(241,245,249,0.8) 22%, rgba(214,222,234,0.52) 52%, rgba(203,213,225,0.46) 80%, rgba(255,255,255,0.75) 100%)",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    WebkitTextStroke: "0.008em rgba(255,255,255,0.95)",
-                    textShadow: "-0.012em -0.012em 0.012em rgba(255,255,255,0.9)",
-                  }}
-                >
-                  {glyph}
-                </span>
-                {/* specular glint: a narrow diagonal highlight in the upper part
-                    of each glyph, the reflection that reads as polished glass */}
-                <span
-                  className="absolute inset-0"
-                  style={{
-                    color: "transparent",
-                    backgroundImage:
-                      "linear-gradient(118deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.85) 30%, rgba(255,255,255,0) 44%)",
-                    backgroundSize: "100% 60%",
-                    backgroundRepeat: "no-repeat",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    mixBlendMode: "screen",
+                    color: "rgba(233,236,241,0.9)",
+                    textShadow: "-0.008em -0.01em 0.01em rgba(255,255,255,0.9)",
                   }}
                 >
                   {glyph}
