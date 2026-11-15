@@ -19,9 +19,11 @@ export default function MobilityIntro() {
       aria-labelledby="mobility-intro-title"
       className="relative bg-white text-slate-900 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 py-20 sm:py-24 lg:py-28 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 lg:gap-10 items-center">
+      {/* Measured from the mock at 1440px: copy starts ~58px from the left and
+          ~55px down; the truck image starts ~634px in and runs to the page edge. */}
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-5 pt-16 pb-16 lg:pt-3.5 lg:pb-11 grid lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] gap-12 lg:gap-[34px] items-start">
         {/* Copy */}
-        <div className="min-w-0">
+        <div className="min-w-0 lg:pt-10">
           <p
             className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]"
             style={{ color: BLUE }}
@@ -30,7 +32,7 @@ export default function MobilityIntro() {
           </p>
           <h2
             id="mobility-intro-title"
-            className="mt-4 font-tertiary font-light text-[2.6rem] leading-[1.04] sm:text-6xl lg:text-[4.25rem] tracking-[-0.035em] text-slate-900 break-words"
+            className="mt-4 font-tertiary font-normal text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[4.5rem] xl:text-[80px] tracking-[-0.035em] text-[#15233f] break-words"
           >
             Your Cargo.
             <br />
@@ -42,25 +44,25 @@ export default function MobilityIntro() {
             <br />
             Tomorrow.
           </h2>
-          <p className="mt-8 max-w-md font-tertiary text-[15px] sm:text-base leading-relaxed text-slate-600">
+          <p className="mt-8 max-w-[480px] font-tertiary text-[15px] sm:text-base xl:text-[19px] leading-[1.45] text-slate-500">
             Advanced transport equipment, modular systems and integrated solutions for a safer, more
             efficient and sustainable world.
           </p>
         </div>
 
         {/* Visual + supporting copy */}
-        <div className="min-w-0">
+        <div className="min-w-0 lg:mr-[calc(-1*max(1.25rem,(100vw-1360px)/2+1.25rem))]">
           <div className="relative w-full aspect-[1797/875]">
             <Image
               src="/images/mobility_1.png"
               alt="Fleet of Four Lines tipper trucks"
               fill
-              sizes="(max-width: 1024px) 100vw, 58vw"
+              sizes="(max-width: 1024px) 100vw, 56vw"
               className="object-contain drop-shadow-[0_24px_30px_rgba(15,23,42,0.18)]"
             />
           </div>
 
-          <div className="mt-8 lg:ml-auto lg:max-w-md">
+          <div className="mt-8 lg:ml-[36%] lg:max-w-[450px]">
             <ul className="flex flex-wrap gap-2">
               {HIGHLIGHTS.map(({ icon: Icon, label }) => (
                 <li
@@ -73,7 +75,7 @@ export default function MobilityIntro() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 font-tertiary text-sm leading-relaxed text-slate-500">
+            <p className="mt-4 font-tertiary text-sm xl:text-[15px] leading-[1.55] text-slate-500">
               The Four Lines Mobility Division builds reliable, innovative transport solutions for heavy
               and oversized cargo, from tank and tipper trailers to special-purpose vehicles, engineered
               for safe, efficient and sustainable operation in the toughest conditions.

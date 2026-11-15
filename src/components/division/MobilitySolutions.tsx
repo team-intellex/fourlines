@@ -38,15 +38,12 @@ const SOLUTIONS: Solution[] = [
   { name: "Flatbed Trailer", image: "flatbed", category: "Trailers" },
 ];
 
-const FILTERS: ("All" | Category)[] = ["All", "Trailers", "Tankers & Bulk", "Special Vehicles"];
 
 /** "Our wide range of solutions" — the Mobility product grid. */
 export default function MobilitySolutions() {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   // One card is always highlighted, as in the design: the last one hovered or
   // focused (the second card to begin with).
   const [active, setActive] = useState(1);
-  const shown = filter === "All" ? SOLUTIONS : SOLUTIONS.filter((s) => s.category === filter);
 
   return (
     <section
@@ -54,48 +51,29 @@ export default function MobilitySolutions() {
       aria-labelledby="mobility-solutions-title"
       className="bg-white text-slate-900"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 pb-20 sm:pb-24 lg:pb-28">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-t border-slate-200 pt-12 sm:pt-16">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 font-tertiary text-xs text-slate-500">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: BLUE }} aria-hidden="true" />
-              solutions
-            </p>
-            <h2
-              id="mobility-solutions-title"
-              className="mt-3 font-tertiary font-light text-4xl sm:text-5xl leading-[1.05] tracking-[-0.03em] break-words"
-            >
-              Our wide
-              <br />
-              range of solutions
-            </h2>
-          </div>
-
-          <div role="group" aria-label="Filter solutions" className="flex flex-wrap gap-2">
-            {FILTERS.map((f) => {
-              const active = f === filter;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  aria-pressed={active}
-                  className={`h-9 px-4 rounded-full font-secondary text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50 ${
-                    active
-                      ? "text-white"
-                      : "text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900"
-                  }`}
-                  style={active ? { backgroundColor: BLUE } : undefined}
-                >
-                  {f}
-                </button>
-              );
-            })}
-          </div>
+      {/* Heading and grid share one left edge (~33px from the page edge at
+          1440px, as the grid in the mock); almost no gap before the divisions panel. */}
+      <div className="px-3 sm:px-5 lg:px-[33px] pt-12 lg:pt-[53px] pb-3 lg:pb-[15px]">
+        <div>
+          {/* Same eyebrow style as "Mobility Division" in the intro above. */}
+          <p
+            className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]"
+            style={{ color: BLUE }}
+          >
+            Mobility Solutions
+          </p>
+          <h2
+            id="mobility-solutions-title"
+            className="mt-4 font-tertiary font-light text-4xl xl:text-[44px] leading-[1.05] tracking-[-0.03em] text-[#15233f] break-words"
+          >
+            Our wide
+            <br />
+            range of solutions
+          </h2>
         </div>
 
-        <ul className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
-          {shown.map((s, i) => (
+        <ul className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+          {SOLUTIONS.map((s, i) => (
             <li key={s.name} className="min-w-0 division-in">
               <a
                 href="#contact"

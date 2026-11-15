@@ -42,13 +42,13 @@ const FOCUS_RING =
 export default function Footer() {
   return (
     <footer id="contact" className="relative w-full overflow-hidden bg-[#f1f2f4] text-slate-900">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 pt-14 sm:pt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-8">
-        <p className="min-w-0 font-tertiary text-lg sm:text-xl leading-snug text-slate-800 max-w-sm sm:col-span-2 lg:col-span-1">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-10 lg:gap-0">
+        <p className="min-w-0 font-tertiary text-lg sm:text-xl lg:text-[22px] font-medium leading-snug text-slate-900 max-w-sm lg:max-w-[400px] sm:col-span-2 lg:col-span-1">
           Four Lines delivers engineered solutions for demanding industries.
         </p>
 
         <nav aria-label="Divisions" className="min-w-0">
-          <h2 className="font-tertiary text-sm font-semibold text-slate-900">Explore</h2>
+          <h2 className="font-tertiary text-sm lg:text-[15px] font-semibold text-slate-900">Explore</h2>
           <ul className="mt-4 space-y-2.5">
             {DIVISIONS.map((d) => (
               <li key={d.id}>
@@ -58,7 +58,7 @@ export default function Footer() {
                     selectDivision(d.id);
                     scrollToTarget(0);
                   }}
-                  className={`font-tertiary text-sm text-slate-500 hover:text-slate-900 transition-colors cursor-pointer ${FOCUS_RING}`}
+                  className={`font-tertiary text-sm lg:text-[15px] text-slate-500 hover:text-slate-900 transition-colors cursor-pointer ${FOCUS_RING}`}
                 >
                   {d.name}
                 </button>
@@ -68,13 +68,13 @@ export default function Footer() {
         </nav>
 
         <div className="min-w-0">
-          <h2 className="font-tertiary text-sm font-semibold text-slate-900">Follow Four Lines</h2>
+          <h2 className="font-tertiary text-sm lg:text-[15px] font-semibold text-slate-900">Follow Four Lines</h2>
           <ul className="mt-4 space-y-3">
             {SOCIALS.map(({ icon: Icon, label, href }) => (
               <li key={label}>
                 <a
                   href={href}
-                  className={`inline-flex items-center gap-3 font-tertiary text-sm text-slate-600 hover:text-slate-900 transition-colors ${FOCUS_RING}`}
+                  className={`inline-flex items-center gap-3 font-tertiary text-sm lg:text-[15px] text-slate-600 hover:text-slate-900 transition-colors ${FOCUS_RING}`}
                 >
                   <Icon />
                   {label}
@@ -87,7 +87,7 @@ export default function Footer() {
         <div className="min-w-0 sm:col-span-2 lg:col-span-1 grid sm:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0">
           <a href={CONTACT_HREF} className={`group block lg:pb-6 lg:border-b border-slate-300 ${FOCUS_RING}`}>
             <span className="flex items-center gap-4">
-              <span className="font-tertiary text-xl font-semibold" style={{ color: BLUE }}>
+              <span className="font-tertiary text-xl lg:text-[22px] font-bold" style={{ color: BLUE }}>
                 Contact Us
               </span>
               <span
@@ -101,7 +101,7 @@ export default function Footer() {
           </a>
           <a href="#products" className={`group block lg:pt-6 ${FOCUS_RING}`}>
             <span className="flex items-center gap-4">
-              <span className="font-tertiary text-xl font-semibold" style={{ color: INK }}>
+              <span className="font-tertiary text-xl lg:text-[22px] font-bold" style={{ color: INK }}>
                 Explore Products
               </span>
               <span
@@ -119,10 +119,10 @@ export default function Footer() {
       {/* Giant wordmark, fitted edge to edge; its foot is cut flat and the two
           outer bottom corners are rounded, as in the design. */}
       <div
-        className="relative mt-16 sm:mt-24 overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
+        className="relative mt-12 lg:mt-[92px] overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 1000 190" className="block w-full h-auto" preserveAspectRatio="none">
+        <svg viewBox="0 0 1000 156" className="block w-full h-auto" preserveAspectRatio="none">
           <text
             x="-9"
             y="232"
@@ -137,7 +137,7 @@ export default function Footer() {
       </div>
 
       <div className="relative bg-white">
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-tertiary text-xs text-slate-500">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 py-6 lg:py-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-tertiary text-xs lg:text-[13px] text-slate-500">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>FOUR LINES &copy; {new Date().getFullYear()}</span>
             <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />

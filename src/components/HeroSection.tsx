@@ -658,7 +658,7 @@ export default function HeroSection() {
              - Smooth diagonal curve sweeping down-right across center to x~56.8% at bottom
              - Full organic bleed across top-right (x~102%, y~-4.5%), rightmost apex (x~128%, y~80%), and bottom apex (x~78%, y~131.5%)
              - Clipped cleanly by the hero overflow-hidden container
-             - Drop shadow and dynamic division gradient interpolation
+             - Dynamic division gradient interpolation (no drop shadow)
           ───────────────────────────────────────────────────────────── */}
       <div
         ref={shapeContainerRef}
@@ -667,16 +667,7 @@ export default function HeroSection() {
       >
         {/* The card: positioned and rotated by applyShapeTransform. */}
         <div ref={shapeCardRef} className="absolute will-change-transform" style={{ transformOrigin: "50% 50%" }}>
-          {/* Shadow on its own static layer: it never repaints, so the blur is
-              rasterised once and the colour morph repaints only the gradient. */}
-          <svg
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="none"
-            className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-            style={{ filter: "blur(22px)", transform: "translateX(-22px)", opacity: 0.18, willChange: "transform" }}
-          >
-            <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="#000" />
-          </svg>
+          {/* No drop shadow: the card sits flat on the page (design request). */}
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
             <defs>
               {/* Dynamic theme gradient with depth stops */}
@@ -693,7 +684,8 @@ export default function HeroSection() {
                 <stop offset="100%" stopColor="#000000" stopOpacity="0.18" />
               </linearGradient>
             </defs>
-            <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
+            {/* data-hero-card: the navbar hit-tests this to colour links over the card */}
+            <rect data-hero-card="" x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
             <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#surfaceSheen)" />
           </svg>
         </div>
@@ -712,10 +704,10 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────────── */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh]"
+        className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh] lg:pl-(--sidebar-w)"
       >
         <span
-          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14vw] md:text-[12vw] lg:text-[clamp(5rem,10vw,200px)]"
+          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14vw] md:text-[12vw] lg:text-[calc((100vw-var(--sidebar-w))*0.1447)]"
           style={{ letterSpacing: "0.03em" }}
         >
           {/* Per letter (not one text-shadow for the word) so each glyph's
@@ -760,14 +752,17 @@ export default function HeroSection() {
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. VERTICAL LEFT DIVISION NAVIGATION LIST (Reference Image)
-             - Clean vertical stack without horizontal dashes
-             - Active division has an underline directly under the text
-             - Positioned at lg:left-24 xl:left-28 to perfectly align with bottom title & clear slide arrows
+          3. LEFT SIDEBAR (desktop) — as in the design mock: a white column
+             with a soft right edge. The navbar's menu button sits at its top,
+             the division list in the middle, the UAE note at the bottom.
           ───────────────────────────────────────────────────────────── */}
+      <aside
+        aria-label="Divisions"
+        className="hidden lg:flex absolute inset-y-0 left-0 z-40 w-(--sidebar-w) flex-col bg-white border-r border-slate-200/70 shadow-[10px_0_28px_-14px_rgba(15,23,42,0.28)]"
+      >
       <nav
         aria-label="Divisions navigation"
-        className="hidden lg:flex absolute lg:left-24 xl:left-28 top-[44%] -translate-y-1/2 z-20 flex-col gap-7 font-secondary text-xs xl:text-[13px] tracking-[0.2em] uppercase font-bold"
+        className="absolute left-8 xl:left-10 top-[48%] -translate-y-1/2 flex flex-col gap-8 xl:gap-[30px] font-secondary text-[13px] xl:text-[15px] tracking-normal uppercase font-bold"
       >
         {HERO_SLIDES.map((slide, sIdx) => {
           const isCurrent = sIdx === currentIndex;
@@ -797,13 +792,30 @@ export default function HeroSection() {
         {/* Contact Link */}
         <Link
           href="#contact"
-          className="relative text-left text-[#64748b] hover:text-[#0f172a] transition-all font-bold tracking-[0.2em] pb-1.5 w-fit select-none group"
+          className="relative text-left text-[#64748b] hover:text-[#0f172a] transition-all font-bold pb-1.5 w-fit select-none group"
         >
           <span className="block transition-transform duration-200 group-hover:translate-x-0.5">
             CONTACT US
           </span>
         </Link>
       </nav>
+
+        <div className="mt-auto px-8 xl:px-10 pb-8 font-tertiary text-[10px] leading-snug text-slate-500">
+          <span className="flex items-center gap-1.5 font-semibold text-slate-700">
+            {/* UAE flag */}
+            <svg viewBox="0 0 12 6" className="w-4 h-2 shrink-0" aria-hidden="true">
+              <rect width="12" height="2" y="0" fill="#00732f" />
+              <rect width="12" height="2" y="2" fill="#ffffff" />
+              <rect width="12" height="2" y="4" fill="#000000" />
+              <rect width="3" height="6" fill="#ff0000" />
+            </svg>
+            UAE
+          </span>
+          <span className="mt-1 block">
+            &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
+          </span>
+        </div>
+      </aside>
 
       {/* ─────────────────────────────────────────────────────────────
           4. MAIN CENTRAL 3D PRODUCT STAGE (Spanning Center)
@@ -814,7 +826,7 @@ export default function HeroSection() {
           ───────────────────────────────────────────────────────────── */}
       <div
         ref={stageLayerRef}
-        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-44 sm:pb-56 lg:pb-8"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-44 sm:pb-56 lg:pb-8 lg:pl-(--sidebar-w)"
         style={{ zIndex: 10 }}
       >
         <div
@@ -856,11 +868,11 @@ export default function HeroSection() {
              - Positioned completely on the pure white side
              - Guaranteed generous white margin with no clipping
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 left-8 sm:left-14 lg:left-24 z-20 max-w-[360px] sm:max-w-md pointer-events-auto">
+      <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 left-8 sm:left-14 lg:left-[calc(var(--sidebar-w)+4rem)] z-20 max-w-[360px] sm:max-w-md lg:max-w-[480px] pointer-events-auto">
         <h1
           ref={titleRef}
           aria-label={textSlide.title}
-          className="font-secondary text-[2.6rem] sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
+          className="font-secondary text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[86px] font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
         >
           {/* One span per character so the title can type itself in; keyed by
               slide so a swap mounts fresh nodes that are hidden before paint. */}
@@ -873,7 +885,7 @@ export default function HeroSection() {
 
         <p
           ref={descRef}
-          className="font-secondary text-xs sm:text-sm text-gray-500 font-medium max-w-[270px] sm:max-w-sm mt-3 leading-relaxed select-none"
+          className="font-secondary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[270px] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
         >
           {textSlide.description}
         </p>
@@ -935,7 +947,7 @@ export default function HeroSection() {
         onClick={() => { setAutoplayLocked(true); prevSlide(); }}
         disabled={isTransitioning}
         aria-label="Previous division slide"
-        className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-gray-500 hover:text-black hover:scale-110 active:scale-95 transition-all cursor-pointer rounded-full hover:bg-black/5"
+        className="absolute left-2 sm:left-4 lg:left-[calc(var(--sidebar-w)+1.5rem)] top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-gray-500 hover:text-black hover:scale-110 active:scale-95 transition-all cursor-pointer rounded-full hover:bg-black/5"
       >
         <ChevronLeft size={32} strokeWidth={2.5} />
       </button>

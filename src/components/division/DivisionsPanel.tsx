@@ -43,12 +43,12 @@ export default function DivisionsPanel({ current }: { current: DivisionId }) {
               key={d.id}
               onMouseEnter={() => setOpen(i)}
               className="relative min-w-0 overflow-hidden transition-[flex-grow] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
-              style={{ backgroundColor: d.color, color, flexGrow: isOpen ? 4.4 : 1, flexBasis: 0 }}
+              style={{ backgroundColor: d.color, color, flexGrow: isOpen ? 2.4 : 1, flexBasis: 0 }}
             >
               {/* Collapsed face */}
               <div
                 aria-hidden={isOpen}
-                className={`absolute inset-0 flex flex-col px-7 xl:px-9 pt-9 transition-opacity duration-500 ${
+                className={`absolute inset-0 flex flex-col px-7 xl:px-9 pt-12 transition-opacity duration-500 ${
                   isOpen ? "opacity-0 pointer-events-none" : "opacity-100 delay-200"
                 }`}
               >
@@ -92,11 +92,11 @@ export default function DivisionsPanel({ current }: { current: DivisionId }) {
                   isOpen ? "opacity-100 delay-300" : "opacity-0 pointer-events-none"
                 }`}
               >
-                <div className="relative z-10 h-full flex flex-col px-10 xl:px-12 pt-9 pb-8 max-w-136">
+                <div className="relative z-10 h-full flex flex-col px-8 xl:px-9 pt-12 pb-8 max-w-136">
                   <span className="font-secondary text-xs font-bold">{pad(i)}</span>
                   <span className="mt-4 w-6 h-px" style={{ backgroundColor: color, opacity: 0.6 }} />
                   <p className="mt-7 font-tertiary text-sm opacity-90">{d.tagline}</p>
-                  <h3 className="mt-3 font-display uppercase text-6xl xl:text-7xl leading-[0.92] whitespace-nowrap">
+                  <h3 className="mt-3 font-display uppercase text-[40px] xl:text-[46px] leading-[0.95] whitespace-nowrap">
                     {d.panelLines.map((line) => (
                       <span key={line} className="block">
                         {line}
@@ -164,7 +164,7 @@ export default function DivisionsPanel({ current }: { current: DivisionId }) {
                   </div>
                 </div>
 
-                <div className="absolute right-0 bottom-0 w-[54%] h-[72%] pointer-events-none">
+                <div className="absolute right-0 bottom-0 w-[50%] h-[64%] pointer-events-none">
                   <Image
                     src={d.image}
                     alt={d.imageAlt}
