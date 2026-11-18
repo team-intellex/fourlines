@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Syncopate, Montserrat, Inter, Anton } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
@@ -28,9 +28,37 @@ const anton = Anton({
   variable: "--font-anton",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fourlines-henna.vercel.app";
+const DESCRIPTION =
+  "Industrial engineering, manufacturing, customized storage and transportation solutions.";
+
+// Favicons, the Apple touch icon and the share images come from the file
+// conventions in this folder (favicon.ico, icon.png, apple-icon.png,
+// opengraph-image.png, twitter-image.png); the PWA manifest is manifest.ts.
 export const metadata: Metadata = {
-  title: "Four Lines Industries LLC",
-  description: "Industrial engineering, manufacturing, customized storage and transportation solutions.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Four Lines Industries LLC",
+    template: "%s | Four Lines Industries",
+  },
+  description: DESCRIPTION,
+  applicationName: "Four Lines",
+  openGraph: {
+    type: "website",
+    siteName: "Four Lines Industries LLC",
+    title: "Four Lines Industries LLC",
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Four Lines Industries LLC",
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
