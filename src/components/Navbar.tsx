@@ -198,7 +198,7 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const linkClass = `${SLOT} hover:opacity-70 font-handel text-[12px] xl:text-[13px] uppercase tracking-[0.04em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
+  const linkClass = `${SLOT} pointer-events-auto hover:opacity-70 font-handel text-[12px] xl:text-[13px] uppercase tracking-[0.04em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
 
   const go = (target: number | string) => {
     setMenuOpen(false);
@@ -283,14 +283,14 @@ export default function Navbar() {
           {/* CENTRE: the logo sits at the exact centre of the page; the link
               pairs sit in fixed-width slots either side of it. */}
           <div className="pointer-events-none absolute inset-0 grid grid-cols-[1fr_auto_1fr] items-center">
-            <div className="pointer-events-auto hidden lg:flex items-center justify-end min-w-0">
+            <div className="hidden lg:flex items-center justify-end min-w-0">
               <button type="button" data-ink onClick={() => go(0)} className={`${linkClass} ${ink}`}>
                 Home
               </button>
 
               <div
                 ref={dropdownRef}
-                className="relative"
+                className="relative pointer-events-auto"
                 onMouseEnter={() => {
                   if (closeTimer.current) clearTimeout(closeTimer.current);
                   setDivisionsOpen(true);
@@ -335,7 +335,7 @@ export default function Navbar() {
               </span>
             </button>
 
-            <div className="pointer-events-auto hidden lg:flex items-center justify-start min-w-0">
+            <div className="hidden lg:flex items-center justify-start min-w-0">
               <button type="button" data-ink onClick={() => go("#overview")} className={`${linkClass} ${ink}`}>
                 About
               </button>
@@ -375,107 +375,225 @@ export default function Navbar() {
           tabIndex={-1}
           aria-label="Close menu"
           onClick={() => setMenuOpen(false)}
-          className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] cursor-default"
+          className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] lg:bg-slate-900/10 lg:backdrop-blur-none cursor-default"
         />
         <aside
           id="site-menu"
           aria-label="Site menu"
           data-lenis-prevent
-          className={`absolute left-0 top-0 h-full w-[min(380px,88vw)] bg-white shadow-2xl flex flex-col overflow-y-auto transition-transform duration-400 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+          className={`absolute left-0 top-0 h-full w-[min(380px,88vw)] lg:w-[clamp(220px,16vw,280px)] bg-white shadow-2xl lg:shadow-[10px_0_28px_-14px_rgba(15,23,42,0.28)] lg:border-r lg:border-slate-200/70 flex flex-col overflow-y-auto transition-transform duration-400 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
             menuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="flex items-center justify-between h-16 lg:h-20 px-5 border-b border-slate-100 shrink-0">
-            <span className="flex items-center gap-2.5">
-              <span className="relative h-7 aspect-[376/279]">
-                <Image src="/fourline_emblem.png" alt="" fill sizes="40px" className="object-contain" />
-              </span>
-              <span className="font-handel text-lg uppercase" style={{ color: BLUE }}>
-                Four Lines
-              </span>
-            </span>
-            <button
-              type="button"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
-              className={`p-2 -mr-2 text-slate-700 cursor-pointer ${FOCUS_RING}`}
-            >
-              <X className="w-6 h-6" aria-hidden="true" />
-            </button>
-          </div>
+          {/* Desktop: the hero sidebar design. A narrow white column with a
+              soft right edge; close button where the menu button was, the
+              division list in the middle, actions and the UAE note at the foot. */}
+          <div className="hidden lg:flex flex-col min-h-full">
+            <div className="flex items-center h-20 xl:h-24 px-10 shrink-0">
+              <button
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+                className={`p-2 -ml-2 text-[#1b2a5e] hover:opacity-70 cursor-pointer ${FOCUS_RING}`}
+              >
+                <X className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" />
+              </button>
+            </div>
 
-          <div className="px-5 py-6 space-y-8 flex-1">
-            <ul className="space-y-1">
-              {[
-                { label: "Home", target: 0 as number | string },
-                { label: "About", target: "#overview" },
-                { label: "Products", target: "#products" },
-                { label: "Contact", target: "#contact" },
-              ].map((l) => (
-                <li key={l.label}>
+            <nav
+              aria-label="Divisions"
+              className="flex-1 flex flex-col justify-center gap-8 xl:gap-[30px] px-8 xl:px-10 font-secondary text-[13px] xl:text-[15px] uppercase"
+            >
+              {DIVISIONS.map((d) => {
+                const current = d.id === divisionId;
+                return (
                   <button
+                    key={d.id}
                     type="button"
                     tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => go(l.target)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg font-handel text-base uppercase tracking-[0.04em] text-slate-800 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      pickDivision(d.id);
+                    }}
+                    aria-current={current ? "true" : undefined}
+                    className={`group relative w-fit pb-1.5 text-left cursor-pointer select-none transition-colors duration-300 ${FOCUS_RING} ${
+                      current ? "text-[#0f172a] font-black" : "text-[#64748b] hover:text-[#0f172a] font-bold"
+                    }`}
                   >
-                    {l.label}
+                    <span className="block transition-transform duration-200 group-hover:translate-x-0.5">
+                      {d.shortName}
+                    </span>
+                    {current && (
+                      <span
+                        className="absolute bottom-0 left-0 w-full h-[3px] rounded-full shadow-sm"
+                        style={{ backgroundColor: BLUE }}
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+              <button
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => go("#contact")}
+                className={`group relative w-fit pb-1.5 text-left font-bold text-[#64748b] hover:text-[#0f172a] cursor-pointer select-none transition-colors duration-300 ${FOCUS_RING}`}
+              >
+                <span className="block transition-transform duration-200 group-hover:translate-x-0.5">CONTACT US</span>
+              </button>
+            </nav>
 
-            <div>
-              <p className="px-3 pb-2 font-secondary text-[10px] font-extrabold uppercase tracking-[0.25em] text-slate-400">
-                Divisions
-              </p>
-              <ul className="space-y-1">
-                {DIVISIONS.map((d) => {
-                  const current = d.id === divisionId;
-                  return (
-                    <li key={d.id}>
-                      <button
-                        type="button"
-                        tabIndex={menuOpen ? 0 : -1}
-                        onClick={() => {
-                          setMenuOpen(false);
-                          pickDivision(d.id);
-                        }}
-                        aria-current={current ? "true" : undefined}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left cursor-pointer ${FOCUS_RING} ${
-                          current ? "bg-slate-50" : "hover:bg-slate-50"
-                        }`}
-                      >
-                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                        <span className="font-handel text-sm uppercase tracking-[0.04em] text-slate-800">{d.name}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+            <div className="px-8 xl:px-10 pb-8 shrink-0 space-y-6">
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  tabIndex={menuOpen ? 0 : -1}
+                  onClick={() => go("#contact")}
+                  className={`h-10 w-full px-3 rounded-full! text-white font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-[filter] hover:brightness-110 ${FOCUS_RING}`}
+                  style={{ backgroundColor: BLUE }}
+                >
+                  Request a Quote
+                </button>
+                <button
+                  type="button"
+                  tabIndex={menuOpen ? 0 : -1}
+                  onClick={() => go("#contact")}
+                  className={`h-10 w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-blue-50 ${FOCUS_RING}`}
+                  style={{ borderColor: BLUE, color: BLUE }}
+                >
+                  Sales Enquiry
+                </button>
+              </div>
+
+              <div className="font-tertiary text-[10px] leading-snug text-slate-500">
+                <span className="flex items-center gap-1.5 font-semibold text-slate-700">
+                  {/* UAE flag */}
+                  <svg viewBox="0 0 12 6" className="w-4 h-2 shrink-0" aria-hidden="true">
+                    <rect width="12" height="2" y="0" fill="#00732f" />
+                    <rect width="12" height="2" y="2" fill="#ffffff" />
+                    <rect width="12" height="2" y="4" fill="#000000" />
+                    <rect width="3" height="6" fill="#ff0000" />
+                  </svg>
+                  UAE
+                </span>
+                <span className="mt-1 block">
+                  &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="px-5 pb-8 pt-2 flex flex-wrap gap-2.5 shrink-0">
-            <button
-              type="button"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => go("#contact")}
-              className={`h-10 px-5 rounded-full text-white font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
-              style={{ backgroundColor: BLUE }}
-            >
-              Request a Quote
-            </button>
-            <button
-              type="button"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => go("#contact")}
-              className={`h-10 px-5 rounded-full border-[1.5px] font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
-              style={{ borderColor: BLUE, color: BLUE }}
-            >
-              Sales Enquiry
-            </button>
+          {/* Phones and tablets: the full menu. */}
+          <div className="lg:hidden flex flex-col min-h-full">
+            <div className="flex items-center justify-between h-16 lg:h-20 px-5 border-b border-slate-100 shrink-0">
+              <span className="flex items-center gap-2.5">
+                <span className="relative h-7 aspect-[376/279]">
+                  <Image src="/fourline_emblem.png" alt="" fill sizes="40px" className="object-contain" />
+                </span>
+                <span className="font-handel text-lg uppercase" style={{ color: BLUE }}>
+                  Four Lines
+                </span>
+              </span>
+              <button
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+                className={`p-2 -mr-2 text-slate-700 cursor-pointer ${FOCUS_RING}`}
+              >
+                <X className="w-6 h-6" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-5 py-6 space-y-8 flex-1">
+              <ul className="space-y-1">
+                {[
+                  { label: "Home", target: 0 as number | string },
+                  { label: "About", target: "#overview" },
+                  { label: "Products", target: "#products" },
+                  { label: "Contact", target: "#contact" },
+                ].map((l) => (
+                  <li key={l.label}>
+                    <button
+                      type="button"
+                      tabIndex={menuOpen ? 0 : -1}
+                      onClick={() => go(l.target)}
+                      className={`w-full text-left px-3 py-2.5 rounded-lg font-handel text-base uppercase tracking-[0.04em] text-slate-800 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                    >
+                      {l.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div>
+                <p className="px-3 pb-2 font-secondary text-[10px] font-extrabold uppercase tracking-[0.25em] text-slate-400">
+                  Divisions
+                </p>
+                <ul className="space-y-1">
+                  {DIVISIONS.map((d) => {
+                    const current = d.id === divisionId;
+                    return (
+                      <li key={d.id}>
+                        <button
+                          type="button"
+                          tabIndex={menuOpen ? 0 : -1}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            pickDivision(d.id);
+                          }}
+                          aria-current={current ? "true" : undefined}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left cursor-pointer ${FOCUS_RING} ${
+                            current ? "bg-slate-50" : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
+                          <span className="font-handel text-sm uppercase tracking-[0.04em] text-slate-800">{d.name}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+
+            <div className="px-5 pb-8 pt-2 flex flex-wrap gap-2.5 shrink-0">
+              <button
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => go("#contact")}
+                className={`h-10 px-5 rounded-full! text-white font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
+                style={{ backgroundColor: BLUE }}
+              >
+                Request a Quote
+              </button>
+              <button
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => go("#contact")}
+                className={`h-10 px-5 rounded-full! border-[1.5px] font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
+                style={{ borderColor: BLUE, color: BLUE }}
+              >
+                Sales Enquiry
+              </button>
+            </div>
+
+            <div className="px-5 pb-6 font-tertiary text-[10px] leading-snug text-slate-500 shrink-0">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-700">
+                {/* UAE flag */}
+                <svg viewBox="0 0 12 6" className="w-4 h-2 shrink-0" aria-hidden="true">
+                  <rect width="12" height="2" y="0" fill="#00732f" />
+                  <rect width="12" height="2" y="2" fill="#ffffff" />
+                  <rect width="12" height="2" y="4" fill="#000000" />
+                  <rect width="3" height="6" fill="#ff0000" />
+                </svg>
+                UAE
+              </span>
+              <span className="mt-1 block">
+                &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
+              </span>
+            </div>
           </div>
         </aside>
       </div>
