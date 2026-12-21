@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DIVISION_BY_ID, DIVISION_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
-import MobilityIntro from "@/components/division/MobilityIntro";
-import MobilitySolutions from "@/components/division/MobilitySolutions";
+import { DIVISION_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
 import DivisionIntro from "@/components/division/DivisionIntro";
+import DivisionSolutions from "@/components/division/DivisionSolutions";
 import DivisionsPanel from "@/components/division/DivisionsPanel";
 
 /**
@@ -12,8 +11,8 @@ import DivisionsPanel from "@/components/division/DivisionsPanel";
  * in the hero (picked from the navbar, the hero thumbnails or the divisions
  * panel), so scrolling down always shows that division's sections.
  *
- * Mobility has its own designed sections; the other divisions fall back to a
- * data-driven intro until theirs are built.
+ * Every division uses the same designed sections (first built for Mobility),
+ * filled from DIVISION_CONTENT.
  */
 export default function DivisionSections() {
   const [division, setDivision] = useState<DivisionId>("mobility");
@@ -31,14 +30,8 @@ export default function DivisionSections() {
     <>
       {/* keyed so a division change remounts and fades the new sections in */}
       <div key={division} className="division-in">
-        {division === "mobility" ? (
-          <>
-            <MobilityIntro />
-            <MobilitySolutions />
-          </>
-        ) : (
-          <DivisionIntro division={DIVISION_BY_ID[division]} />
-        )}
+        <DivisionIntro division={division} />
+        <DivisionSolutions division={division} />
       </div>
       <DivisionsPanel key={`panel-${division}`} current={division} />
     </>

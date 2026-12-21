@@ -1,72 +1,90 @@
 "use client";
 
 import Image from "next/image";
-import type { Division } from "@/lib/divisions";
-
-const BLUE = "#1d4ed8";
+import type { DivisionId } from "@/lib/divisions";
+import { DIVISION_CONTENT } from "@/lib/divisionContent";
 
 /**
- * Intro + product lines for a division that doesn't have its own designed
- * sections yet (everything except Mobility). Built entirely from the shared
- * division data, so a division gets a full page by adding sections later.
+ * "Your Cargo. Our Mobility." — the first section under the hero. The layout
+ * was designed for Mobility; every division fills it from DIVISION_CONTENT.
  */
-export default function DivisionIntro({ division }: { division: Division }) {
-  const accent = division.light ? "#5f6f0a" : division.color;
+export default function DivisionIntro({ division }: { division: DivisionId }) {
+  const { theme, intro } = DIVISION_CONTENT[division];
+  const titleId = `${division}-intro-title`;
+
   return (
     <section
       id="overview"
-      aria-labelledby={`${division.id}-intro-title`}
-      className="bg-white text-slate-900"
+      aria-labelledby={titleId}
+      className="relative bg-white text-slate-900 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 xl:px-8 py-20 sm:py-24 lg:py-28">
-        <div className="grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-12 items-center">
-          <div className="min-w-0">
-            <p
-              className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]"
-              style={{ color: BLUE }}
-            >
-              {division.name} Division
-            </p>
-            <h2
-              id={`${division.id}-intro-title`}
-              className="mt-4 font-tertiary font-light text-[2.6rem] leading-[1.04] sm:text-6xl tracking-[-0.035em] break-words"
-            >
-              {division.tagline}
-            </h2>
-            <p className="mt-8 max-w-md font-tertiary text-[15px] sm:text-base leading-relaxed text-slate-600">
-              {division.description}
-            </p>
-          </div>
-          <div className="relative min-w-0 aspect-[4/3]">
+      {/* Measured from the mock at 1440px: copy starts ~58px from the left and
+          ~55px down; the image starts ~634px in and runs to the page edge. */}
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-5 pt-16 pb-16 lg:pt-3.5 lg:pb-11 grid lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] gap-12 lg:gap-[34px] items-start">
+        {/* Copy */}
+        <div className="min-w-0 lg:pt-10">
+          <p
+            className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]"
+            style={{ color: theme.text }}
+          >
+            {intro.eyebrow}
+          </p>
+          <h2
+            id={titleId}
+            className="mt-4 font-tertiary font-normal text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[4.5rem] xl:text-[80px] tracking-[-0.035em] text-[#15233f] break-words"
+          >
+            {intro.headline.map((line, i) => (
+              <span key={i} className="block">
+                {line.split(" ").map((word, j) => (
+                  <span key={j}>
+                    {j > 0 && " "}
+                    {word === intro.highlight ? (
+                      <span className="font-semibold" style={{ color: theme.text }}>
+                        {word}
+                      </span>
+                    ) : (
+                      word
+                    )}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h2>
+          <p className="mt-8 max-w-[480px] font-tertiary text-[15px] sm:text-base xl:text-[19px] leading-[1.45] text-slate-500">
+            {intro.lede}
+          </p>
+        </div>
+
+        {/* Visual + supporting copy */}
+        <div className="min-w-0 lg:mr-[calc(-1*max(1.25rem,(100vw-1360px)/2+1.25rem))]">
+          <div className="relative w-full" style={{ aspectRatio: intro.imageRatio }}>
             <Image
-              src={division.image}
-              alt={division.imageAlt}
+              src={intro.image}
+              alt={intro.imageAlt}
               fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              priority={division === "mobility"}
+              sizes="(max-width: 1024px) 100vw, 56vw"
               className="object-contain drop-shadow-[0_24px_30px_rgba(15,23,42,0.18)]"
             />
           </div>
-        </div>
 
-        <div id="products" className="mt-16 border-t border-slate-200 pt-12">
-          <h3 className="font-tertiary font-light text-3xl sm:text-4xl tracking-[-0.03em]">
-            What we build
-          </h3>
-          <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
-            {division.products.map((p) => (
-              <li
-                key={p}
-                className="min-w-0 flex items-center gap-3 bg-slate-100 px-4 py-5 font-tertiary text-sm text-slate-700"
-              >
-                <span
-                  className="w-1 h-5 rounded-full shrink-0"
-                  style={{ backgroundColor: accent }}
-                  aria-hidden="true"
-                />
-                {p}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-8 lg:ml-[36%] lg:max-w-[450px]">
+            <ul className="flex flex-wrap gap-2">
+              {intro.highlights.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-secondary text-[11px] font-semibold"
+                  style={{ backgroundColor: theme.text, color: theme.onText }}
+                >
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 font-tertiary text-sm xl:text-[15px] leading-[1.55] text-slate-500">
+              {intro.body}
+            </p>
+          </div>
         </div>
       </div>
     </section>
