@@ -726,10 +726,10 @@ export default function HeroSection() {
                 className="relative inline-block"
                 style={ch === " " ? { width: "0.22em" } : undefined}
               >
-                {/* Light and shade: soft only. Every blur is at least twice
-                    its offset, so no shadow ever draws a line along a glyph
-                    edge. Dark falls bottom-right, light top-left (the light
-                    shows over the coloured card; on white it melts away). */}
+                {/* Shade: soft only. Every blur is at least twice its offset,
+                    so no shadow ever draws a line along a glyph edge. Dark
+                    falls bottom-right. No white light: over the coloured card
+                    it showed as a white haze around the letters. */}
                 <span
                   className="absolute inset-0"
                   style={{
@@ -737,7 +737,6 @@ export default function HeroSection() {
                     textShadow: [
                       "0.045em 0.055em 0.11em rgba(15,23,42,0.13)",
                       "0.018em 0.022em 0.05em rgba(15,23,42,0.07)",
-                      "-0.025em -0.03em 0.07em rgba(255,255,255,0.45)",
                     ].join(", "),
                   }}
                 >
