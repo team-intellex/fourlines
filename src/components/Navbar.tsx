@@ -47,6 +47,9 @@ function pickDivision(id: DivisionId) {
 export default function Navbar() {
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Desktop menu opened while the hero is in view: it pushes the hero and this
+  // bar over instead of covering them (see globals.css, html[data-menu-push]).
+  const [push, setPush] = useState(false);
   const [divisionsOpen, setDivisionsOpen] = useState(false);
   const [divisionId, setDivisionId] = useState<DivisionId>("mobility");
 
@@ -54,6 +57,7 @@ export default function Navbar() {
   const contactRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const placeContactRef = useRef<() => void>(() => {});
 
   // Solid background once the page has scrolled.
   useEffect(() => {
@@ -160,6 +164,7 @@ export default function Navbar() {
       frame = requestAnimationFrame(() => (frame = requestAnimationFrame(place)));
       late = setTimeout(place, 400);
     };
+    placeContactRef.current = schedule;
     schedule();
     document.fonts?.ready.then(schedule);
     window.addEventListener("resize", schedule);
@@ -189,14 +194,43 @@ export default function Navbar() {
     };
   }, []);
 
+  const pushing = menuOpen && push;
+
+  // Overlay menu: lock page scroll behind it.
   useEffect(() => {
-    document.documentElement.classList.toggle("lenis-stopped", menuOpen);
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    const lock = menuOpen && !push;
+    document.documentElement.classList.toggle("lenis-stopped", lock);
+    document.body.style.overflow = lock ? "hidden" : "";
     return () => {
       document.documentElement.classList.remove("lenis-stopped");
       document.body.style.overflow = "";
     };
-  }, [menuOpen]);
+  }, [menuOpen, push]);
+
+  // Push menu: the hero narrows beside it. The page stays scrollable; once the
+  // hero is mostly scrolled away (or the screen drops below desktop) it closes.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-menu-push", pushing);
+    // The bar's links move with the hero: re-place CONTACT once they settle.
+    const settle = setTimeout(() => placeContactRef.current(), 450);
+    if (!pushing) return () => clearTimeout(settle);
+    const check = () => {
+      if (window.scrollY > window.innerHeight * 0.5 || window.innerWidth < 1024) setMenuOpen(false);
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      clearTimeout(settle);
+      document.documentElement.removeAttribute("data-menu-push");
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [pushing]);
+
+  const openMenu = () => {
+    setPush(window.innerWidth >= 1024 && window.scrollY < window.innerHeight * 0.5);
+    setMenuOpen(true);
+  };
 
   const linkClass = `${SLOT} pointer-events-auto hover:opacity-70 font-handel text-[12px] xl:text-[13px] uppercase tracking-[0.04em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
 
@@ -262,7 +296,8 @@ export default function Navbar() {
       <nav
         ref={navRef}
         aria-label="Primary"
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
+        data-primary-nav=""
+        className={`fixed inset-x-0 top-0 z-50 ${
           solid ? "bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)]" : "bg-transparent"
         }`}
       >
@@ -271,11 +306,12 @@ export default function Navbar() {
           <button
             type="button"
             data-ink
-            onClick={() => setMenuOpen(true)}
+            onClick={openMenu}
             aria-label="Open menu"
             aria-expanded={menuOpen}
             aria-controls="site-menu"
-            className={`p-2 -ml-2 cursor-pointer hover:opacity-70 ${ink} ${FOCUS_RING}`}
+            tabIndex={pushing ? -1 : undefined}
+            className={`p-2 -ml-2 cursor-pointer hover:opacity-70 ${ink} ${FOCUS_RING} ${pushing ? "invisible" : ""}`}
           >
             <Menu className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" />
           </button>
@@ -367,7 +403,7 @@ export default function Navbar() {
       <div
         className={`fixed inset-0 z-[60] transition-opacity duration-300 ${
           menuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
-        }`}
+        } ${push ? "lg:pointer-events-none" : ""}`}
         aria-hidden={!menuOpen}
       >
         <button
@@ -375,13 +411,15 @@ export default function Navbar() {
           tabIndex={-1}
           aria-label="Close menu"
           onClick={() => setMenuOpen(false)}
-          className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] lg:bg-slate-900/10 lg:backdrop-blur-none cursor-default"
+          className={`absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] lg:bg-slate-900/10 lg:backdrop-blur-none cursor-default ${
+            push ? "lg:hidden" : ""
+          }`}
         />
         <aside
           id="site-menu"
           aria-label="Site menu"
           data-lenis-prevent
-          className={`absolute left-0 top-0 h-full w-[min(380px,88vw)] lg:w-[clamp(220px,16vw,280px)] bg-white shadow-2xl lg:shadow-[10px_0_28px_-14px_rgba(15,23,42,0.28)] lg:border-r lg:border-slate-200/70 flex flex-col overflow-y-auto transition-transform duration-400 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+          className={`pointer-events-auto absolute left-0 top-0 h-full w-[min(380px,88vw)] lg:w-(--menu-w) bg-white shadow-2xl lg:shadow-[10px_0_28px_-14px_rgba(15,23,42,0.28)] lg:border-r lg:border-slate-200/70 flex flex-col overflow-y-auto transition-transform duration-400 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
             menuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >

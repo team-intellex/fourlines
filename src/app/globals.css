@@ -39,6 +39,36 @@
   }
 }
 
+/* Side menu (desktop). Opened while the hero is in view, it pushes rather than
+   overlays: the hero and the navbar narrow to the space right of the menu
+   (Navbar sets html[data-menu-push]). Phones and tablets keep the overlay. */
+:root {
+  --menu-w: clamp(220px, 16vw, 280px);
+  --menu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --menu-dur: 400ms;
+}
+[data-hero],
+[data-primary-nav] {
+  transition-property: margin-left, width, left, background-color, box-shadow;
+  transition-duration: var(--menu-dur), var(--menu-dur), var(--menu-dur), 300ms, 300ms;
+  transition-timing-function: var(--menu-ease);
+}
+@media (min-width: 1024px) {
+  html[data-menu-push] [data-hero] {
+    margin-left: var(--menu-w);
+    width: calc(100% - var(--menu-w));
+  }
+  html[data-menu-push] [data-primary-nav] {
+    left: var(--menu-w);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hero],
+  [data-primary-nav] {
+    transition-duration: 0s;
+  }
+}
+
 /* Custom lenis styles for smooth scrolling */
 html.lenis, html.lenis body {
   height: auto;

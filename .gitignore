@@ -42,3 +42,7 @@ next-env.d.ts
 
 # playwright mcp artifacts
 .playwright-mcp/
+
+# Local tooling output / owner-local files
+brand-kit/
+brand-kit.zip

@@ -246,10 +246,15 @@ export default function HeroSection() {
     );
   }, [currentIndex]);
 
+  // Follows the hero's own box rather than the window: the hero also narrows
+  // when the desktop side menu opens beside it.
   useEffect(() => {
     applyShapeTransform();
-    window.addEventListener("resize", applyShapeTransform);
-    return () => window.removeEventListener("resize", applyShapeTransform);
+    const host = shapeContainerRef.current;
+    if (!host) return;
+    const observer = new ResizeObserver(applyShapeTransform);
+    observer.observe(host);
+    return () => observer.disconnect();
   }, [applyShapeTransform]);
 
   const textSlide = HERO_SLIDES[textIndex];
@@ -647,7 +652,8 @@ export default function HeroSection() {
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
+      data-hero=""
+      className="@container relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
       style={{ backgroundColor: PAGE_BG }}
     >
       {/* ─────────────────────────────────────────────────────────────
@@ -694,11 +700,12 @@ export default function HeroSection() {
           2. "FOUR LINES" WATERMARK — upper third of the stage, static
              (centre ≈ 30% down the viewport, product overlaps its lower half)
 
-          Soft embossed neumorphism (like the "CUSTOM 01" reference): the face
-          is nearly the page's own pale tone, lifted only by a wide, very soft
-          shadow and a tight contact shadow to the bottom-right, with a thin
-          light rim top-left. Edges stay crisp; only the shadow is soft. The face is slightly translucent, so over the coloured card
-          it reads as a pale tint of the division colour. All offsets are in em
+          Neumorphic relief: the face is nearly the page's own tone with a
+          soft top-left-lit gradient, raised by a soft dark shade to the
+          bottom-right and a soft light to the top-left. No tight shadow or rim,
+          so there is no hard edge under the letters. The face is slightly
+          translucent, so over the coloured card it reads as a pale tint of the
+          division colour. All offsets are in em
           so the relief scales with the glyphs (55px phone → 200px desktop).
           ───────────────────────────────────────────────────────────────── */}
       <div
@@ -706,7 +713,7 @@ export default function HeroSection() {
         className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh]"
       >
         <span
-          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14vw] md:text-[12vw] lg:text-[14.47vw]"
+          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14cqw] md:text-[12cqw] lg:text-[14.47cqw]"
           style={{ letterSpacing: "0.03em" }}
         >
           {/* Per letter (not one text-shadow for the word) so each glyph's
@@ -719,27 +726,35 @@ export default function HeroSection() {
                 className="relative inline-block"
                 style={ch === " " ? { width: "0.22em" } : undefined}
               >
-                {/* bottom-right shade: a broad, very soft falloff plus a gentle
-                    nearer one. Painted per letter, so each glyph's shadow falls
-                    onto the glyph after it and the gaps stay clean. */}
+                {/* Light and shade: soft only. Every blur is at least twice
+                    its offset, so no shadow ever draws a line along a glyph
+                    edge. Dark falls bottom-right, light top-left (the light
+                    shows over the coloured card; on white it melts away). */}
                 <span
                   className="absolute inset-0"
                   style={{
                     color: "transparent",
-                    textShadow:
-                      "0.04em 0.06em 0.12em rgba(15,23,42,0.16), 0.008em 0.012em 0.014em rgba(15,23,42,0.16)",
+                    textShadow: [
+                      "0.045em 0.055em 0.11em rgba(15,23,42,0.13)",
+                      "0.018em 0.022em 0.05em rgba(15,23,42,0.07)",
+                      "-0.025em -0.03em 0.07em rgba(255,255,255,0.45)",
+                    ].join(", "),
                   }}
                 >
                   {glyph}
                 </span>
-                {/* face: pale and slightly translucent, with crisp edges; the
-                    top-left light is a tight rim, not a glow, so it never
-                    blurs the letter edge or halos on the card */}
+                {/* Face: a convex surface, lit from the top-left: near white
+                    fading to a pale cool grey bottom-right. Slightly
+                    translucent, so over the card it is tinted by the division
+                    colour. No edge stroke or rim. */}
                 <span
-                  className="relative"
+                  className="relative inline-block"
                   style={{
-                    color: "rgba(233,236,241,0.9)",
-                    textShadow: "-0.008em -0.01em 0.01em rgba(255,255,255,0.9)",
+                    color: "transparent",
+                    backgroundImage:
+                      "linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(241,243,247,0.93) 50%, rgba(226,231,238,0.9) 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
                   }}
                 >
                   {glyph}
@@ -764,7 +779,7 @@ export default function HeroSection() {
       >
         <div
           ref={productContainerRef}
-          className="relative w-[86vw] max-w-[940px] h-[44vh] sm:h-[42vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
+          className="relative w-[86cqw] max-w-[940px] h-[44vh] sm:h-[42vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
           style={{ perspective: 1200, transformStyle: "preserve-3d" }}
         >
           <div ref={stageFlipRef} className="relative w-full h-full will-change-transform">
