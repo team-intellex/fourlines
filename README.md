@@ -29,7 +29,6 @@ Setting up a fresh Mac (or after a reinstall)? Follow [docs/new-mac-setup.md](do
 | Lint | `pnpm lint` |
 | Type check | `pnpm exec tsc --noEmit` |
 | Deploy to production | `vercel deploy --prod` (see below) |
-| Rebuild product cut-outs | `scripts/assets/build-cutouts.sh "<Four Lines (1).pdf>"` |
 
 ## Deploying
 
@@ -52,6 +51,6 @@ folder. `.vercelignore` keeps `docs/` and local brand-kit files out of uploads.
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Code conventions, architecture map, rules (read before coding; AI agents read it too) |
 | [docs/new-mac-setup.md](docs/new-mac-setup.md) | Backup checklist before wiping a Mac, and full setup after |
-| [docs/CONTENT-AND-ASSETS.md](docs/CONTENT-AND-ASSETS.md) | Where the copy, colours and product photos come from; how the cut-outs are made |
+| [docs/CONTENT-AND-ASSETS.md](docs/CONTENT-AND-ASSETS.md) | Where the copy, colours and product photos come from |
 | [docs/DEV-NOTES.md](docs/DEV-NOTES.md) | Known dev-server issues, testing and screenshot recipes, performance lessons |
 | [docs/superpowers/](docs/superpowers/) | Design spec and plan for the hero thumbnail hand-off |

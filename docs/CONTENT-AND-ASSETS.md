@@ -1,7 +1,6 @@
 # Content and assets
 
-Where the site's copy, colours and images come from, and how the product
-cut-outs are made. The two source PDFs are not in git (see
+Where the site's copy, colours and images come from. The two source PDFs are not in git (see
 [new-mac-setup.md](new-mac-setup.md)); keep them in `docs/`.
 
 ## Source files
@@ -74,39 +73,10 @@ these): most are only 500–1200 px wide; UL Tanks and the orange 5000 IG Storag
 Tank are soft; the Power Units photo cuts off the container top; Tank Leasing
 (Rental) and Special Tanks (Storage) are the same photo.
 
-## Rebuilding the cut-outs
+## Cut-outs
 
-Storage, Enclosure and Rental cut-outs are reproducible with one command
-(macOS 14+, `swift`, `python3` with Pillow and numpy):
-
-```bash
-scripts/assets/build-cutouts.sh "docs/Four Lines (1).pdf"
-rm -rf .next/dev/cache/images   # if pnpm dev is running (it caches old images)
-```
-
-What it does (`scripts/assets/`):
-
-1. `extract-images.swift`: pulls the original embedded photos out of deck
-   pages 12, 13, 15, 17. The deck shows them cropped in rounded frames; the
-   originals are whole, so trucks and tanks aren't cut off.
-2. Pre-crop where `deck-photos.txt` gives a box (Enclosures: to drop the factory
-   wall behind the container).
-3. `cutout.swift`: macOS Vision foreground mask
-   (`VNGenerateForegroundInstanceMaskRequest`), full frame, transparent background.
-4. `postprocess.py`: per-image fixes (the white background tank in Tankers,
-   the cyan cast on the DNV tank), removes specks and loose fragments (Modular
-   Units keeps only the cabin), softly fades sides where the product runs off
-   the photo, crops to content.
-5. Copies cut-outs to `public/images/<division>/cutouts/` and the originals
-   (as JPEG) to `public/images/<division>/`.
-
-`deck-photos.txt` maps each embedded photo (`p12-X11.jpg`, …) to its output name.
-To add a photo: extract, find its file, add a line, re-run. For a new
-background problem add a case to `fix()` in `postprocess.py`.
-
-`render-pages.swift` renders whole PDF pages to PNG (useful for reading the
-deck: `swift scripts/assets/render-pages.swift "docs/Four Lines (1).pdf" /tmp/pages 11,12 2`).
-There is no poppler on these machines; these scripts use CoreGraphics instead.
-
-The Mobility cut-outs were made earlier with the same Vision mask from the
-deck photos in `public/images/mobility/`; they have no rebuild script.
+The transparent PNGs in `public/images/<division>/cutouts/` are finished
+assets, committed as they are. They were cut out of the deck photos once;
+there is no script to rebuild them. To replace one, drop a new transparent PNG
+in with the same file name. If `pnpm dev` is running, clear its image cache
+afterwards (`rm -rf .next/dev/cache/images`).

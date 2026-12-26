@@ -21,8 +21,8 @@ git branch -vv                  # every branch should track an origin/… branch
 git stash list                  # must be empty, or the stashes are lost
 ```
 
-Commit and `git push` anything that shows up, including `scripts/` and the
-notes in `docs/` if they are not in git yet. Push other branches with
+Commit and `git push` anything that shows up, including the notes in `docs/`
+if they are not in git yet. Push other branches with
 `git push origin <branch>`.
 
 ### 1.2 Copy off the files that are not in git
@@ -126,19 +126,6 @@ Install Claude Code and the VS Code extension, sign in, then copy the saved
 pnpm dlx vercel login
 pnpm dlx vercel link            # pick the existing "fourlines" project; recreates .vercel/
 ```
-
-### 2.7 Asset scripts (only to re-cut product photos)
-
-`scripts/assets/` rebuilds the Storage, Enclosure and Rental product cut-outs
-from the company deck. Needs the Command Line Tools from 2.1 (`swift`),
-macOS 14 or later (Vision foreground masks) and:
-
-```bash
-pip3 install pillow numpy
-scripts/assets/build-cutouts.sh "docs/Four Lines (1).pdf"
-```
-
-Restore the deck PDF first. Details: [CONTENT-AND-ASSETS.md](CONTENT-AND-ASSETS.md).
 
 ---
 

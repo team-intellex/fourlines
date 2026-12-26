@@ -62,7 +62,6 @@ src/
 public/
 ├── fonts/               # HandelGo.ttf, HandelGothic Regular.ttf (watermark font)
 └── images/              # Hero/product photography; <division>/ holds deck photos + cutouts/ (transparent PNGs)
-scripts/assets/          # Rebuild Storage/Enclosure/Rental cut-outs from the company deck (see docs/CONTENT-AND-ASSETS.md)
 docs/                    # Setup, content sources, dev notes; the client PDFs live here untracked
 ```
 
@@ -70,7 +69,7 @@ To add or change a division's sections, edit `src/lib/divisionContent.ts`;
 the components are shared by all four divisions.
 
 More docs: `README.md` (commands, deploy), `docs/new-mac-setup.md`,
-`docs/CONTENT-AND-ASSETS.md` (copy/colour/photo sources, cut-out pipeline),
+`docs/CONTENT-AND-ASSETS.md` (copy/colour/photo sources),
 `docs/DEV-NOTES.md` (dev-server gotchas, testing recipes).
 
 ## 5. Engineering Conventions & Code Rules

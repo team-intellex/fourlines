@@ -21,4 +21,4 @@ Setting up a new or reinstalled Mac: [docs/new-mac-setup.md](docs/new-mac-setup.
   - Division section content lives in `src/lib/divisionContent.ts`; components are shared.
   - After replacing a file in `public/images`, clear `.next/dev/cache/images`.
 
-Content sources and the cut-out pipeline: `docs/CONTENT-AND-ASSETS.md`. Gotchas and testing recipes: `docs/DEV-NOTES.md`.
+Content sources: `docs/CONTENT-AND-ASSETS.md`. Gotchas and testing recipes: `docs/DEV-NOTES.md`.
