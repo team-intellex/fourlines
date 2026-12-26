@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Company**: Four Lines Industries LLC (UAE)
 - **Industry**: Heavy industrial engineering, manufacturing, custom storage tanks, offshore containers, and trailers.
 - **Design Aesthetic**: "Cinematic Industrial". The website must feel extremely premium, high-tech, and robust (Apple-like product quality with industrial weight).
-- **Core Colors**: Deep space darks (`bg-black`, `bg-[#030b17]`, `bg-[#07162b]`), stark whites, electric industrial blues (`#1d4ed8`, `#3b82f6`), and glowing accent greens (`#22c55e`).
+- **Core Colors**: White page with brand blue (`#1d4ed8`) UI accents. Division colours come from the branding sheet: Mobility `#250c78`, Storage & Process `#cbe635` (text on white: `#5f6f0a`), Enclosure & Systems `#0b7328`, Rental & Service `#ec642a`. See `docs/CONTENT-AND-ASSETS.md`.
 - **Typography Tokens**:
   - `font-primary` (Syncopate): Massive uppercase tech-inspired display headings.
   - `font-secondary` (Montserrat): Readable, geometric subheadings and section labels.
@@ -29,37 +29,49 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Animation**: `gsap` (Core & ScrollTrigger for scrubbing/pinning).
 - **Smooth Scrolling**: `lenis` (v1.3+, imported as `import Lenis from "lenis"`).
 - **Icons**: `lucide-react`.
+- **Toolchain**: Node 26 (`.nvmrc`), pnpm 12.18.0 via Corepack (`packageManager` in `package.json`). New or reinstalled Mac: follow `docs/new-mac-setup.md`.
 
 ## 3. Commands
 - **Dev Server**: `pnpm dev` (starts Next.js Turbopack dev server)
 - **Production Build**: `pnpm build`
 - **Lint**: `pnpm lint` (ESLint 9 + Next.js core web vitals + TypeScript)
 - **Type Check**: `pnpm exec tsc --noEmit`
+- **Deploy**: `vercel deploy --prod --yes` (the Vercel project is not connected to GitHub; pushing does not deploy)
 
 ## 4. Project Architecture & Map
 ```
 src/
 ├── app/
-│   ├── globals.css      # Tailwind v4 @import, @theme tokens, @font-face HandelGothic, Lenis base rules
+│   ├── globals.css      # Tailwind v4 @import, @theme tokens, @font-face HandelGothic, Lenis base rules, desktop side-menu push
 │   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter fonts, metadata, LenisProvider & Navbar
-│   └── page.tsx         # Home page: HeroSection, DivisionSections, Footer
+│   ├── page.tsx         # Home page: HeroSection, DivisionSections, Footer
+│   ├── manifest.ts      # Web app manifest; icon.png / apple-icon.png / favicon.ico / *-image.png are file-based metadata
 ├── components/
-│   ├── Navbar.tsx       # Sticky glassmorphic navbar with desktop/mobile navigation
-│   ├── HeroSection.tsx  # Dynamic slideshow with GSAP transitions and industrial hero background
+│   ├── Navbar.tsx       # White navbar with live division label, divisions dropdown, side menu (pushes the hero on desktop)
+│   ├── HeroSection.tsx  # Four-division hero: FLIP thumbnail hand-off, rotating card shape, FOUR LINES watermark
 │   ├── division/        # Sections below the hero; they follow the hero's active division
-│   │   ├── DivisionSections.tsx  # Switches sections by division (Mobility has its own; others use DivisionIntro)
-│   │   ├── MobilityIntro.tsx     # "Your Cargo. Our Mobility." intro
-│   │   ├── MobilitySolutions.tsx # Filterable Mobility product grid (public/images/mobility/)
-│   │   ├── DivisionIntro.tsx     # Data-driven intro + product lines for divisions without designed sections
+│   │   ├── DivisionSections.tsx  # Listens for DIVISION_EVENT, renders the sections for the active division
+│   │   ├── DivisionIntro.tsx     # "Your Cargo. Our Mobility."-style intro, filled from divisionContent.ts
+│   │   ├── DivisionSolutions.tsx # "Our wide range of solutions" product grid of cut-outs (4 or 3 columns)
 │   │   └── DivisionsPanel.tsx    # Four colour-panel divisions accordion
 │   ├── Footer.tsx       # Light footer: division links, socials, CTAs, giant FOUR LINES wordmark
 │   └── LenisProvider.tsx# Lenis smooth scroll (+ anchors) and the scrollToTarget() helper
 ├── lib/
-│   └── divisions.ts     # Division data (colours, copy, products) + DIVISION_EVENT / selectDivision()
+│   ├── divisions.ts       # Division data (colours, taglines, products) + DIVISION_EVENT / selectDivision()
+│   └── divisionContent.ts # Per-division section content: intro copy/image, highlight pills, product grid, accent theme
 public/
 ├── fonts/               # HandelGo.ttf, HandelGothic Regular.ttf (watermark font)
-└── images/              # Industrial product photography, blueprints, and backgrounds
+└── images/              # Hero/product photography; <division>/ holds deck photos + cutouts/ (transparent PNGs)
+scripts/assets/          # Rebuild Storage/Enclosure/Rental cut-outs from the company deck (see docs/CONTENT-AND-ASSETS.md)
+docs/                    # Setup, content sources, dev notes; the client PDFs live here untracked
 ```
+
+To add or change a division's sections, edit `src/lib/divisionContent.ts`;
+the components are shared by all four divisions.
+
+More docs: `README.md` (commands, deploy), `docs/new-mac-setup.md`,
+`docs/CONTENT-AND-ASSETS.md` (copy/colour/photo sources, cut-out pipeline),
+`docs/DEV-NOTES.md` (dev-server gotchas, testing recipes).
 
 ## 5. Engineering Conventions & Code Rules
 - **Client vs Server Components**: Mark any component using hooks (`useState`, `useEffect`, `useRef`) or GSAP with `"use client";`. Keep page containers lightweight.

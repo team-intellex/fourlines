@@ -1,0 +1,36 @@
+# Embedded photo (from extract-images.swift)  ->  <division>/<file name>  [optional pre-crop x0,y0,x1,y1]
+#
+# Source: the company profile deck "Four Lines (1).pdf". The XObject names
+# (X4, X7, ...) are the deck's own; page numbers are 1-based.
+# A pre-crop frames the product before masking when the full photo has
+# other things Vision would keep (enclosure: the factory wall behind it).
+
+# Storage & Process (pages 12-13)
+p12-X11.jpg storage/acid-mixers
+p12-X13.jpg storage/mud-tanks
+p12-X15.jpg storage/ul-certified-tanks
+p12-X4.png  storage/iso-tank-trailer
+p12-X7.png  storage/offshore-tanks
+p12-X9.jpg  storage/iso-tank
+p13-X11.jpg storage/special-tank
+p13-X13.jpg storage/storage-tank
+p13-X15.jpg storage/skid-mounted-tank
+p13-X4.png  storage/ul-tank
+p13-X7.png  storage/mobile-fuel-storage
+p13-X9.png  storage/dnv-tank
+
+# Enclosure & Systems (page 15)
+p15-X11.png enclosure/porta-cabin
+p15-X13.jpg enclosure/modular-unit
+p15-X15.jpg enclosure/power-unit
+p15-X4.png  enclosure/skip-bins
+p15-X7.jpg  enclosure/structures
+p15-X9.jpg  enclosure/enclosure 300,330,1080,800
+
+# Rental & Service (page 17)
+p17-X11.jpg rental/tank-leasing
+p17-X13.jpg rental/tanker
+p17-X15.jpg rental/frac-tank
+p17-X4.png  rental/trailer
+p17-X7.jpg  rental/offshore-equipment
+p17-X9.jpg  rental/iso-tank-enclosure
