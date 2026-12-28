@@ -79,7 +79,7 @@ export default function HomeHero() {
         <div className="line-rise-soft mt-8 flex flex-wrap gap-3 lg:mt-10" style={{ animationDelay: "0.55s" }}>
           <button
             type="button"
-            onClick={() => scrollToTarget("#divisions")}
+            onClick={() => scrollToTarget("#home-divisions")}
             className="group inline-flex h-14 cursor-pointer items-center gap-4 rounded-full bg-brand px-7 text-[15px] font-semibold transition-colors hover:bg-[#2f6dff] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Explore divisions

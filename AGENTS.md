@@ -56,6 +56,7 @@ src/
 │   ├── home/            # Scroll-animated home sections; motion.tsx has the shared GSAP hooks
 │   │   ├── HomeHero.tsx          # Dark hero; set HERO_VIDEO to the background film
 │   │   ├── DivisionLines.tsx     # Four lines draw down the page to the divisions accordion, which then opens
+│   │   ├── DivisionStack.tsx    # Phones/tablets: the four lines turn off into stacked division cards
 │   │   ├── Equipment.tsx         # Featured trailer + four product cards
 │   │   ├── BlueprintToBuilt.tsx  # Sticky section: line drawing becomes the real photo
 │   │   └── StartJob.tsx          # Four division links

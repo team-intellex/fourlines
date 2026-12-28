@@ -3,20 +3,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import DivisionsPanel from "@/components/division/DivisionsPanel";
+import DivisionStack from "@/components/home/DivisionStack";
 import { GUTTER, LINE_COLORS, LINE_X, MOTION_OK, WordFill, useMotion, useSize } from "@/components/home/motion";
 
-/** Phone/tablet layout. By screen, not section, width: the side menu narrows the section on desktop. */
+/** Phones and tablets have their own lines and cards (DivisionStack). By screen, not section, width: the side menu narrows the section on desktop. */
 const isSmall = () => window.innerWidth < 1024;
 
 /** One line's path: straight down from the hero, across, and down onto its panel (left edge at `left` px). */
 function linePath(i: number, size: { w: number; h: number }, left: number) {
-  const small = isSmall();
   const from = LINE_X[i] * size.w;
-  const to = left + (small ? size.w / 8 : size.w * 0.028);
-  const r = small ? 10 : 18;
-  const y = size.h - (small ? 76 - i * 15 : size.w * (0.109 - i * 0.018));
-  // No room for the two bends (last line on phones): run straight down.
-  if (from - to < 2 * r) return `M${from},0 V${size.h}`;
+  const to = left + size.w * 0.028;
+  const r = 18;
+  const y = size.h - size.w * (0.109 - i * 0.018);
   return `M${from},0 V${y - r} Q${from},${y} ${from - r},${y} H${to + r} Q${to},${y} ${to},${y + r} V${size.h}`;
 }
 
@@ -24,7 +22,8 @@ function linePath(i: number, size: { w: number; h: number }, left: number) {
  * The four lines start under the hero, draw themselves down the page as you
  * scroll and land on the divisions panel, which then opens its first division
  * (the same accordion as on the division pages). The lines stay attached to
- * their panels while those widen and narrow.
+ * their panels while those widen and narrow. On phones and tablets each line
+ * lands on its own stacked card instead.
  */
 export default function DivisionLines() {
   const ref = useRef<HTMLElement>(null);
@@ -98,7 +97,7 @@ export default function DivisionLines() {
   return (
     <section ref={ref} id="overview" className="relative bg-white">
       <div ref={runRef} className="relative">
-        {size && (
+        {size && !isSmall() && (
           <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} fill="none" aria-hidden="true">
             {LINE_COLORS.map((color, i) => (
               <path
@@ -109,14 +108,14 @@ export default function DivisionLines() {
                 d={linePath(i, size, (i / 4) * size.w)}
                 pathLength={1}
                 stroke={color}
-                strokeWidth={isSmall() ? 4 : 7}
+                strokeWidth={7}
                 strokeDasharray={1}
                 style={{ strokeDashoffset: "var(--draw, 0)" }}
               />
             ))}
           </svg>
         )}
-        <div className={`relative ${GUTTER} pb-44 pt-20 lg:pb-[calc(10.9cqw+130px)] lg:pt-24`}>
+        <div className={`relative ${GUTTER} pb-14 pt-20 sm:pb-20 lg:pb-[calc(10.9cqw+130px)] lg:pt-24`}>
           <div className="max-w-[80%] lg:max-w-[79%]">
             <WordFill lines={["Four divisions under one name. We *move*", "it, *store* it, *shelter* it and *keep it running.*"]} />
             <p className="mt-7 text-base text-slate-500 lg:text-lg">Follow a line to the division that fits your job.</p>
@@ -124,15 +123,11 @@ export default function DivisionLines() {
         </div>
       </div>
 
-      {/* Phones: the lines land on this strip before the stacked panels. */}
-      <div className="grid h-3 grid-cols-4 lg:hidden" aria-hidden="true">
-        {LINE_COLORS.map((c) => (
-          <span key={c} style={{ background: c }} />
-        ))}
-      </div>
-
-      <div ref={panelsRef} className="relative">
-        <DivisionsPanel ready={ready} />
+      <div id="home-divisions" className="scroll-mt-6 lg:scroll-mt-0">
+        <DivisionStack />
+        <div ref={panelsRef} className="relative max-lg:hidden">
+          <DivisionsPanel ready={ready} />
+        </div>
       </div>
     </section>
   );
