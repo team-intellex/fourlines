@@ -97,7 +97,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                     alt=""
                     fill
                     sizes="480px"
-                    className="object-contain object-bottom-left drop-shadow-[0_18px_22px_rgba(0,0,0,0.3)]"
+                    className="transform-gpu object-contain object-bottom-left drop-shadow-[0_18px_22px_rgba(0,0,0,0.3)]"
                   />
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                     alt={d.imageAlt}
                     fill
                     sizes="(max-width: 1440px) 45vw, 650px"
-                    className="object-contain object-bottom-right drop-shadow-[0_24px_30px_rgba(0,0,0,0.3)]"
+                    className="transform-gpu object-contain object-bottom-right drop-shadow-[0_24px_30px_rgba(0,0,0,0.3)]"
                   />
                 </div>
 
@@ -255,7 +255,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                         alt={d.imageAlt}
                         fill
                         sizes="(max-width: 1023px) 100vw, 1px"
-                        className="object-contain drop-shadow-[0_18px_22px_rgba(0,0,0,0.3)]"
+                        className="transform-gpu object-contain drop-shadow-[0_18px_22px_rgba(0,0,0,0.3)]"
                       />
                     </div>
                     <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-1.5 font-tertiary text-xs font-medium">

@@ -62,9 +62,8 @@ export default function DivisionIntro({ division }: { division: DivisionId }) {
               src={intro.image}
               alt={intro.imageAlt}
               fill
-              priority={division === "mobility"}
               sizes="(max-width: 1024px) 100vw, 56vw"
-              className="object-contain drop-shadow-[0_24px_30px_rgba(15,23,42,0.18)]"
+              className="transform-gpu object-contain drop-shadow-[0_24px_30px_rgba(15,23,42,0.18)]"
             />
           </div>
 

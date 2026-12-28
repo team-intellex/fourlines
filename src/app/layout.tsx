@@ -14,6 +14,7 @@ const syncopate = localFont({
     { path: "./fonts/Syncopate-Bold.woff2", weight: "700" },
   ],
   variable: "--font-syncopate",
+  preload: false, // on no page's first screen
 });
 
 const montserrat = localFont({
@@ -33,6 +34,14 @@ const anton = localFont({
   src: "./fonts/Anton.woff2",
   weight: "400",
   variable: "--font-anton",
+  preload: false, // on no page's first screen
+});
+
+// The logo's own typeface: header names, menu and logo.
+const handel = localFont({
+  src: "./fonts/HandelGo.woff2",
+  weight: "100 900",
+  variable: "--font-handel",
 });
 
 const DESCRIPTION =
@@ -73,7 +82,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} ${anton.variable} antialiased`}>
+    <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} ${anton.variable} ${handel.variable} antialiased`}>
       <body className="min-h-screen flex flex-col bg-black text-white selection:bg-blue-600/30 font-tertiary">
         <JsonLd data={ORGANIZATION} />
         <LenisProvider>

@@ -784,7 +784,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
               </linearGradient>
             </defs>
             {/* data-hero-card: the navbar hit-tests this to colour links over the card */}
-            <rect data-hero-card="" x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
+            <rect data-hero-card="sized" x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
             <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#surfaceSheen)" />
           </svg>
           {/* The part of "FOUR LINES" that lies on the card, clipped to it. */}
@@ -844,7 +844,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
                     src={slide.mainProduct.image}
                     alt={isActive ? slide.mainProduct.name : ""}
                     fill
-                    priority={sIdx === 0}
+                    priority={sIdx === initialIndex}
                     sizes={PRODUCT_SIZES}
                     className="object-contain object-center drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)]"
                   />
