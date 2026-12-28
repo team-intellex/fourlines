@@ -153,7 +153,9 @@ export default function Navbar() {
     let frame = 0;
     const tick = () => {
       const card = document.querySelector<SVGGeometryElement>("[data-hero-card]");
-      const inverse = card?.getScreenCTM()?.inverse();
+      // Until the hero has laid its card out, the card's place means nothing.
+      const placed = !!card?.ownerSVGElement?.parentElement?.style.width;
+      const inverse = placed ? card?.getScreenCTM()?.inverse() : undefined;
       items().forEach((el) => {
         const r = el.getBoundingClientRect();
         let inside = 0;
