@@ -62,6 +62,7 @@ src/
 │   │   └── StartJob.tsx          # Four division links
 │   ├── product/         # ProductStudio (rail, stage, details, request) and ProductStage (zoom/drag)
 │   ├── Navbar.tsx       # Glass navbar: hides on scroll down, returns on scroll up; its desktop menu pushes the whole page
+│   ├── PhoneMenu.tsx    # Full-screen menu on phones and tablets (desktop keeps the side menu in Navbar)
 │   ├── HeroSection.tsx  # Four-division hero: FLIP thumbnail hand-off, rotating card shape, FOUR LINES watermark
 │   ├── division/        # Sections below the hero; they follow the hero's active division
 │   │   ├── DivisionSections.tsx  # Listens for DIVISION_EVENT, renders the sections for the active division

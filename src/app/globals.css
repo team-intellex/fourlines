@@ -20,6 +20,9 @@
 }
 
 
+/* Phones too short to show the whole phone menu at its normal size. */
+@custom-variant short (@media (max-width: 639px) and (max-height: 700px));
+
 @theme {
   /* The logo's own blue: for whatever belongs to no single division. */
   --color-brand: #0444fd;

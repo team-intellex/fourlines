@@ -11,6 +11,7 @@ import {
   isDivisionId,
   type DivisionId,
 } from "@/lib/divisions";
+import PhoneMenu from "@/components/PhoneMenu";
 import SiteLink from "@/components/SiteLink";
 import { contactPath } from "@/lib/contact";
 import { useSiteNav } from "@/lib/useSiteNav";
@@ -368,7 +369,8 @@ export default function Navbar() {
             onClick={openMenu}
             aria-label="Open menu"
             aria-expanded={menuOpen}
-            aria-controls="site-menu"
+            aria-controls="site-menu phone-menu"
+            data-menu-button=""
             tabIndex={pushing ? -1 : undefined}
             className={`p-2 -ml-2 cursor-pointer hover:opacity-70 ${ink} ${FOCUS_RING} ${pushing ? "invisible" : ""}`}
           >
@@ -458,9 +460,23 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* ── Side menu (behind the menu button) ── */}
+      {/* ── Phones and tablets: a full-screen menu ── */}
+      <PhoneMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onGo={go}
+        onDivision={(id) => {
+          setMenuOpen(false);
+          pickDivision(id);
+        }}
+        pathname={pathname}
+        division={divisionId}
+        contact={contact}
+      />
+
+      {/* ── Desktop: side menu (behind the menu button) ── */}
       <div
-        className={`fixed inset-0 z-[60] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[60] transition-opacity duration-300 max-lg:hidden ${
           menuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         } ${push ? "lg:pointer-events-none" : ""}`}
         aria-hidden={!menuOpen}
@@ -485,7 +501,7 @@ export default function Navbar() {
           {/* Desktop: the hero sidebar design. A narrow white column with a
               soft right edge; close button where the menu button was, the
               division list in the middle, actions and the UAE note at the foot. */}
-          <div className="hidden lg:flex flex-col min-h-full">
+          <div className="flex flex-col min-h-full">
             <div className="flex items-center h-20 px-10 shrink-0">
               <button
                 type="button"
@@ -575,115 +591,6 @@ export default function Navbar() {
                   &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
                 </span>
               </div>
-            </div>
-          </div>
-
-          {/* Phones and tablets: the full menu. */}
-          <div className="lg:hidden flex flex-col min-h-full">
-            <div className="flex items-center justify-between h-16 lg:h-20 px-5 border-b border-slate-100 shrink-0">
-              <span className="flex items-center gap-2.5">
-                <span className="relative h-7 aspect-[376/279]">
-                  <Image src="/fourline_emblem.png" alt="" fill sizes="40px" className="object-contain" />
-                </span>
-                <span className="font-handel text-lg uppercase" style={{ color: BLUE }}>
-                  Four Lines
-                </span>
-              </span>
-              <button
-                type="button"
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close menu"
-                className={`p-2 -mr-2 text-slate-700 cursor-pointer ${FOCUS_RING}`}
-              >
-                <X className="w-6 h-6" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="px-5 py-6 space-y-8 flex-1">
-              <ul className="space-y-1">
-                {[
-                  { label: "Home", target: 0 as number | string, href: "/" },
-                  { label: "About", target: "/about", href: "/about" },
-                  { label: "Products", target: "/products", href: "/products" },
-                  { label: "Contact", target: contact, href: contact },
-                ].map((l) => (
-                  <li key={l.label}>
-                    <SiteLink
-                      tabIndex={menuOpen ? 0 : -1}
-                      href={l.href} onGo={() => go(l.target)}
-                      className={`block w-full text-left px-3 py-2.5 rounded-lg font-handel text-[17px] uppercase tracking-[0.02em] text-[#0a0a0a] hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
-                    >
-                      {l.label}
-                    </SiteLink>
-                  </li>
-                ))}
-              </ul>
-
-              <div>
-                <p className="px-3 pb-2 font-secondary text-[10px] font-extrabold uppercase tracking-[0.25em] text-slate-400">
-                  Divisions
-                </p>
-                <ul className="space-y-1">
-                  {DIVISIONS.map((d) => {
-                    const current = d.id === divisionId;
-                    return (
-                      <li key={d.id}>
-                        <SiteLink
-                          tabIndex={menuOpen ? 0 : -1}
-                          href={`/divisions/${d.id}`}
-                          onGo={() => {
-                            setMenuOpen(false);
-                            pickDivision(d.id);
-                          }}
-                          aria-current={current ? "page" : undefined}
-                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left cursor-pointer ${FOCUS_RING} ${
-                            current ? "bg-slate-50" : "hover:bg-slate-50"
-                          }`}
-                        >
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                          <span className="font-handel text-[15px] uppercase tracking-[0.02em] text-[#0a0a0a]">{d.name}</span>
-                        </SiteLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-
-            <div className="px-5 pb-8 pt-2 flex flex-wrap gap-2.5 shrink-0">
-              <SiteLink
-                tabIndex={menuOpen ? 0 : -1}
-                href={contact} onGo={() => go(contact)}
-                className={`inline-flex h-10 items-center justify-center px-5 rounded-full! text-white font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
-                style={{ backgroundColor: BLUE }}
-              >
-                Request a Quote
-              </SiteLink>
-              <SiteLink
-                tabIndex={menuOpen ? 0 : -1}
-                href={contact} onGo={() => go(contact)}
-                className={`inline-flex h-10 items-center justify-center px-5 rounded-full! border-[1.5px] font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
-                style={{ borderColor: BLUE, color: BLUE }}
-              >
-                Sales Enquiry
-              </SiteLink>
-            </div>
-
-            <div className="px-5 pb-6 font-tertiary text-[10px] leading-snug text-slate-500 shrink-0">
-              <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-                {/* UAE flag */}
-                <svg viewBox="0 0 12 6" className="w-4 h-2 shrink-0" aria-hidden="true">
-                  <rect width="12" height="2" y="0" fill="#00732f" />
-                  <rect width="12" height="2" y="2" fill="#ffffff" />
-                  <rect width="12" height="2" y="4" fill="#000000" />
-                  <rect width="3" height="6" fill="#ff0000" />
-                </svg>
-                UAE
-              </span>
-              <span className="mt-1 block">
-                &copy; {new Date().getFullYear()} Four Lines Industries LLC. All rights reserved.
-              </span>
             </div>
           </div>
         </aside>
