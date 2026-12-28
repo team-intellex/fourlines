@@ -29,6 +29,21 @@ export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HT
   }, [scope]);
 }
 
+/** The one quiet entrance: every `[data-reveal]` in the section rises a little into place, once, as it is reached. */
+export function useReveal(scope: RefObject<HTMLElement | null>) {
+  useMotion(scope, (root) => {
+    root.querySelectorAll("[data-reveal]").forEach((el) => {
+      gsap.from(el, {
+        y: 24,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 90%", once: true },
+      });
+    });
+  });
+}
+
 /** Live pixel size of an element (null until mounted). */
 export function useSize(ref: RefObject<HTMLElement | null>) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);

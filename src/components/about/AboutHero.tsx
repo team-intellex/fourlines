@@ -6,21 +6,20 @@ import gsap from "gsap";
 import { ABOUT } from "@/lib/about";
 import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
 
-/** One line of type, one machine on a thin ground line, and the site's square rising behind it. */
+/**
+ * One line of type, and one machine that drives in along its ground line and
+ * stops. Scrolling turns the square behind it, as in every hero of the site.
+ */
 export default function AboutHero() {
   const ref = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
 
   useMotion(ref, (root) => {
-    const q = gsap.utils.selector(root);
-    gsap
-      .timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
-      })
-      .to(q("[data-shape]"), { rotate: HERO_TURN.rotate }, 0)
-      // The machine drives on, front first, as the page scrolls.
-      .to(q("[data-drive]"), { x: () => root.clientWidth * -0.14 }, 0);
+    gsap.to(root.querySelector("[data-shape]"), {
+      rotate: HERO_TURN.rotate,
+      ease: "none",
+      scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
+    });
   });
 
   return (
@@ -43,13 +42,11 @@ export default function AboutHero() {
       {/* Everything stands on the line: whatever falls below it is cut away. */}
       <div className="relative mt-10 min-h-[250px] flex-1 overflow-hidden lg:mt-6">
         <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 aspect-square h-[104%] max-h-[92cqw] -translate-x-1/2 translate-y-[24%] sm:bottom-auto sm:left-[56%] sm:top-[9cqw] sm:h-auto sm:max-h-none sm:w-[74cqw] sm:translate-y-0 lg:left-[60%] lg:top-[min(5.5cqw,18%)] lg:w-[48cqw]">
-          <div className="square-up h-full w-full">
-            <div className="h-full w-full -rotate-[14deg]">
-              <div data-shape className="h-full w-full rounded-[14%] bg-brand" />
-            </div>
+          <div className="h-full w-full -rotate-[14deg]">
+            <div data-shape className="h-full w-full rounded-[14%] bg-brand" />
           </div>
         </div>
-        <div data-drive className="absolute inset-x-0 bottom-0 top-[8%] sm:top-[24%]">
+        <div className="absolute inset-x-0 bottom-0 top-[8%] sm:top-[24%]">
           <div className="absolute bottom-0 left-1/2 h-full w-[88cqw] -translate-x-1/2 lg:left-[60%] lg:w-[56cqw]">
             <div data-ready={ready} className="drive-in relative h-full w-full">
               <Image
@@ -66,7 +63,7 @@ export default function AboutHero() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="ground-draw h-px origin-left bg-[#0a1230]" />
+      <div aria-hidden="true" className="h-px bg-[#0a1230]" />
     </section>
   );
 }
