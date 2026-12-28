@@ -1,29 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Syncopate, Montserrat, Inter, Anton } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Navbar from "@/components/Navbar";
 
-const syncopate = Syncopate({ 
-  subsets: ["latin"], 
-  weight: ["400", "700"],
-  variable: "--font-syncopate" 
+// The fonts are kept in the project: loaded from Google, a failed download
+// silently swaps every one of them for Arial.
+const syncopate = localFont({
+  src: [
+    { path: "./fonts/Syncopate-Regular.woff2", weight: "400" },
+    { path: "./fonts/Syncopate-Bold.woff2", weight: "700" },
+  ],
+  variable: "--font-syncopate",
 });
 
-const montserrat = Montserrat({ 
-  subsets: ["latin"], 
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-montserrat" 
+const montserrat = localFont({
+  src: "./fonts/Montserrat.woff2",
+  weight: "100 900",
+  variable: "--font-montserrat",
 });
 
-const inter = Inter({ 
-  subsets: ["latin"], 
-  variable: "--font-inter" 
+const inter = localFont({
+  src: "./fonts/Inter.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
 });
 
 // Condensed display face for the divisions panel titles and footer wordmark.
-const anton = Anton({
-  subsets: ["latin"],
+const anton = localFont({
+  src: "./fonts/Anton.woff2",
   weight: "400",
   variable: "--font-anton",
 });
