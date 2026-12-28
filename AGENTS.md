@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Company**: Four Lines Industries LLC (UAE)
 - **Industry**: Heavy industrial engineering, manufacturing, custom storage tanks, offshore containers, and trailers.
 - **Design Aesthetic**: "Cinematic Industrial". The website must feel extremely premium, high-tech, and robust (Apple-like product quality with industrial weight).
-- **Core Colors**: White page with brand blue (`#1d4ed8`) UI accents. Division colours come from the branding sheet: Mobility `#250c78`, Storage & Process `#cbe635` (text on white: `#5f6f0a`), Enclosure & Systems `#0b7328`, Rental & Service `#ec642a`. See `docs/CONTENT-AND-ASSETS.md`.
+- **Core Colors**: White page with brand blue (`--color-brand`, `#0444fd`) UI accents. Division colours come from the branding sheet: Mobility `#250c78`, Storage & Process `#cbe635` (text on white: `#5f6f0a`), Enclosure & Systems `#0b7328`, Rental & Service `#ec642a`. See `docs/CONTENT-AND-ASSETS.md`.
 - **Typography Tokens**:
   - `font-primary` (Syncopate): Massive uppercase tech-inspired display headings.
   - `font-secondary` (Montserrat): Readable, geometric subheadings and section labels.
@@ -43,11 +43,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 src/
 ├── app/
 │   ├── globals.css      # Tailwind v4 @import, @theme tokens, @font-face HandelGothic, Lenis base rules, desktop side-menu push
-│   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter fonts, metadata, LenisProvider & Navbar
-│   ├── page.tsx         # Home page: HeroSection, DivisionSections, Footer
+│   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter/Anton (files in app/fonts, never next/font/google), metadata, LenisProvider & Navbar
+│   ├── page.tsx         # Home page: the components/home/ sections, then Footer
 │   ├── manifest.ts      # Web app manifest; icon.png / apple-icon.png / favicon.ico / *-image.png are file-based metadata
+│   ├── divisions/[division]/        # Division page: HeroSection, DivisionSections, Footer
+│   ├── contact/                     # Contact page: ContactHero (with ContactForm), ContactDirect, Footer
+│   ├── about/                       # About page: AboutHero, AboutStory, AboutPlace, AboutStandards, AboutDivisions, Footer; its text is in lib/about.ts
+│   ├── products/                    # All products: ProductCatalogue (filter + search), Footer
+│   ├── products/[division]/[slug]/  # Product page: ProductStudio, Footer
+│   └── sitemap.ts, robots.ts        # Built from the same data; demo products are left out
 ├── components/
-│   ├── Navbar.tsx       # White navbar with live division label, divisions dropdown, side menu (pushes the hero on desktop)
+│   ├── home/            # Scroll-animated home sections; motion.tsx has the shared GSAP hooks
+│   │   ├── HomeHero.tsx          # Dark hero; set HERO_VIDEO to the background film
+│   │   ├── DivisionLines.tsx     # Four lines draw down the page to the divisions accordion, which then opens
+│   │   ├── Equipment.tsx         # Featured trailer + four product cards
+│   │   ├── BlueprintToBuilt.tsx  # Sticky section: line drawing becomes the real photo
+│   │   └── StartJob.tsx          # Four division links
+│   ├── product/         # ProductStudio (rail, stage, details, request) and ProductStage (zoom/drag)
+│   ├── Navbar.tsx       # Glass navbar: hides on scroll down, returns on scroll up; its desktop menu pushes the whole page
 │   ├── HeroSection.tsx  # Four-division hero: FLIP thumbnail hand-off, rotating card shape, FOUR LINES watermark
 │   ├── division/        # Sections below the hero; they follow the hero's active division
 │   │   ├── DivisionSections.tsx  # Listens for DIVISION_EVENT, renders the sections for the active division
@@ -57,6 +70,10 @@ src/
 │   ├── Footer.tsx       # Light footer: division links, socials, CTAs, giant FOUR LINES wordmark
 │   └── LenisProvider.tsx# Lenis smooth scroll (+ anchors) and the scrollToTarget() helper
 ├── lib/
+│   ├── products.ts      # Every product, its photo size, visible details and spec rows
+│   ├── seo.ts           # pageMeta(), SITE_URL, organisation and breadcrumb data
+│   ├── contact.ts       # Phone, email, address, map (empty until supplied) and contactPath()
+│   ├── useSiteNav.ts    # goTo() / pickDivision(): scroll on this page or change page
 │   ├── divisions.ts       # Division data (colours, taglines, products) + DIVISION_EVENT / selectDivision()
 │   └── divisionContent.ts # Per-division section content: intro copy/image, highlight pills, product grid, accent theme
 public/
@@ -133,3 +150,13 @@ export default function IndustrialCard() {
   );
 }
 ```
+
+## Search engines (standing rule for every page)
+- Export `metadata` from `pageMeta({ title, description, path })` in `src/lib/seo.ts`: unique title (under ~70 characters with the site name) and description, canonical address, share image.
+- Exactly one `<h1>` per page in the HTML. A second visual copy of it is `aria-hidden` text, not another `<h1>`.
+- Navigation uses real links: `Link`, or `SiteLink` when a plain click should glide or animate. Never a `<button>` that only changes page.
+- Every meaningful image has `alt` text; decoration has `alt=""`.
+- Add new pages to `src/app/sitemap.ts` and give them breadcrumbs with `JsonLd`.
+- Structured data only states facts shown on the page. No invented phone, address, price, rating or specification.
+- Demo products (`demo` in `divisionContent.ts`) show on the site but are `noindex` and not in the sitemap. Remove the flag when the real product and photo arrive.
+- Set `NEXT_PUBLIC_SITE_URL` to the real domain when the site goes live.
