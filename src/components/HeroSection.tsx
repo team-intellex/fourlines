@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
@@ -18,6 +18,9 @@ interface HeroSlide {
   themeColor: string; // The signature division color
   gradientLight: string;
   gradientDark: string;
+  /** The raised letters on the card: a lighter and a darker tone of its own colour. */
+  letterLight: string;
+  letterShade: string;
   mainProduct: {
     image: string;
     alt: string;
@@ -34,6 +37,8 @@ const HERO_SLIDES: HeroSlide[] = [
     themeColor: "#250c78", // Brand sheet: Mobility indigo
     gradientLight: "#3519a6",
     gradientDark: "#170748",
+    letterLight: "#6a4be0",
+    letterShade: "#12034f",
     mainProduct: {
       image: "/images/equipment_original.png",
       alt: "Four Lines heavy tipper and tank semi-trailer",
@@ -49,6 +54,8 @@ const HERO_SLIDES: HeroSlide[] = [
     lightCard: true,
     gradientLight: "#dcf24a",
     gradientDark: "#a9c21c",
+    letterLight: "#f4ff9a",
+    letterShade: "#8da400",
     mainProduct: {
       image: "/images/storage1.png",
       alt: "Four Lines custom storage tank and fuel dispensing unit",
@@ -63,6 +70,8 @@ const HERO_SLIDES: HeroSlide[] = [
     themeColor: "#0b7328", // Brand sheet: Enclosure green
     gradientLight: "#119636",
     gradientDark: "#064d1a",
+    letterLight: "#3fc46a",
+    letterShade: "#04461a",
     mainProduct: {
       image: "/images/enclosure.png",
       alt: "Four Lines acoustic modular power generator enclosure",
@@ -77,6 +86,8 @@ const HERO_SLIDES: HeroSlide[] = [
     themeColor: "#ec642a", // Brand sheet: Rental orange
     gradientLight: "#f97d3e",
     gradientDark: "#c04a16",
+    letterLight: "#ffb184",
+    letterShade: "#b83e0a",
     mainProduct: {
       image: "/images/equipment_3_new.png",
       alt: "Four Lines heavy equipment fleet and rental units",
@@ -118,30 +129,42 @@ const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
 const PAGE_BG = "linear-gradient(180deg, #eaeff4 0%, #eaeff4 58%, #ffffff 96%)";
 
 /**
- * One layer of the raised "FOUR LINES" behind the machine. The letters have no
- * face: they are the background itself, shaped only by light and shade outside
- * their edges. "glow" (white light) goes under the coloured card and "relief"
- * (shade, and a breath of light) over it, so on the card they stay its colour.
+ * The raised "FOUR LINES" behind the machine. The letters have no face: they are
+ * the background itself, shaped only by light and shade outside their edges.
+ * On the page that is one picture; on the card, light and shade are masks filled
+ * with tones of the division's own colour, so they never grey it.
  * Pictures drawn from the site's font (160px of light around a 2613 x 352 word
  * at 400px type), so every browser shows them alike. --type is the type size.
  */
-function Wordmark({ layer }: { layer: "glow" | "relief" }) {
+function Wordmark({ onCard = false }: { onCard?: boolean }) {
+  const layers: CSSProperties[] = onCard
+    ? [letterMask("shade"), letterMask("light")]
+    : [{ background: "url(/images/wordmark-page.webp) 0 0 / 100% 100%" }];
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh]"
     >
-      <span
-        className="block shrink-0 bg-size-[100%_100%] [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
+      <div
+        className="relative shrink-0 [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
         style={{
-          backgroundImage: `url(/images/wordmark-${layer}.webp)`,
           width: "calc(var(--type) * 7.3325)",
           height: "calc(var(--type) * 1.68)",
           marginTop: "calc(var(--type) * -0.4)",
         }}
-      />
+      >
+        {layers.map((style, i) => (
+          <span key={i} className="absolute inset-0" style={style} />
+        ))}
+      </div>
     </div>
   );
+}
+
+function letterMask(name: "light" | "shade"): CSSProperties {
+  const mask = `url(/images/wordmark-${name}.webp) 0 0 / 100% 100% no-repeat`;
+  // The colours are set on the card, and change together with it.
+  return { backgroundColor: `var(--letter-${name})`, mask, WebkitMask: mask };
 }
 
 const SHAPE_TILT_DEG = -12; // resting tilt (counter-clockwise), as in the mock
@@ -216,6 +239,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const sectionRef = useRef<HTMLDivElement>(null);
   const shapeContainerRef = useRef<HTMLDivElement>(null);
   const shapeCardRef = useRef<HTMLDivElement>(null);
+  const cardLettersRef = useRef<HTMLDivElement>(null);
   const themeGradRef = useRef<SVGLinearGradientElement>(null);
   const sheenGradRef = useRef<SVGLinearGradientElement>(null);
   const gradStopLightRef = useRef<SVGStopElement>(null);
@@ -262,6 +286,17 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     card.style.width = `${side}px`;
     card.style.height = `${side}px`;
     card.style.transform = `rotate(${SHAPE_TILT_DEG + angle}deg) scale(${scale})`;
+    // The letters on the card stand still, exactly over those on the page: their
+    // box is the hero's, and it undoes the card's turn about the same centre.
+    const letters = cardLettersRef.current;
+    if (letters) {
+      letters.style.transform = `rotate(${-(SHAPE_TILT_DEG + angle)}deg) scale(${1 / scale})`;
+      const hero = letters.firstElementChild as HTMLElement;
+      hero.style.left = `${h - cx}px`;
+      hero.style.top = `${h - cy}px`;
+      hero.style.width = `${W}px`;
+      hero.style.height = `${H}px`;
+    }
     // The card turns, but its lighting must not: counter-rotate the gradients
     // about the card's centre so every resting state is lit identically.
     const counter = `rotate(${-(SHAPE_TILT_DEG + angle)} 0.5 0.5)`;
@@ -520,6 +555,13 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       if (stopLight) tl.to(stopLight, { stopColor: next.gradientLight, ...colour }, 0.25);
       if (stopMid) tl.to(stopMid, { stopColor: next.themeColor, ...colour }, 0.25);
       if (stopDark) tl.to(stopDark, { stopColor: next.gradientDark, ...colour }, 0.25);
+      if (cardLettersRef.current) {
+        tl.to(
+          cardLettersRef.current,
+          { "--letter-light": next.letterLight, "--letter-shade": next.letterShade, ...colour },
+          0.25
+        );
+      }
 
       // ── Text: the old title's characters drop out one by one from the end, the
       //    copy swaps while hidden, then the new title types itself in over the
@@ -702,7 +744,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       className="@container relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
       style={{ background: PAGE_BG }}
     >
-      <Wordmark layer="glow" />
+      <Wordmark />
 
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)
@@ -745,16 +787,27 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
             <rect data-hero-card="" x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#themeGradient)" />
             <rect x="0" y="0" width="1000" height="1000" rx={SHAPE_CORNER_RX} fill="url(#surfaceSheen)" />
           </svg>
+          {/* The part of "FOUR LINES" that lies on the card, clipped to it. */}
+          <div className="absolute inset-0 overflow-hidden rounded-[15%]">
+            <div
+              ref={cardLettersRef}
+              className="absolute inset-0"
+              style={
+                {
+                  rotate: "calc(var(--turn, 0) * -1deg)",
+                  scale: "calc(1 / var(--grow, 1))",
+                  "--letter-light": initialSlide.letterLight,
+                  "--letter-shade": initialSlide.letterShade,
+                } as CSSProperties
+              }
+            >
+              <div className="absolute">
+                <Wordmark onCard />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* ─────────────────────────────────────────────────────────────
-          2. "FOUR LINES" WATERMARK — upper third of the stage, static
-             (centre ≈ 30% down the viewport, product overlaps its lower half)
-
-          The part over the coloured card; its white light lies under the card.
-          ───────────────────────────────────────────────────────────────── */}
-      <Wordmark layer="relief" />
 
       {/* ─────────────────────────────────────────────────────────────
           4. MAIN CENTRAL 3D PRODUCT STAGE (Spanning Center)
