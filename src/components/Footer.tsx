@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -65,10 +66,25 @@ export default function Footer() {
 
   return (
     <footer className="relative w-full overflow-hidden text-slate-900" style={{ background: FOOTER_BG }}>
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-10 lg:gap-0">
-        <p className="min-w-0 font-tertiary text-lg sm:text-xl lg:text-[22px] font-medium leading-snug text-slate-900 max-w-sm lg:max-w-[400px] sm:col-span-2 lg:col-span-1">
-          Four Lines delivers engineered solutions for demanding industries.
-        </p>
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-x-6 gap-y-10 lg:gap-0">
+        <div className="min-w-0 col-span-2 lg:col-span-1">
+          {/* The header's logo, a little larger. */}
+          <Link
+            href="/"
+            aria-label="Four Lines Industries — home"
+            className={`inline-flex items-center gap-3 transition-opacity duration-300 hover:opacity-80 ${FOCUS_RING}`}
+          >
+            <span className="relative h-9 lg:h-10 aspect-[376/279] shrink-0">
+              <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain" />
+            </span>
+            <span className="font-handel text-[22px] lg:text-2xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap text-brand">
+              Four Lines
+            </span>
+          </Link>
+          <p className="mt-6 font-tertiary text-lg sm:text-xl lg:text-[22px] font-medium leading-snug text-slate-900 max-w-sm lg:max-w-[400px]">
+            Four Lines delivers engineered solutions for demanding industries.
+          </p>
+        </div>
 
         <nav aria-label="Divisions" className="min-w-0">
           <h2 className="font-tertiary text-sm lg:text-[15px] font-semibold text-slate-900">Explore</h2>
@@ -103,7 +119,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="min-w-0 sm:col-span-2 lg:col-span-1 grid sm:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0">
+        <div className="min-w-0 col-span-2 lg:col-span-1 grid sm:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0">
           <Link href="/contact" className={`group block lg:pb-6 lg:border-b border-slate-300 ${FOCUS_RING}`}>
             <span className="flex items-center gap-4">
               <span className="font-tertiary text-xl lg:text-[22px] font-bold" style={{ color: BLUE }}>
