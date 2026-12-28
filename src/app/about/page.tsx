@@ -6,7 +6,7 @@ import AboutStandards from "@/components/about/AboutStandards";
 import AboutDivisions from "@/components/about/AboutDivisions";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { breadcrumbs, pageMeta } from "@/lib/seo";
+import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "About Us: Engineering in the UAE",
@@ -19,6 +19,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "About", path: "/about" }])} />
+      <JsonLd data={pageData("AboutPage", "About Four Lines Industries", "/about")} />
       <AboutHero />
       <AboutStory />
       <AboutPlace />

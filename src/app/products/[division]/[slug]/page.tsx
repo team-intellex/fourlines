@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import ProductStudio from "@/components/product/ProductStudio";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { breadcrumbs, pageMeta } from "@/lib/seo";
+import { breadcrumbs, fitDescription, pageMeta } from "@/lib/seo";
 import { DIVISION_BY_ID } from "@/lib/divisions";
 import { PRODUCTS, findProduct, productPath, productTitle } from "@/lib/products";
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = DIVISION_BY_ID[product.division];
   return pageMeta({
     title: productTitle(product),
-    description: `${product.name} from the ${d.name} division of Four Lines Industries, UAE. ${d.description} Ask for a quote.`,
+    description: fitDescription(`${product.name} by Four Lines Industries, UAE.`, d.description, "Ask for a quote."),
     path: productPath(product),
     index: !product.demo,
   });

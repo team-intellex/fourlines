@@ -42,7 +42,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ```
 src/
 ├── app/
-│   ├── globals.css      # Tailwind v4 @import, @theme tokens, @font-face HandelGothic, Lenis base rules, desktop side-menu push
+│   ├── globals.css      # Tailwind v4 @import, @theme tokens, Lenis base rules, desktop side-menu push
 │   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter/Anton (files in app/fonts, never next/font/google), metadata, LenisProvider & Navbar
 │   ├── page.tsx         # Home page: the components/home/ sections, then Footer
 │   ├── manifest.ts      # Web app manifest; icon.png / apple-icon.png / favicon.ico / *-image.png are file-based metadata
@@ -79,7 +79,7 @@ src/
 │   ├── divisions.ts       # Division data (colours, taglines, products) + DIVISION_EVENT / selectDivision()
 │   └── divisionContent.ts # Per-division section content: intro copy/image, highlight pills, product grid, accent theme
 public/
-├── fonts/               # HandelGo.ttf, HandelGothic Regular.ttf (watermark font)
+├── fonts/               # Original Handel Gothic files; the site loads app/fonts/HandelGo.woff2
 └── images/              # Hero/product photography; <division>/ holds deck photos + cutouts/ (transparent PNGs)
 docs/                    # Setup, content sources, dev notes; the client PDFs live here untracked
 ```
@@ -158,7 +158,8 @@ export default function IndustrialCard() {
 - Exactly one `<h1>` per page in the HTML. A second visual copy of it is `aria-hidden` text, not another `<h1>`.
 - Navigation uses real links: `Link`, or `SiteLink` when a plain click should glide or animate. Never a `<button>` that only changes page.
 - Every meaningful image has `alt` text; decoration has `alt=""`.
-- Add new pages to `src/app/sitemap.ts` and give them breadcrumbs with `JsonLd`.
+- Add new pages to `src/app/sitemap.ts` and give them breadcrumbs with `JsonLd`; pages that list products also get `pageData()`.
+- `src/app/llms.txt/route.ts` is the plain-text guide for AI assistants. It is built from the same data: never put facts there that the pages don't show.
 - Structured data only states facts shown on the page. No invented phone, address, price, rating or specification.
 - Demo products (`demo` in `divisionContent.ts`) show on the site but are `noindex` and not in the sitemap. Remove the flag when the real product and photo arrive.
 - Set `NEXT_PUBLIC_SITE_URL` to the real domain when the site goes live.

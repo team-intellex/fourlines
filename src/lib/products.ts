@@ -150,6 +150,9 @@ export const productPath = (p: Product) => `/products/${p.division}/${p.slug}`;
 /** Names repeat across divisions, so titles carry the division too. */
 export const productTitle = (p: Product) => `${p.name} – ${DIVISION_BY_ID[p.division].name}`;
 
+/** Products that are real and may be shown to search engines; demo ones are left out. */
+export const LISTED_PRODUCTS = PRODUCTS.filter((p) => !p.demo);
+
 export const productsIn = (division: DivisionId) => PRODUCTS.filter((p) => p.division === division);
 
 export function findProduct(division: string | undefined, slug: string | undefined) {

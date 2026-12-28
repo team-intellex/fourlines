@@ -4,7 +4,7 @@ import ContactDirect from "@/components/contact/ContactDirect";
 import ContactHero from "@/components/contact/ContactHero";
 import { isDivisionId } from "@/lib/divisions";
 import { findProduct } from "@/lib/products";
-import { breadcrumbs, pageMeta } from "@/lib/seo";
+import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 
 export const metadata: Metadata = pageMeta({
@@ -34,6 +34,7 @@ export default async function ContactPage({ searchParams }: Props) {
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "Contact", path: "/contact" }])} />
+      <JsonLd data={pageData("ContactPage", "Contact Four Lines Industries", "/contact")} />
       <ContactHero key={JSON.stringify(start)} start={start} />
       <ContactDirect />
       <Footer />

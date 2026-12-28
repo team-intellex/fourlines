@@ -5,7 +5,8 @@ import Equipment from "@/components/home/Equipment";
 import BlueprintToBuilt from "@/components/home/BlueprintToBuilt";
 import StartJob from "@/components/home/StartJob";
 import Footer from "@/components/Footer";
-import { pageMeta } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { WEBSITE, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Four Lines Industries | Trailers, Tanks, Enclosures & Rental, UAE",
@@ -17,6 +18,7 @@ export const metadata: Metadata = pageMeta({
 export default function Home() {
   return (
     <div data-brand-cursor="" className="bg-white text-[#0a1230]">
+      <JsonLd data={WEBSITE} />
       <HomeHero />
       <DivisionLines />
       <Equipment />
