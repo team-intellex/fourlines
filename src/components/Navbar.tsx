@@ -36,8 +36,10 @@ const EDGE_CLEARANCE = 20;
 const SAMPLES = 9;
 
 /** One gap for the whole bar: between neighbouring links, and between the
- *  links and the logo. Every space is the same whatever the label widths. */
-const GAP = "lg:gap-x-9 xl:gap-x-14";
+ *  links and the logo. Every space is the same whatever the label widths. It
+ *  grows with the bar (about 120px at 1440px), and --nudge is the small change
+ *  that keeps CONTACT off the hero card's edge (see below). */
+const GAP = "lg:gap-x-[calc(clamp(28px,14.5cqw-88px,176px)+var(--nudge,0px))]";
 
 const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand/50 rounded-sm";
@@ -154,15 +156,18 @@ export default function Navbar() {
   }, [onDarkCard, glass, pathname]);
 
   // CONTACT sits where the hero card's edge crosses the bar on some screen
-  // sizes. If the edge would cut through the word, slide it the shorter way
+  // sizes. If the edge would cut through the word, move it the shorter way
   // until it is fully on the page or fully on the card, EDGE_CLEARANCE clear.
+  // It moves by changing every gap in the bar a little, so they stay equal.
   // The card rests in the same place for every division (a rounded square
   // turned by quarter turns), so this only changes with the viewport.
   useEffect(() => {
     const place = () => {
       const el = contactRef.current;
       if (!el) return;
-      el.style.transform = "";
+      const bar = navRef.current;
+      if (!bar) return;
+      bar.style.removeProperty("--nudge");
       const card = document.querySelector<SVGGeometryElement>("[data-hero-card]");
       const inverse = card?.getScreenCTM()?.inverse();
       if (!card || !inverse || window.innerWidth < 1024) return;
@@ -190,7 +195,8 @@ export default function Navbar() {
       const toPage = edge - EDGE_CLEARANCE - text.right; // negative: move left
       const toCard = edge + EDGE_CLEARANCE - text.left; // positive: move right
       const shift = -toPage <= toCard ? toPage : toCard;
-      el.style.transform = `translateX(${Math.round(shift)}px)`;
+      // Two gaps lie between the logo and CONTACT.
+      bar.style.setProperty("--nudge", `${Math.round(shift / 2)}px`);
     };
 
     // The hero lays its card out after mount and in its own resize handler,
@@ -272,7 +278,8 @@ export default function Navbar() {
     setMenuOpen(true);
   };
 
-  const linkClass = `whitespace-nowrap pointer-events-auto hover:opacity-70 font-tertiary text-[15px] xl:text-base font-medium leading-none tracking-[-0.01em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
+  // The logo's own lettering, a step smaller, so the bar reads as one piece.
+  const linkClass = `whitespace-nowrap pointer-events-auto hover:opacity-70 font-handel text-[14px] xl:text-[15px] uppercase leading-none tracking-[0.02em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
 
   const go = (target: number | string) => {
     setMenuOpen(false);
@@ -306,7 +313,7 @@ export default function Navbar() {
             >
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
               <span className="flex-1 min-w-0">
-                <span className="block font-tertiary text-[15px] font-medium tracking-[-0.01em] text-slate-900">
+                <span className="block font-handel text-[14px] uppercase tracking-[0.02em] text-[#0a0a0a]">
                   {d.name}
                 </span>
                 <span className="block mt-0.5 font-tertiary text-[13px] text-slate-500 truncate">{d.menuDescription}</span>
@@ -338,15 +345,22 @@ export default function Navbar() {
         aria-label="Primary"
         data-primary-nav=""
         onFocusCapture={() => setHidden(false)}
-        className={`fixed inset-x-0 top-0 z-50 border-b ${
-          {
-            clear: "border-transparent bg-white/5 backdrop-blur-md",
-            light: "border-white/50 bg-white/60 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_30px_rgba(15,23,42,0.06)]",
-            dark: "border-white/10 bg-[#050b1f]/35 backdrop-blur-xl backdrop-saturate-150",
-          }[glass]
-        } ${hidden && !menuOpen ? "-translate-y-full" : ""}`}
+        className={`fixed inset-x-0 top-0 z-50 ${hidden && !menuOpen ? "-translate-y-[160%]" : ""}`}
       >
-        <div className="relative flex items-center justify-between h-16 lg:h-20 px-4 sm:px-6 lg:px-10">
+        {/* The glass, on its own layer: it runs past the bar and fades out, so
+            the bar melts into the page with no line under it. (Hiding the bar
+            therefore moves it by more than its own height.) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-[150%] transition-colors duration-300 [mask-image:linear-gradient(to_bottom,#000_52%,rgb(0_0_0/0.74)_64%,rgb(0_0_0/0.26)_82%,transparent)] ${
+            {
+              clear: "bg-white/5 backdrop-blur-md",
+              light: "bg-white/80 backdrop-blur-xl backdrop-saturate-150",
+              dark: "bg-[#050b1f]/50 backdrop-blur-xl backdrop-saturate-150",
+            }[glass]
+          }`}
+        />
+        <div className="@container relative flex items-center justify-between h-16 lg:h-20 px-4 sm:px-6 lg:px-10">
           {/* LEFT: menu */}
           <button
             type="button"
@@ -598,7 +612,7 @@ export default function Navbar() {
                     <SiteLink
                       tabIndex={menuOpen ? 0 : -1}
                       href={l.href} onGo={() => go(l.target)}
-                      className={`block w-full text-left px-3 py-2.5 rounded-lg font-tertiary text-lg font-medium tracking-[-0.01em] text-slate-800 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                      className={`block w-full text-left px-3 py-2.5 rounded-lg font-handel text-[17px] uppercase tracking-[0.02em] text-[#0a0a0a] hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
                     >
                       {l.label}
                     </SiteLink>
@@ -628,7 +642,7 @@ export default function Navbar() {
                           }`}
                         >
                           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                          <span className="font-tertiary text-base font-medium tracking-[-0.01em] text-slate-800">{d.name}</span>
+                          <span className="font-handel text-[15px] uppercase tracking-[0.02em] text-[#0a0a0a]">{d.name}</span>
                         </SiteLink>
                       </li>
                     );
