@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { DivisionId } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
@@ -37,17 +38,12 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
           </h2>
         </div>
 
-        {/* 4 across, or 3 when that leaves no half-empty last row (6 products) */}
-        <ul
-          className={`mt-7 grid grid-cols-2 gap-1.5 ${
-            solutions.items.length % 4 !== 0 && solutions.items.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"
-          }`}
-        >
+        {/* 4 across. Keep each division at a multiple of 4, so the last row is full. */}
+        <ul className="mt-7 grid grid-cols-2 gap-1.5 lg:grid-cols-4">
           {solutions.items.map((s, i) => (
             <li key={s.name} className="min-w-0 division-in">
-              <a
-                href="#contact"
-                aria-label={`${s.name} — enquire`}
+              <Link
+                href={`/products/${division}/${s.image}`}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 data-active={i === active || undefined}
@@ -62,7 +58,7 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
                 />
                 <span className="absolute inset-x-[11%] top-[13%] bottom-[31%]">
                   <Image
-                    src={`/images/${division}/cutouts/${s.image}.png`}
+                    src={s.demo ?? `/images/${division}/cutouts/${s.image}.png`}
                     alt={s.name}
                     fill
                     sizes="(max-width: 1024px) 40vw, 22vw"
@@ -83,7 +79,7 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
                     Learn more <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

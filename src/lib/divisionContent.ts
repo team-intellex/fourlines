@@ -19,6 +19,8 @@ export interface Solution {
   name: string;
   /** File name (without .png) in /images/<division>/cutouts/. */
   image: string;
+  /** A demo product, standing in until the real one is supplied: the photo it borrows. */
+  demo?: string;
 }
 
 export interface DivisionTheme {
@@ -174,6 +176,8 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
         { name: "Modular Units", image: "modular-unit" },
         { name: "Structures", image: "structures" },
         { name: "Skip Bins", image: "skip-bins" },
+        { name: "Power Shelters", image: "power-shelter", demo: "/images/enclosure.png" },
+        { name: "Site Offices", image: "site-office", demo: "/images/mobility/cutouts/porta-cabin-trailer.png" },
       ],
     },
   },
@@ -209,6 +213,8 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
         { name: "Tankers", image: "tanker" },
         { name: "Offshore Equipment", image: "offshore-equipment" },
         { name: "Frac Tanks", image: "frac-tank" },
+        { name: "Mud Recirculation Tanks", image: "mud-recirculation-tank", demo: "/images/storage/cutouts/mud-tanks.png" },
+        { name: "Portable Fuel Tanks", image: "portable-fuel-tank", demo: "/images/storage/cutouts/mobile-fuel-storage.png" },
       ],
     },
   },

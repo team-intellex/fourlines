@@ -1,13 +1,28 @@
-import HeroSection from "@/components/HeroSection";
-import DivisionSections from "@/components/division/DivisionSections";
+import type { Metadata } from "next";
+import HomeHero from "@/components/home/HomeHero";
+import DivisionLines from "@/components/home/DivisionLines";
+import Equipment from "@/components/home/Equipment";
+import BlueprintToBuilt from "@/components/home/BlueprintToBuilt";
+import StartJob from "@/components/home/StartJob";
 import Footer from "@/components/Footer";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "Four Lines Industries | Trailers, Tanks, Enclosures & Rental, UAE",
+  description:
+    "Four Lines Industries LLC builds trailers, storage tanks and equipment enclosures in the UAE, and rents out industrial equipment with service.",
+  path: "/",
+});
 
 export default function Home() {
   return (
-    <>
-      <HeroSection />
-      <DivisionSections />
+    <div className="bg-white text-[#0a1230]">
+      <HomeHero />
+      <DivisionLines />
+      <Equipment />
+      <BlueprintToBuilt />
+      <StartJob />
       <Footer />
-    </>
+    </div>
   );
 }

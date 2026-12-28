@@ -56,7 +56,7 @@ export default function DivisionIntro({ division }: { division: DivisionId }) {
         </div>
 
         {/* Visual + supporting copy */}
-        <div className="min-w-0 lg:mr-[calc(-1*max(1.25rem,(100vw-1360px)/2+1.25rem))]">
+        <div className="min-w-0 lg:mr-[calc(-1*max(1.25rem,(100cqw-1360px)/2+1.25rem))]">
           <div className="relative w-full" style={{ aspectRatio: intro.imageRatio }}>
             <Image
               src={intro.image}

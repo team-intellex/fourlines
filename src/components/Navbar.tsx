@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Menu, X, Search, ChevronDown, ArrowRight } from "lucide-react";
 import {
@@ -8,22 +9,25 @@ import {
   DIVISION_BY_ID,
   DIVISION_EVENT,
   isDivisionId,
-  selectDivision,
   type DivisionId,
 } from "@/lib/divisions";
-import { scrollToTarget } from "@/components/LenisProvider";
+import SiteLink from "@/components/SiteLink";
+import { contactPath } from "@/lib/contact";
+import { useSiteNav } from "@/lib/useSiteNav";
+import { holdPlace } from "@/components/LenisProvider";
 
 /**
  * Top navbar from the design mock (fourlines demo.pdf, page 3): menu button
  * left, HOME · DIVISIONS · logo · ABOUT · CONTACT centred, search right.
  *
- * Transparent over the top of the hero. Each item is one solid colour: white
- * while most of it sits over the dark coloured card, navy otherwise (always
- * navy on the light Storage card). Once the page scrolls the bar turns solid
- * white.
+ * Clear glass (a blur with barely any tint) over the top of the hero. Each
+ * item is one solid colour: white while most of it sits over the dark coloured
+ * card, black otherwise (always black on the light Storage card). Further down,
+ * the glass takes a light tint, or a dark one with white items over sections
+ * marked data-nav-dark. The bar hides on scroll down and returns on scroll up.
  */
 
-const BLUE = "#1d4ed8";
+const BLUE = "var(--color-brand)";
 
 /** Minimum gap (px) between CONTACT and the hero card's edge. */
 const EDGE_CLEARANCE = 20;
@@ -31,62 +35,97 @@ const EDGE_CLEARANCE = 20;
 /** Points sampled across each navbar item to judge how much of it is over the hero card. */
 const SAMPLES = 9;
 
-/** Fixed-width, centred slot per link, so link centres sit at the mock's
- *  spacing (~200px apart at 1440px) whatever the label widths. */
-const SLOT = "lg:w-[12vw] xl:w-[13.9vw] text-center";
+/** One gap for the whole bar: between neighbouring links, and between the
+ *  links and the logo. Every space is the same whatever the label widths. */
+const GAP = "lg:gap-x-9 xl:gap-x-14";
 
 const FOCUS_RING =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50 rounded-sm";
-
-/** Pick a division: the hero switches to it and the sections below follow. */
-function pickDivision(id: DivisionId) {
-  selectDivision(id);
-  scrollToTarget(0);
-}
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand/50 rounded-sm";
 
 export default function Navbar() {
-  const [solid, setSolid] = useState(false);
+  const pathname = usePathname();
+  const { goTo, pickDivision } = useSiteNav();
+  const [glass, setGlass] = useState<"clear" | "light" | "dark">("clear");
+  const [hidden, setHidden] = useState(false);
+  // Scrolling caused by the menu resizing the page must not hide the bar.
+  const ignoreScrollUntil = useRef(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Desktop menu opened while the hero is in view: it pushes the hero and this
-  // bar over instead of covering them (see globals.css, html[data-menu-push]).
+  // Desktop menu: it pushes the page and this bar over instead of covering
+  // them (see globals.css, html[data-menu-push]).
   const [push, setPush] = useState(false);
   const [divisionsOpen, setDivisionsOpen] = useState(false);
-  const [divisionId, setDivisionId] = useState<DivisionId>("mobility");
+  const [stageDivision, setStageDivision] = useState<DivisionId>("mobility");
+  // The division this page is about: the one on stage on a division page, the
+  // one in the address on a product page, none on the home page.
+  const [, section, pathDivision] = pathname.split("/");
+  const divisionId: DivisionId | null =
+    section === "divisions" ? stageDivision : section === "products" && isDivisionId(pathDivision) ? pathDivision : null;
+
+  /** The contact page, with the division this page is about already picked. */
+  const contact = contactPath({ division: divisionId });
 
   const navRef = useRef<HTMLElement>(null);
-  const contactRef = useRef<HTMLButtonElement>(null);
+  const contactRef = useRef<HTMLAnchorElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const placeContactRef = useRef<() => void>(() => {});
 
-  // Solid background once the page has scrolled.
+  // Hide on the way down, come back on the way up; pick the glass for what's underneath.
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 24);
+    let turn = window.scrollY; // where the current direction started
+    let last = turn;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const barHeight = navRef.current?.offsetHeight ?? 0;
+      const overDark = Array.from(document.querySelectorAll("[data-nav-dark]")).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= barHeight / 2 && r.bottom > barHeight / 2;
+      });
+      setGlass(y <= 24 ? "clear" : overDark ? "dark" : "light");
+      if (performance.now() < ignoreScrollUntil.current) turn = y;
+      else if ((y > last) !== (last > turn)) turn = last;
+      last = y;
+      if (y <= barHeight) setHidden(false);
+      else if (y - turn > 12) {
+        setHidden(true);
+        setDivisionsOpen(false);
+      } else if (turn - y > 6) setHidden(false);
+    };
+    // Once per frame: ScrollTrigger jumps to the top and back within one frame
+    // when it re-measures, which must not count as scrolling up.
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pathname]);
 
   // Follow the division on stage.
   useEffect(() => {
     const onDivision = (e: Event) => {
       const id = (e as CustomEvent<unknown>).detail;
-      if (isDivisionId(id)) setDivisionId(id);
+      if (isDivisionId(id)) setStageDivision(id);
     };
     window.addEventListener(DIVISION_EVENT, onDivision);
     return () => window.removeEventListener(DIVISION_EVENT, onDivision);
   }, []);
 
-  const lightCard = !!DIVISION_BY_ID[divisionId].light;
-  const onDarkCard = !solid && !lightCard;
+  const lightCard = section === "divisions" && !!DIVISION_BY_ID[stageDivision].light;
+  const onDarkCard = glass === "clear" && !lightCard;
 
   // Each item is one solid colour: white while most of it is over a dark
-  // hero card, navy otherwise. Checked every frame while the bar is
+  // hero card, black otherwise. Checked every frame while the bar is
   // transparent, so it follows the card as it turns between divisions.
   useEffect(() => {
     const items = () => navRef.current?.querySelectorAll<HTMLElement>("[data-ink]") ?? [];
     if (!onDarkCard) {
-      items().forEach((el) => el.removeAttribute("data-on-card"));
+      items().forEach((el) => el.toggleAttribute("data-on-card", glass === "dark"));
       return;
     }
     let frame = 0;
@@ -98,7 +137,7 @@ export default function Navbar() {
         let inside = 0;
         if (card && inverse && r.width > 0) {
           // Sample across the item's width: it turns white only when most of it
-          // (60%+) is over the card. A word straddling the edge stays navy —
+          // (60%+) is over the card. A word straddling the edge stays black —
           // readable on the card, whereas white would vanish on the white page.
           for (let i = 0; i < SAMPLES; i++) {
             const x = r.left + (r.width * (i + 0.5)) / SAMPLES;
@@ -112,7 +151,7 @@ export default function Navbar() {
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [onDarkCard]);
+  }, [onDarkCard, glass, pathname]);
 
   // CONTACT sits where the hero card's edge crosses the bar on some screen
   // sizes. If the edge would cut through the word, slide it the shorter way
@@ -131,7 +170,7 @@ export default function Navbar() {
       const range = document.createRange();
       range.selectNodeContents(el);
       const text = range.getBoundingClientRect();
-      if (!text.width) return;
+      if (!text.width || text.bottom <= 0) return;
       const y = text.top + text.height / 2;
       const inside = (x: number) => card.isPointInFill(new DOMPoint(x, y).matrixTransform(inverse));
 
@@ -173,7 +212,7 @@ export default function Navbar() {
       clearTimeout(late);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [pathname]);
 
   // Close menus on Escape / outside click; lock page scroll while the menu is open.
   useEffect(() => {
@@ -207,43 +246,44 @@ export default function Navbar() {
     };
   }, [menuOpen, push]);
 
-  // Push menu: the hero narrows beside it. The page stays scrollable; once the
-  // hero is mostly scrolled away (or the screen drops below desktop) it closes.
+  // Push menu: the page narrows beside it and stays scrollable. It closes if the
+  // screen drops below desktop.
   useEffect(() => {
+    if (document.documentElement.hasAttribute("data-menu-push") !== pushing) {
+      ignoreScrollUntil.current = performance.now() + 600;
+      holdPlace(500);
+    }
     document.documentElement.toggleAttribute("data-menu-push", pushing);
-    // The bar's links move with the hero: re-place CONTACT once they settle.
+    // The bar's links move with the page: re-place CONTACT once they settle.
     const settle = setTimeout(() => placeContactRef.current(), 450);
     if (!pushing) return () => clearTimeout(settle);
     const check = () => {
-      if (window.scrollY > window.innerHeight * 0.5 || window.innerWidth < 1024) setMenuOpen(false);
+      if (window.innerWidth < 1024) setMenuOpen(false);
     };
-    window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
     return () => {
       clearTimeout(settle);
-      document.documentElement.removeAttribute("data-menu-push");
-      window.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
     };
   }, [pushing]);
 
   const openMenu = () => {
-    setPush(window.innerWidth >= 1024 && window.scrollY < window.innerHeight * 0.5);
+    setPush(window.innerWidth >= 1024);
     setMenuOpen(true);
   };
 
-  const linkClass = `${SLOT} pointer-events-auto hover:opacity-70 font-handel text-[12px] xl:text-[13px] uppercase tracking-[0.04em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
+  const linkClass = `whitespace-nowrap pointer-events-auto hover:opacity-70 font-tertiary text-[15px] xl:text-base font-medium leading-none tracking-[-0.01em] transition-opacity duration-300 cursor-pointer ${FOCUS_RING}`;
 
   const go = (target: number | string) => {
     setMenuOpen(false);
     setDivisionsOpen(false);
-    scrollToTarget(target);
+    goTo(target);
   };
 
   /** The divisions dropdown panel (interactive bar only). */
   const divisionsPanel = (
     <div
-      className={`absolute left-1/2 -translate-x-1/2 top-full pt-4 w-72 transition-all duration-200 ${
+      className={`absolute left-1/2 -translate-x-1/2 top-full pt-4 w-80 transition-all duration-200 ${
         divisionsOpen ? "opacity-100 visible translate-y-0" : "opacity-0 invisible -translate-y-1 pointer-events-none"
       }`}
     >
@@ -251,25 +291,25 @@ export default function Navbar() {
         {DIVISIONS.map((d) => {
           const current = d.id === divisionId;
           return (
-            <button
+            <SiteLink
               key={d.id}
-              type="button"
               tabIndex={divisionsOpen ? 0 : -1}
-              onClick={() => {
+              href={`/divisions/${d.id}`}
+              onGo={() => {
                 setDivisionsOpen(false);
                 pickDivision(d.id);
               }}
-              aria-current={current ? "true" : undefined}
+              aria-current={current ? "page" : undefined}
               className={`group/item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer transition-colors ${FOCUS_RING} ${
                 current ? "bg-slate-50" : "hover:bg-slate-50"
               }`}
             >
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
               <span className="flex-1 min-w-0">
-                <span className="block font-handel text-[13px] uppercase tracking-[0.04em] text-slate-900">
+                <span className="block font-tertiary text-[15px] font-medium tracking-[-0.01em] text-slate-900">
                   {d.name}
                 </span>
-                <span className="block font-tertiary text-[11px] text-slate-500 truncate">{d.menuDescription}</span>
+                <span className="block mt-0.5 font-tertiary text-[13px] text-slate-500 truncate">{d.menuDescription}</span>
               </span>
               <ArrowRight
                 className={`w-3.5 h-3.5 shrink-0 transition-all duration-300 ${
@@ -280,16 +320,16 @@ export default function Navbar() {
                 style={{ color: BLUE }}
                 aria-hidden="true"
               />
-            </button>
+            </SiteLink>
           );
         })}
       </div>
     </div>
   );
 
-  /** Item colour: navy, or white while most of it is over a dark hero card
+  /** Item colour: black, or white while most of it is over a dark hero card
    *  (`data-on-card`, set by the effect above). */
-  const ink = "transition-[color,opacity] duration-300 text-[#1b2a5e] data-on-card:text-white";
+  const ink = "transition-[color,opacity] duration-300 text-[#0a0a0a] data-on-card:text-white";
 
   return (
     <>
@@ -297,11 +337,16 @@ export default function Navbar() {
         ref={navRef}
         aria-label="Primary"
         data-primary-nav=""
-        className={`fixed inset-x-0 top-0 z-50 ${
-          solid ? "bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)]" : "bg-transparent"
-        }`}
+        onFocusCapture={() => setHidden(false)}
+        className={`fixed inset-x-0 top-0 z-50 border-b ${
+          {
+            clear: "border-transparent bg-white/5 backdrop-blur-md",
+            light: "border-white/50 bg-white/60 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_30px_rgba(15,23,42,0.06)]",
+            dark: "border-white/10 bg-[#050b1f]/35 backdrop-blur-xl backdrop-saturate-150",
+          }[glass]
+        } ${hidden && !menuOpen ? "-translate-y-full" : ""}`}
       >
-        <div className="relative flex items-center justify-between h-16 lg:h-20 xl:h-24 px-4 sm:px-6 lg:px-10">
+        <div className="relative flex items-center justify-between h-16 lg:h-20 px-4 sm:px-6 lg:px-10">
           {/* LEFT: menu */}
           <button
             type="button"
@@ -313,16 +358,16 @@ export default function Navbar() {
             tabIndex={pushing ? -1 : undefined}
             className={`p-2 -ml-2 cursor-pointer hover:opacity-70 ${ink} ${FOCUS_RING} ${pushing ? "invisible" : ""}`}
           >
-            <Menu className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" />
+            <Menu className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
           {/* CENTRE: the logo sits at the exact centre of the page; the link
-              pairs sit in fixed-width slots either side of it. */}
-          <div className="pointer-events-none absolute inset-0 grid grid-cols-[1fr_auto_1fr] items-center">
-            <div className="hidden lg:flex items-center justify-end min-w-0">
-              <button type="button" data-ink onClick={() => go(0)} className={`${linkClass} ${ink}`}>
+              pairs sit either side of it, all one GAP apart. */}
+          <div className={`pointer-events-none absolute inset-0 grid grid-cols-[1fr_auto_1fr] items-center ${GAP}`}>
+            <div className={`hidden lg:flex items-center justify-end min-w-0 ${GAP}`}>
+              <SiteLink data-ink href="/" onGo={() => go(0)} className={`${linkClass} ${ink}`}>
                 Home
-              </button>
+              </SiteLink>
 
               <div
                 ref={dropdownRef}
@@ -341,11 +386,12 @@ export default function Navbar() {
                   onClick={() => setDivisionsOpen((v) => !v)}
                   aria-expanded={divisionsOpen}
                   aria-haspopup="true"
-                  className={`flex items-center justify-center gap-1 ${linkClass} ${ink}`}
+                  className={`flex items-center justify-center gap-1.5 ${linkClass} ${ink}`}
                 >
                   Divisions
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-300 ${divisionsOpen ? "rotate-180" : ""}`}
+                    className={`w-4 h-4 transition-transform duration-300 ${divisionsOpen ? "rotate-180" : ""}`}
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                 </button>
@@ -354,48 +400,47 @@ export default function Navbar() {
             </div>
 
             {/* Logo */}
-            <button
-              type="button"
+            <SiteLink
               data-ink
-              onClick={() => go(0)}
+              href="/" onGo={() => go(0)}
               aria-label="Four Lines Industries — home"
-              className={`group pointer-events-auto col-start-2 lg:mx-[2.5vw] xl:mx-[3.5vw] flex items-center gap-3 xl:gap-3.5 cursor-pointer transition-opacity duration-300 hover:opacity-80 ${FOCUS_RING}`}
+              className={`group pointer-events-auto col-start-2 flex items-center gap-2.5 cursor-pointer transition-opacity duration-300 hover:opacity-80 ${FOCUS_RING}`}
             >
-              {/* Emblem trimmed to its visible edges (fourline_emblem.png), sized to
-                  the mock: about 40px tall on large screens. */}
-              <span className="relative h-[30px] lg:h-[34px] xl:h-10 aspect-[376/279] shrink-0">
-                <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain" priority />
+              {/* Emblem trimmed to its visible edges (fourline_emblem.png), about
+                  twice the height of the wordmark's capitals. */}
+              <span className="relative h-7 lg:h-8 aspect-[376/279] shrink-0">
+                <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain transition-[filter] duration-300 group-data-on-card:brightness-0 group-data-on-card:invert" priority />
               </span>
-              <span className="font-handel text-lg xl:text-[19px] tracking-[-0.02em] uppercase whitespace-nowrap transition-colors duration-300 text-[#1d4ed8] group-data-on-card:text-white">
+              <span className="font-handel text-lg lg:text-xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-300 text-brand group-data-on-card:text-white">
                 Four Lines
               </span>
-            </button>
+            </SiteLink>
 
-            <div className="hidden lg:flex items-center justify-start min-w-0">
-              <button type="button" data-ink onClick={() => go("#overview")} className={`${linkClass} ${ink}`}>
+            <div className={`hidden lg:flex items-center justify-start min-w-0 ${GAP}`}>
+              <SiteLink data-ink href="/about" onGo={() => go("/about")} className={`${linkClass} ${ink}`}>
                 About
-              </button>
-              <button
+              </SiteLink>
+              <SiteLink
                 ref={contactRef}
-                type="button"
                 data-ink
-                onClick={() => go("#contact")}
+                href={contact} onGo={() => go(contact)}
                 className={`${linkClass} ${ink}`}
               >
                 Contact
-              </button>
+              </SiteLink>
             </div>
           </div>
 
-          {/* RIGHT: search (placeholder until the site has search) */}
-          <button
-            type="button"
+          {/* RIGHT: search, on the all-products page */}
+          <SiteLink
             data-ink
-            aria-label="Search"
+            href="/products"
+            onGo={() => go("/products")}
+            aria-label="Search products"
             className={`p-2 -mr-2 cursor-pointer hover:opacity-70 ${ink} ${FOCUS_RING}`}
           >
-            <Search className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
-          </button>
+            <Search className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          </SiteLink>
         </div>
       </nav>
 
@@ -427,15 +472,15 @@ export default function Navbar() {
               soft right edge; close button where the menu button was, the
               division list in the middle, actions and the UAE note at the foot. */}
           <div className="hidden lg:flex flex-col min-h-full">
-            <div className="flex items-center h-20 xl:h-24 px-10 shrink-0">
+            <div className="flex items-center h-20 px-10 shrink-0">
               <button
                 type="button"
                 tabIndex={menuOpen ? 0 : -1}
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close menu"
-                className={`p-2 -ml-2 text-[#1b2a5e] hover:opacity-70 cursor-pointer ${FOCUS_RING}`}
+                className={`p-2 -ml-2 text-[#0a0a0a] hover:opacity-70 cursor-pointer ${FOCUS_RING}`}
               >
-                <X className="w-6 h-6" strokeWidth={2.25} aria-hidden="true" />
+                <X className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -446,15 +491,15 @@ export default function Navbar() {
               {DIVISIONS.map((d) => {
                 const current = d.id === divisionId;
                 return (
-                  <button
+                  <SiteLink
                     key={d.id}
-                    type="button"
                     tabIndex={menuOpen ? 0 : -1}
-                    onClick={() => {
+                    href={`/divisions/${d.id}`}
+                    onGo={() => {
                       setMenuOpen(false);
                       pickDivision(d.id);
                     }}
-                    aria-current={current ? "true" : undefined}
+                    aria-current={current ? "page" : undefined}
                     className={`group relative w-fit pb-1.5 text-left cursor-pointer select-none transition-colors duration-300 ${FOCUS_RING} ${
                       current ? "text-[#0f172a] font-black" : "text-[#64748b] hover:text-[#0f172a] font-bold"
                     }`}
@@ -469,39 +514,36 @@ export default function Navbar() {
                         aria-hidden="true"
                       />
                     )}
-                  </button>
+                  </SiteLink>
                 );
               })}
-              <button
-                type="button"
+              <SiteLink
                 tabIndex={menuOpen ? 0 : -1}
-                onClick={() => go("#contact")}
+                href={contact} onGo={() => go(contact)}
                 className={`group relative w-fit pb-1.5 text-left font-bold text-[#64748b] hover:text-[#0f172a] cursor-pointer select-none transition-colors duration-300 ${FOCUS_RING}`}
               >
                 <span className="block transition-transform duration-200 group-hover:translate-x-0.5">CONTACT US</span>
-              </button>
+              </SiteLink>
             </nav>
 
             <div className="px-8 xl:px-10 pb-8 shrink-0 space-y-6">
               <div className="flex flex-col gap-2.5">
-                <button
-                  type="button"
+                <SiteLink
                   tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => go("#contact")}
-                  className={`h-10 w-full px-3 rounded-full! text-white font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-[filter] hover:brightness-110 ${FOCUS_RING}`}
+                  href={contact} onGo={() => go(contact)}
+                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! text-white font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-[filter] hover:brightness-110 ${FOCUS_RING}`}
                   style={{ backgroundColor: BLUE }}
                 >
                   Request a Quote
-                </button>
-                <button
-                  type="button"
+                </SiteLink>
+                <SiteLink
                   tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => go("#contact")}
-                  className={`h-10 w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-blue-50 ${FOCUS_RING}`}
+                  href={contact} onGo={() => go(contact)}
+                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-blue-50 ${FOCUS_RING}`}
                   style={{ borderColor: BLUE, color: BLUE }}
                 >
                   Sales Enquiry
-                </button>
+                </SiteLink>
               </div>
 
               <div className="font-tertiary text-[10px] leading-snug text-slate-500">
@@ -547,20 +589,19 @@ export default function Navbar() {
             <div className="px-5 py-6 space-y-8 flex-1">
               <ul className="space-y-1">
                 {[
-                  { label: "Home", target: 0 as number | string },
-                  { label: "About", target: "#overview" },
-                  { label: "Products", target: "#products" },
-                  { label: "Contact", target: "#contact" },
+                  { label: "Home", target: 0 as number | string, href: "/" },
+                  { label: "About", target: "/about", href: "/about" },
+                  { label: "Products", target: "/products", href: "/products" },
+                  { label: "Contact", target: contact, href: contact },
                 ].map((l) => (
                   <li key={l.label}>
-                    <button
-                      type="button"
+                    <SiteLink
                       tabIndex={menuOpen ? 0 : -1}
-                      onClick={() => go(l.target)}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg font-handel text-base uppercase tracking-[0.04em] text-slate-800 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                      href={l.href} onGo={() => go(l.target)}
+                      className={`block w-full text-left px-3 py-2.5 rounded-lg font-tertiary text-lg font-medium tracking-[-0.01em] text-slate-800 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
                     >
                       {l.label}
-                    </button>
+                    </SiteLink>
                   </li>
                 ))}
               </ul>
@@ -574,21 +615,21 @@ export default function Navbar() {
                     const current = d.id === divisionId;
                     return (
                       <li key={d.id}>
-                        <button
-                          type="button"
+                        <SiteLink
                           tabIndex={menuOpen ? 0 : -1}
-                          onClick={() => {
+                          href={`/divisions/${d.id}`}
+                          onGo={() => {
                             setMenuOpen(false);
                             pickDivision(d.id);
                           }}
-                          aria-current={current ? "true" : undefined}
+                          aria-current={current ? "page" : undefined}
                           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left cursor-pointer ${FOCUS_RING} ${
                             current ? "bg-slate-50" : "hover:bg-slate-50"
                           }`}
                         >
                           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                          <span className="font-handel text-sm uppercase tracking-[0.04em] text-slate-800">{d.name}</span>
-                        </button>
+                          <span className="font-tertiary text-base font-medium tracking-[-0.01em] text-slate-800">{d.name}</span>
+                        </SiteLink>
                       </li>
                     );
                   })}
@@ -597,24 +638,22 @@ export default function Navbar() {
             </div>
 
             <div className="px-5 pb-8 pt-2 flex flex-wrap gap-2.5 shrink-0">
-              <button
-                type="button"
+              <SiteLink
                 tabIndex={menuOpen ? 0 : -1}
-                onClick={() => go("#contact")}
-                className={`h-10 px-5 rounded-full! text-white font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
+                href={contact} onGo={() => go(contact)}
+                className={`inline-flex h-10 items-center justify-center px-5 rounded-full! text-white font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
                 style={{ backgroundColor: BLUE }}
               >
                 Request a Quote
-              </button>
-              <button
-                type="button"
+              </SiteLink>
+              <SiteLink
                 tabIndex={menuOpen ? 0 : -1}
-                onClick={() => go("#contact")}
-                className={`h-10 px-5 rounded-full! border-[1.5px] font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
+                href={contact} onGo={() => go(contact)}
+                className={`inline-flex h-10 items-center justify-center px-5 rounded-full! border-[1.5px] font-secondary text-[13px] font-semibold cursor-pointer ${FOCUS_RING}`}
                 style={{ borderColor: BLUE, color: BLUE }}
               >
                 Sales Enquiry
-              </button>
+              </SiteLink>
             </div>
 
             <div className="px-5 pb-6 font-tertiary text-[10px] leading-snug text-slate-500 shrink-0">

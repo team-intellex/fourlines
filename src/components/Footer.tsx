@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
-import { DIVISIONS, selectDivision } from "@/lib/divisions";
-import { scrollToTarget } from "@/components/LenisProvider";
+import { DIVISIONS } from "@/lib/divisions";
 
-const BLUE = "#1d4ed8";
-/** Where "Contact Us" goes. Placeholder until the real contact page/email is confirmed. */
-const CONTACT_HREF = "#";
+const BLUE = "var(--color-brand)";
 const INK = "#0b1020";
 
 // Brand icons are not in this version of lucide-react.
@@ -37,11 +38,30 @@ const SOCIALS = [
 ];
 
 const FOCUS_RING =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1d4ed8]/50 rounded-sm";
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand/50 rounded-sm";
 
 export default function Footer() {
+  const wordRef = useRef<HTMLDivElement>(null);
+
+  // The wordmark rises into place as the page ends.
+  useEffect(() => {
+    const word = wordRef.current;
+    const text = word?.querySelector("text");
+    if (!word || !text) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(text, {
+        attr: { y: 400 },
+        ease: "none",
+        scrollTrigger: { trigger: word, start: "top bottom", end: "bottom bottom", scrub: 0.6 },
+      });
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
-    <footer id="contact" className="relative w-full overflow-hidden bg-[#f1f2f4] text-slate-900">
+    <footer className="relative w-full overflow-hidden bg-[#f1f2f4] text-slate-900">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-10 lg:gap-0">
         <p className="min-w-0 font-tertiary text-lg sm:text-xl lg:text-[22px] font-medium leading-snug text-slate-900 max-w-sm lg:max-w-[400px] sm:col-span-2 lg:col-span-1">
           Four Lines delivers engineered solutions for demanding industries.
@@ -52,16 +72,12 @@ export default function Footer() {
           <ul className="mt-4 space-y-2.5">
             {DIVISIONS.map((d) => (
               <li key={d.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    selectDivision(d.id);
-                    scrollToTarget(0);
-                  }}
+                <Link
+                  href={`/divisions/${d.id}`}
                   className={`font-tertiary text-sm lg:text-[15px] text-slate-500 hover:text-slate-900 transition-colors cursor-pointer ${FOCUS_RING}`}
                 >
                   {d.name}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>
@@ -85,7 +101,7 @@ export default function Footer() {
         </div>
 
         <div className="min-w-0 sm:col-span-2 lg:col-span-1 grid sm:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0">
-          <a href={CONTACT_HREF} className={`group block lg:pb-6 lg:border-b border-slate-300 ${FOCUS_RING}`}>
+          <Link href="/contact" className={`group block lg:pb-6 lg:border-b border-slate-300 ${FOCUS_RING}`}>
             <span className="flex items-center gap-4">
               <span className="font-tertiary text-xl lg:text-[22px] font-bold" style={{ color: BLUE }}>
                 Contact Us
@@ -98,8 +114,8 @@ export default function Footer() {
               </span>
             </span>
             <span className="mt-1 block font-tertiary text-sm text-slate-500">Let&apos;s build a solution</span>
-          </a>
-          <a href="#products" className={`group block lg:pt-6 ${FOCUS_RING}`}>
+          </Link>
+          <Link href="/products" className={`group block lg:pt-6 ${FOCUS_RING}`}>
             <span className="flex items-center gap-4">
               <span className="font-tertiary text-xl lg:text-[22px] font-bold" style={{ color: INK }}>
                 Explore Products
@@ -112,13 +128,14 @@ export default function Footer() {
               </span>
             </span>
             <span className="mt-1 block font-tertiary text-sm text-slate-500">Engineered for industry</span>
-          </a>
+          </Link>
         </div>
       </div>
 
       {/* Giant wordmark, fitted edge to edge; its foot is cut flat and the two
           outer bottom corners are rounded, as in the design. */}
       <div
+        ref={wordRef}
         className="relative mt-12 lg:mt-[92px] overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
         aria-hidden="true"
       >

@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import AboutHero from "@/components/about/AboutHero";
+import AboutStory from "@/components/about/AboutStory";
+import AboutPlace from "@/components/about/AboutPlace";
+import AboutStandards from "@/components/about/AboutStandards";
+import AboutDivisions from "@/components/about/AboutDivisions";
+import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "About Us: Engineering in the UAE",
+  description:
+    "Four Lines Industries LLC designs and builds trailers, tanks and enclosures in the UAE, with rental and field service. Meet the four divisions.",
+  path: "/about",
+});
+
+export default function AboutPage() {
+  return (
+    <div className="bg-white text-[#0a1230]">
+      <JsonLd data={breadcrumbs([{ name: "About", path: "/about" }])} />
+      <AboutHero />
+      <AboutStory />
+      <AboutPlace />
+      <AboutStandards />
+      <AboutDivisions />
+      <Footer />
+    </div>
+  );
+}

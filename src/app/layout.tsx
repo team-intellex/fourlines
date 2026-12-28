@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Navbar from "@/components/Navbar";
+import JsonLd from "@/components/JsonLd";
+import { ORGANIZATION, SITE_URL } from "@/lib/seo";
 
 // The fonts are kept in the project: loaded from Google, a failed download
 // silently swaps every one of them for Arial.
@@ -33,7 +35,6 @@ const anton = localFont({
   variable: "--font-anton",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fourlines-henna.vercel.app";
 const DESCRIPTION =
   "Industrial engineering, manufacturing, customized storage and transportation solutions.";
 
@@ -74,9 +75,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} ${anton.variable} antialiased`}>
       <body className="min-h-screen flex flex-col bg-black text-white selection:bg-blue-600/30 font-tertiary">
+        <JsonLd data={ORGANIZATION} />
         <LenisProvider>
           <Navbar />
-          <main className="flex-grow">
+          <main data-page="" className="@container w-full min-w-0 flex-grow">
             {children}
           </main>
         </LenisProvider>

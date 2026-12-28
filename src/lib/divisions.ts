@@ -109,7 +109,7 @@ export const DIVISIONS: Division[] = [
     name: "Enclosure & Systems",
     panelLines: ["ENCLOSURE", "& SYSTEMS"],
     color: "#0b7328",
-    tagline: "WeShield what powers progress.",
+    tagline: "We shield what powers progress.",
     menuDescription: "Acoustic modular generator enclosures",
     description: "Protecting technology, power, and people through smart enclosure solutions.",
     image: "/images/enclosure.png",
@@ -140,7 +140,7 @@ export const DIVISIONS: Division[] = [
     name: "Rental & Service",
     panelLines: ["RENTAL &", "SERVICE"],
     color: "#ec642a",
-    tagline: "ServeOn demand. Always, all ways.",
+    tagline: "Serve on demand. Always, all ways.",
     menuDescription: "ISO tanks, fleet rental & equipment",
     description:
       "Ready, reliable, and responsive solutions that perform whenever and wherever you need them.",
@@ -176,3 +176,12 @@ export const DIVISION_BY_ID = Object.fromEntries(DIVISIONS.map((d) => [d.id, d])
 export function isDivisionId(value: unknown): value is DivisionId {
   return typeof value === "string" && value in DIVISION_BY_ID;
 }
+
+const TITLES: Record<DivisionId, string> = {
+  mobility: "Mobility: Trailers, Tankers & Truck Bodies",
+  storage: "Storage & Process: Tanks, Vessels & Skids",
+  enclosure: "Enclosure & Systems: Cabins & Modular Units",
+  rental: "Rental & Service: Tanks & Trailers",
+};
+/** The division page's title in the browser tab and in search results. */
+export const divisionTitle = (id: DivisionId) => TITLES[id];

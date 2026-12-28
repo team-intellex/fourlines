@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DIVISION_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
+import { DIVISION_EVENT, divisionTitle, isDivisionId, type DivisionId } from "@/lib/divisions";
 import DivisionIntro from "@/components/division/DivisionIntro";
 import DivisionSolutions from "@/components/division/DivisionSolutions";
 import DivisionsPanel from "@/components/division/DivisionsPanel";
@@ -14,13 +14,18 @@ import DivisionsPanel from "@/components/division/DivisionsPanel";
  * Every division uses the same designed sections (first built for Mobility),
  * filled from DIVISION_CONTENT.
  */
-export default function DivisionSections() {
-  const [division, setDivision] = useState<DivisionId>("mobility");
+export default function DivisionSections({ initialDivision = "mobility" }: { initialDivision?: DivisionId }) {
+  const [division, setDivision] = useState<DivisionId>(initialDivision);
 
   useEffect(() => {
     const onDivision = (e: Event) => {
       const id = (e as CustomEvent<unknown>).detail;
-      if (isDivisionId(id)) setDivision(id);
+      if (!isDivisionId(id)) return;
+      setDivision(id);
+      // Keep the address in step, so a division can be shared or reloaded.
+      const url = `/divisions/${id}`;
+      if (window.location.pathname !== url) window.history.replaceState(null, "", url);
+      document.title = `${divisionTitle(id)} | Four Lines Industries`;
     };
     window.addEventListener(DIVISION_EVENT, onDivision);
     return () => window.removeEventListener(DIVISION_EVENT, onDivision);

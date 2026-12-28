@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { HERO_TURN, useMotion } from "@/components/home/motion";
 import { DIVISION_EVENT, DIVISION_SELECT_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
 
 interface HeroSlide {
@@ -87,7 +88,6 @@ const HERO_SLIDES: HeroSlide[] = [
 const AUTOPLAY_DURATION = 6500;
 // SSR/initial paint values. After mount, GSAP is the only thing that writes the
 // gradient stops and section background, so React must never re-write them.
-const INITIAL_SLIDE = HERO_SLIDES[0];
 // One optimized image variant per slide, shared by the stage and the thumbnails,
 // so the thumbnail that grows into the stage is already the full-size picture.
 const PRODUCT_SIZES = "(max-width: 768px) 95vw, (max-width: 1200px) 85vw, 1100px";
@@ -113,7 +113,36 @@ const SHAPE_STEP_DEG = 360 / SLIDE_COUNT;
 // rests on exactly the same shape showing exactly the same area; the turn
 // between divisions sweeps the card around its own centre.
 /** The page behind the card never changes colour; only the card does. */
-const PAGE_BG = "#ffffff"; // pure white, continuous with the navbar
+// A pale cool white, so the raised letters' white light can show on it; it
+// clears to the page's own white at the foot, where the next section starts.
+const PAGE_BG = "linear-gradient(180deg, #eaeff4 0%, #eaeff4 58%, #ffffff 96%)";
+
+/**
+ * One layer of the raised "FOUR LINES" behind the machine. The letters have no
+ * face: they are the background itself, shaped only by light and shade outside
+ * their edges. "glow" (white light) goes under the coloured card and "relief"
+ * (shade, and a breath of light) over it, so on the card they stay its colour.
+ * Pictures drawn from the site's font (100px of light around a 2613 x 352 word
+ * at 400px type), so every browser shows them alike. --type is the type size.
+ */
+function Wordmark({ layer }: { layer: "glow" | "relief" }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh]"
+    >
+      <span
+        className="block shrink-0 bg-size-[100%_100%] [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
+        style={{
+          backgroundImage: `url(/images/wordmark-${layer}.webp)`,
+          width: "calc(var(--type) * 7.0325)",
+          height: "calc(var(--type) * 1.38)",
+          marginTop: "calc(var(--type) * -0.25)",
+        }}
+      />
+    </div>
+  );
+}
 
 const SHAPE_TILT_DEG = -12; // resting tilt (counter-clockwise), as in the mock
 const SHAPE_SIDE_FACTOR = 1.6; // card side = 1.6 × the larger viewport dimension
@@ -169,16 +198,18 @@ function imageAspect(box: HTMLElement | undefined, fallback: DOMRect) {
   return img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : fallback.width / fallback.height;
 }
 
-export default function HeroSection() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export default function HeroSection({ initialDivision = "mobility" }: { initialDivision?: DivisionId }) {
+  const initialIndex = Math.max(0, HERO_SLIDES.findIndex((s) => s.id === initialDivision));
+  const initialSlide = HERO_SLIDES[initialIndex];
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
   // Title/description lag the swap so the old text can fade out first.
-  const [textIndex, setTextIndex] = useState(0);
+  const [textIndex, setTextIndex] = useState(initialIndex);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   // Autoplay stops for good once a visitor picks a division (from the navbar,
   // a thumbnail or the arrows), and holds while the hero is scrolled away, so
   // the division-specific sections below never change under the reader.
-  const [autoplayLocked, setAutoplayLocked] = useState(false);
+  const [autoplayLocked, setAutoplayLocked] = useState(true);
   const [heroInView, setHeroInView] = useState(true);
 
   // Animation refs
@@ -256,6 +287,22 @@ export default function HeroSection() {
     observer.observe(host);
     return () => observer.disconnect();
   }, [applyShapeTransform]);
+
+  // Scrolling away turns and grows the card, exactly like the home hero's
+  // square. It drives variables read by the card's own `rotate`/`scale`
+  // properties, so it adds to the division turn above instead of fighting it.
+  useMotion(sectionRef, (root) => {
+    gsap.fromTo(
+      shapeCardRef.current,
+      { "--turn": 0, "--grow": 1 },
+      {
+        "--turn": HERO_TURN.rotate,
+        "--grow": HERO_TURN.scale,
+        ease: "none",
+        scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
+      }
+    );
+  });
 
   const textSlide = HERO_SLIDES[textIndex];
   // The three inactive slides, left → right, as shown in the thumbnail row.
@@ -652,10 +699,11 @@ export default function HeroSection() {
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      data-hero=""
       className="@container relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
-      style={{ backgroundColor: PAGE_BG }}
+      style={{ background: PAGE_BG }}
     >
+      <Wordmark layer="glow" />
+
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)
              - Fully traced from the design specification mockup
@@ -671,15 +719,19 @@ export default function HeroSection() {
         className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
       >
         {/* The card: positioned and rotated by applyShapeTransform. */}
-        <div ref={shapeCardRef} className="absolute will-change-transform" style={{ transformOrigin: "50% 50%" }}>
+        <div
+          ref={shapeCardRef}
+          className="absolute will-change-transform"
+          style={{ transformOrigin: "50% 50%", rotate: "calc(var(--turn, 0) * 1deg)", scale: "var(--grow, 1)" }}
+        >
           {/* No drop shadow: the card sits flat on the page (design request). */}
           <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
             <defs>
               {/* Dynamic theme gradient with depth stops */}
               <linearGradient ref={themeGradRef} id="themeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop ref={gradStopLightRef} offset="0%" stopColor={INITIAL_SLIDE.gradientLight} />
-                <stop ref={gradStopMidRef} offset="50%" stopColor={INITIAL_SLIDE.themeColor} />
-                <stop ref={gradStopDarkRef} offset="100%" stopColor={INITIAL_SLIDE.gradientDark} />
+                <stop ref={gradStopLightRef} offset="0%" stopColor={initialSlide.gradientLight} />
+                <stop ref={gradStopMidRef} offset="50%" stopColor={initialSlide.themeColor} />
+                <stop ref={gradStopDarkRef} offset="100%" stopColor={initialSlide.gradientDark} />
               </linearGradient>
 
               {/* Subtle glossy satin surface sheen overlay */}
@@ -700,69 +752,9 @@ export default function HeroSection() {
           2. "FOUR LINES" WATERMARK — upper third of the stage, static
              (centre ≈ 30% down the viewport, product overlaps its lower half)
 
-          Neumorphic relief: the face is nearly the page's own tone with a
-          soft top-left-lit gradient, raised by a soft dark shade to the
-          bottom-right and a soft light to the top-left. No tight shadow or rim,
-          so there is no hard edge under the letters. The face is slightly
-          translucent, so over the coloured card it reads as a pale tint of the
-          division colour. All offsets are in em
-          so the relief scales with the glyphs (55px phone → 200px desktop).
+          The part over the coloured card; its white light lies under the card.
           ───────────────────────────────────────────────────────────────── */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh]"
-      >
-        <span
-          className="font-handel block leading-[0.88] uppercase select-none shrink-0 whitespace-nowrap text-[14cqw] md:text-[12cqw] lg:text-[14.47cqw]"
-          style={{ letterSpacing: "0.03em" }}
-        >
-          {/* Per letter (not one text-shadow for the word) so each glyph's
-              shadow falls onto the next letter and the gaps stay clean. */}
-          {"FOUR LINES".split("").map((ch, i) => {
-            const glyph = ch === " " ? "\u00A0" : ch;
-            return (
-              <span
-                key={i}
-                className="relative inline-block"
-                style={ch === " " ? { width: "0.22em" } : undefined}
-              >
-                {/* Shade: soft only. Every blur is at least twice its offset,
-                    so no shadow ever draws a line along a glyph edge. Dark
-                    falls bottom-right. No white light: over the coloured card
-                    it showed as a white haze around the letters. */}
-                <span
-                  className="absolute inset-0"
-                  style={{
-                    color: "transparent",
-                    textShadow: [
-                      "0.045em 0.055em 0.11em rgba(15,23,42,0.13)",
-                      "0.018em 0.022em 0.05em rgba(15,23,42,0.07)",
-                    ].join(", "),
-                  }}
-                >
-                  {glyph}
-                </span>
-                {/* Face: a convex surface, lit from the top-left: near white
-                    fading to a pale cool grey bottom-right. Slightly
-                    translucent, so over the card it is tinted by the division
-                    colour. No edge stroke or rim. */}
-                <span
-                  className="relative inline-block"
-                  style={{
-                    color: "transparent",
-                    backgroundImage:
-                      "linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(241,243,247,0.93) 50%, rgba(226,231,238,0.9) 100%)",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                  }}
-                >
-                  {glyph}
-                </span>
-              </span>
-            );
-          })}
-        </span>
-      </div>
+      <Wordmark layer="relief" />
 
       {/* ─────────────────────────────────────────────────────────────
           4. MAIN CENTRAL 3D PRODUCT STAGE (Spanning Center)
@@ -844,7 +836,7 @@ export default function HeroSection() {
              - The image box (thumbBoxRefs) carries the flight transform and has no
                CSS transitions of its own; hover effects stay on the button and img
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-12 xl:right-24 xl:gap-8 max-lg:gap-0 max-lg:w-[min(100%_-_2rem,420px)]">
+      <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-[6cqw] lg:gap-[1.6cqw] max-lg:gap-0 max-lg:w-[min(100%_-_2rem,420px)]">
         {queue.map((qIdx) => {
           const otherSlide = HERO_SLIDES[qIdx];
           return (
@@ -860,7 +852,7 @@ export default function HeroSection() {
                   if (el) thumbBoxRefs.current.set(otherSlide.id, el);
                   else thumbBoxRefs.current.delete(otherSlide.id);
                 }}
-                className="relative w-20 h-14 xl:w-28 xl:h-18 will-change-transform"
+                className="relative w-20 h-14 lg:w-[clamp(76px,9.6cqw,160px)] lg:h-auto lg:aspect-[14/9] will-change-transform"
               >
                 <Image
                   src={otherSlide.mainProduct.image}
@@ -872,7 +864,7 @@ export default function HeroSection() {
               </div>
               <span
                 data-thumb-label
-                className={`font-secondary text-[11px] xl:text-xs font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
+                className={`font-secondary text-[11px] lg:text-[clamp(11px,0.95cqw,14px)] font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] xl:max-w-[150px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
                   HERO_SLIDES[currentIndex].lightCard
                     ? "text-slate-900 max-lg:[text-shadow:0_1px_2px_rgba(255,255,255,0.6)]"
                     : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
