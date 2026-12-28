@@ -12,6 +12,7 @@ import {
   type DivisionId,
 } from "@/lib/divisions";
 import PhoneMenu from "@/components/PhoneMenu";
+import { easedFade } from "@/lib/fade";
 import SiteLink from "@/components/SiteLink";
 import { contactPath } from "@/lib/contact";
 import { useSiteNav } from "@/lib/useSiteNav";
@@ -44,6 +45,24 @@ const GAP = "lg:gap-x-[calc(clamp(28px,14.5cqw-88px,176px)+var(--nudge,0px))]";
 
 const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand/50 rounded-sm";
+
+/** The header's blur, built up in layers: each one is stronger and ends higher, so it never stops at an edge. */
+const GLASS_BLUR = [
+  { blur: 1, from: 45, to: 100 },
+  { blur: 2, from: 32, to: 86 },
+  { blur: 5, from: 20, to: 74 },
+  { blur: 12, from: 8, to: 64 },
+].map(({ blur, from, to }) => {
+  const mask = easedFade("0 0 0", 1, from, to);
+  const filter = `blur(${blur}px)`;
+  return { backdropFilter: filter, WebkitBackdropFilter: filter, maskImage: mask, WebkitMaskImage: mask };
+});
+/** At the top of a page only the lightest layers are on. */
+const CLEAR_LAYERS = 2;
+const GLASS_TINT = {
+  light: easedFade("255 255 255", 0.9, 12, 100),
+  dark: easedFade("5 11 31", 0.62, 12, 100),
+};
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -346,21 +365,28 @@ export default function Navbar() {
         aria-label="Primary"
         data-primary-nav=""
         onFocusCapture={() => setHidden(false)}
-        className={`fixed inset-x-0 top-0 z-50 ${hidden && !menuOpen ? "-translate-y-[160%]" : ""}`}
+        className={`fixed inset-x-0 top-0 z-50 ${hidden && !menuOpen ? "-translate-y-[200%]" : ""}`}
       >
-        {/* The glass, on its own layer: it runs past the bar and fades out, so
-            the bar melts into the page with no line under it. (Hiding the bar
-            therefore moves it by more than its own height.) */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 h-[150%] transition-colors duration-300 [mask-image:linear-gradient(to_bottom,#000_52%,rgb(0_0_0/0.74)_64%,rgb(0_0_0/0.26)_82%,transparent)] ${
-            {
-              clear: "bg-white/5 backdrop-blur-md",
-              light: "bg-white/80 backdrop-blur-xl backdrop-saturate-150",
-              dark: "bg-[#050b1f]/50 backdrop-blur-xl backdrop-saturate-150",
-            }[glass]
-          }`}
-        />
+        {/* The glass, on its own layers: it runs past the bar, and both its
+            blur and its tint ease away to nothing, so the bar melts into the
+            page. (Hiding the bar therefore moves it by more than its height.) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[190%]">
+          {GLASS_BLUR.map((style, i) => (
+            <div
+              key={i}
+              className={`absolute inset-0 ${i >= CLEAR_LAYERS && glass === "clear" ? "hidden" : ""}`}
+              style={style}
+            />
+          ))}
+          <div
+            className={`absolute inset-0 transition-opacity duration-500 ${glass === "light" ? "opacity-100" : "opacity-0"}`}
+            style={{ backgroundImage: GLASS_TINT.light }}
+          />
+          <div
+            className={`absolute inset-0 transition-opacity duration-500 ${glass === "dark" ? "opacity-100" : "opacity-0"}`}
+            style={{ backgroundImage: GLASS_TINT.dark }}
+          />
+        </div>
         <div className="@container relative flex items-center justify-between h-16 lg:h-20 px-4 sm:px-6 lg:px-10">
           {/* LEFT: menu */}
           <button

@@ -122,7 +122,7 @@ const PAGE_BG = "linear-gradient(180deg, #eaeff4 0%, #eaeff4 58%, #ffffff 96%)";
  * face: they are the background itself, shaped only by light and shade outside
  * their edges. "glow" (white light) goes under the coloured card and "relief"
  * (shade, and a breath of light) over it, so on the card they stay its colour.
- * Pictures drawn from the site's font (100px of light around a 2613 x 352 word
+ * Pictures drawn from the site's font (160px of light around a 2613 x 352 word
  * at 400px type), so every browser shows them alike. --type is the type size.
  */
 function Wordmark({ layer }: { layer: "glow" | "relief" }) {
@@ -135,9 +135,9 @@ function Wordmark({ layer }: { layer: "glow" | "relief" }) {
         className="block shrink-0 bg-size-[100%_100%] [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
         style={{
           backgroundImage: `url(/images/wordmark-${layer}.webp)`,
-          width: "calc(var(--type) * 7.0325)",
-          height: "calc(var(--type) * 1.38)",
-          marginTop: "calc(var(--type) * -0.25)",
+          width: "calc(var(--type) * 7.3325)",
+          height: "calc(var(--type) * 1.68)",
+          marginTop: "calc(var(--type) * -0.4)",
         }}
       />
     </div>

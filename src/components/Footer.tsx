@@ -5,10 +5,13 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
+import { easedFade } from "@/lib/fade";
 import { DIVISIONS } from "@/lib/divisions";
 
 const BLUE = "var(--color-brand)";
 const INK = "#0b1020";
+// White at the top, easing into the footer's grey: no line where the page ends.
+const FOOTER_BG = `${easedFade("255 255 255", 1, 0, 100)} 0 0 / 100% clamp(180px, 22vw, 320px) no-repeat, #f1f2f4`;
 
 // Brand icons are not in this version of lucide-react.
 const LinkedInIcon = () => (
@@ -61,7 +64,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[#f1f2f4] text-slate-900">
+    <footer className="relative w-full overflow-hidden text-slate-900" style={{ background: FOOTER_BG }}>
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-10 lg:gap-0">
         <p className="min-w-0 font-tertiary text-lg sm:text-xl lg:text-[22px] font-medium leading-snug text-slate-900 max-w-sm lg:max-w-[400px] sm:col-span-2 lg:col-span-1">
           Four Lines delivers engineered solutions for demanding industries.
