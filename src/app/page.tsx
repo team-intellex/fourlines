@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function Home() {
   return (
-    <div className="bg-white text-[#0a1230]">
+    <div data-brand-cursor="" className="bg-white text-[#0a1230]">
       <HomeHero />
       <DivisionLines />
       <Equipment />

@@ -226,3 +226,22 @@ html.lenis, html.lenis body {
   outline-offset: 2px;
   border-radius: 999px;
 }
+
+/* Home page mouse pointer: the folded arrow from the logo file, mirrored to
+   point up and left, with the click point (the two numbers) on its tip. It is
+   the system's own cursor with our picture, so it never lags. The arrow is the
+   size of a normal pointer inside a 32px square (the largest picture browsers
+   show everywhere), with sharp versions for dense and scaled screens. Links and
+   buttons get a slightly larger one. Touch screens are left alone. */
+@media (hover: hover) and (pointer: fine) {
+  html:has([data-brand-cursor]) {
+    cursor: url("/cursors/arrow.png") 7 9, auto;
+    cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x, url("/cursors/arrow@3x.png") 3x) 7 9, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x, url("/cursors/arrow@3x.png") 3x) 7 9, auto;
+  }
+  html:has([data-brand-cursor]) :is(a, button, summary, label, [role="button"], .cursor-pointer) {
+    cursor: url("/cursors/arrow-link.png") 6 9, pointer;
+    cursor: -webkit-image-set(url("/cursors/arrow-link.png") 1x, url("/cursors/arrow-link@2x.png") 2x, url("/cursors/arrow-link@3x.png") 3x) 6 9, pointer;
+    cursor: image-set(url("/cursors/arrow-link.png") 1x, url("/cursors/arrow-link@2x.png") 2x, url("/cursors/arrow-link@3x.png") 3x) 6 9, pointer;
+  }
+}
