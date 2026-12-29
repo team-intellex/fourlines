@@ -102,27 +102,6 @@ function Slide({ photo, first }: { photo: ProductPhoto; first: boolean }) {
         draggable={false}
         className={photo.cutout ? "object-contain" : "rounded-[22px] object-cover"}
       />
-      {photo.callouts && (
-        <div className="hidden min-[1240px]:block">
-          <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-            {photo.callouts.map((c) => (
-              <line key={c.title} x1={c.x} y1={c.y} x2={c.labelX} y2={c.labelY} stroke="#0b0f1a" strokeOpacity=".55" vectorEffect="non-scaling-stroke" />
-            ))}
-          </svg>
-          {photo.callouts.map((c) => (
-            <div key={c.title}>
-              <span aria-hidden="true" className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px] border-white bg-(--accent) shadow-[0_2px_8px_rgba(20,30,60,0.4)]" style={{ left: `${c.x}%`, top: `${c.y}%` }} />
-              <p
-                className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[14px] bg-white/90 px-3 py-[calc(3px+3*var(--k))] text-xs leading-4 text-slate-600 shadow-[0_8px_24px_rgba(20,30,60,0.12)]"
-                style={{ left: `${c.labelX}%`, top: `${c.labelY}%` }}
-              >
-                <b className="block font-semibold text-[#0b0f1a]">{c.title}</b>
-                {c.text}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

@@ -10,7 +10,8 @@ import { useSiteNav } from "@/lib/useSiteNav";
 const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white/70 focus-visible:ring-offset-transparent";
 
-const ink = (d: Division) => (d.light ? "#18220a" : "#ffffff");
+/** White text on every panel; on a light colour it turns black while the panel is open. */
+const ink = (d: Division, isOpen: boolean) => (d.light && isOpen ? "#18220a" : "#ffffff");
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 /**
@@ -41,7 +42,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
       <div className="hidden lg:flex h-[min(88vh,760px)] min-h-155 w-full">
         {DIVISIONS.map((d, i) => {
           const isOpen = i === open;
-          const color = ink(d);
+          const color = ink(d, isOpen);
           return (
             <div
               key={d.id}
@@ -207,7 +208,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
       <div className="lg:hidden">
         {DIVISIONS.map((d, i) => {
           const isOpen = i === open;
-          const color = ink(d);
+          const color = ink(d, isOpen);
           return (
             <div key={d.id} style={{ backgroundColor: d.color, color }}>
               <button
