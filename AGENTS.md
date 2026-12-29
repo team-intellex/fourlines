@@ -16,10 +16,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Design Aesthetic**: "Cinematic Industrial". The website must feel extremely premium, high-tech, and robust (Apple-like product quality with industrial weight).
 - **Core Colors**: White page with brand blue (`--color-brand`, `#0444fd`) UI accents. Division colours come from the branding sheet: Mobility `#250c78`, Storage & Process `#cbe635` (text on white: `#5f6f0a`), Enclosure & Systems `#0b7328`, Rental & Service `#ec642a`. See `docs/CONTENT-AND-ASSETS.md`.
 - **Typography Tokens**:
-  - `font-primary` (Syncopate): Massive uppercase tech-inspired display headings.
-  - `font-secondary` (Montserrat): Readable, geometric subheadings and section labels.
-  - `font-tertiary` (Inter): Body copy, descriptions, and small UI metadata.
-  - `font-handel` (Handel Gothic): Local font for the signature "FOUR LINES" watermark.
+  - `font-display` (Handel Gothic, one weight, usually uppercase): page titles (`TITLE`), section headings (`DISPLAY`), division names, big numbers.
+  - `font-tertiary` (Inter): everything else: small headings (600), body copy (400), labels and buttons (500 to 600).
+  - `font-handel`: the same Handel Gothic, for the logo and the menu.
+  - These are the client's two typefaces. Don't add others.
 
 ## 2. Tech Stack & Dependencies
 - **Framework**: Next.js 16.3 (App Router with Turbopack).
@@ -43,7 +43,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 src/
 ├── app/
 │   ├── globals.css      # Tailwind v4 @import, @theme tokens, Lenis base rules, desktop side-menu push
-│   ├── layout.tsx       # Root layout: Syncopate/Montserrat/Inter/Anton (files in app/fonts, never next/font/google), metadata, LenisProvider & Navbar
+│   ├── layout.tsx       # Root layout: Handel Gothic/Inter (files in app/fonts, never next/font/google), metadata, LenisProvider & Navbar
 │   ├── page.tsx         # Home page: the components/home/ sections, then Footer
 │   ├── manifest.ts      # Web app manifest; icon.png / apple-icon.png / favicon.ico / *-image.png are file-based metadata
 │   ├── divisions/[division]/        # Division page: HeroSection, DivisionSections, Footer

@@ -72,7 +72,7 @@ export default function Equipment() {
             />
           </span>
           <span className="absolute bottom-6 left-6 @min-[1000px]:bottom-8 @min-[1000px]:left-8">
-            <span className="block text-xl font-medium tracking-[-0.03em] @min-[1000px]:text-[26px] @min-[1240px]:text-[32px]">{FEATURED.name}</span>
+            <span className="block font-display text-lg uppercase tracking-[-0.01em] @min-[1000px]:text-[22px] @min-[1240px]:text-[26px]">{FEATURED.name}</span>
             <span className="mt-1 block text-sm text-slate-500 @min-[1000px]:text-base">Mobility</span>
           </span>
           <span className="absolute bottom-6 right-6 flex h-12 w-12 items-center justify-center rounded-full bg-white transition-transform duration-300 group-hover:rotate-45 @min-[1000px]:bottom-7 @min-[1000px]:right-7 @min-[1000px]:h-14 @min-[1000px]:w-14">

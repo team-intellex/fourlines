@@ -2,5 +2,6 @@
 export const MORE_PAGES = [
   { label: "Gallery", href: "/gallery" },
   { label: "Certifications", href: "/certifications" },
+  { label: "Policies", href: "/policies" },
   { label: "Blog", href: "/blog" },
 ];

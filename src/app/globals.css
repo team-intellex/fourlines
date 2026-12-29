@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* The logo's typeface, "HandelGothic BT" (HandelGo, loaded in layout.tsx). It is
-   the only cut used, at every weight; HandelGothic Regular.ttf, a non-BT cut,
+/* The logo and headline typeface, "HandelGothic BT" (HandelGo, loaded in layout.tsx).
+   It is the only cut used, at every weight; HandelGothic Regular.ttf, a non-BT cut,
    is intentionally not referenced. */
 .font-handel {
   font-family: var(--font-handel), sans-serif;
@@ -14,15 +14,17 @@
 
 @theme {
   /* The logo's own blue: for whatever belongs to no single division. */
+  --color-logo: #0444fd;
+  /* Accents. The menus and footer swap this for the division's colour on its pages (pageAccent). */
   --color-brand: #0444fd;
   --color-primary: var(--color-brand);
   --color-secondary: #0a0a0a;
   --color-tertiary: #ffffff;
 
-  --font-primary: var(--font-syncopate), sans-serif;
-  --font-secondary: var(--font-montserrat), sans-serif;
+  /* The client's two typefaces. Handel Gothic (font-display): page titles, section
+     headings, division names, big numbers. Inter (font-tertiary): all the rest. */
+  --font-display: var(--font-handel), sans-serif;
   --font-tertiary: var(--font-inter), sans-serif;
-  --font-display: var(--font-anton), "Arial Narrow", sans-serif;
 }
 
 @layer base {
@@ -122,9 +124,9 @@ html.lenis, html.lenis body {
 .line-rise { animation: line-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .line-rise-soft { animation: line-rise-soft 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* About hero: the machine drives in from the right, front first, and stops. CSS, so it
+/* About hero: the machine drives in from the left, front first, and stops. CSS, so it
    plays from the first paint. */
-@keyframes drive-in { from { transform: translateX(105cqw); } }
+@keyframes drive-in { from { transform: translateX(-120cqw); } }
 .drive-in { animation: drive-in 1.6s cubic-bezier(0.12, 0.75, 0.2, 1) 0.3s backwards; }
 /* Waits on its first frame, out of sight, until the photo has loaded. */
 .drive-in[data-ready="false"] { animation-play-state: paused; }

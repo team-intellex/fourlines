@@ -864,7 +864,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
         <h1
           ref={titleRef}
           aria-label={textSlide.title}
-          className="font-secondary text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[86px] font-black uppercase tracking-tight text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
+          className="font-display text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[86px] font-normal uppercase tracking-[-0.01em] text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
         >
           {/* One span per character so the title can type itself in; keyed by
               slide so a swap mounts fresh nodes that are hidden before paint. */}
@@ -877,7 +877,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
 
         <p
           ref={descRef}
-          className="font-secondary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[270px] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
+          className="font-tertiary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[270px] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
         >
           {textSlide.description}
         </p>
@@ -917,7 +917,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
               </div>
               <span
                 data-thumb-label
-                className={`font-secondary text-[11px] lg:text-[clamp(11px,0.95cqw,14px)] font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] xl:max-w-[150px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
+                className={`font-tertiary text-[11px] lg:text-[clamp(11px,0.95cqw,14px)] font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] xl:max-w-[150px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
                   HERO_SLIDES[currentIndex].lightCard
                     ? "text-slate-900 max-lg:[text-shadow:0_1px_2px_rgba(255,255,255,0.6)]"
                     : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"

@@ -39,10 +39,10 @@ export default function StartJob() {
             key={d.id}
             data-bar
             href={`/divisions/${d.id}`}
-            className={`group flex h-[92px] min-w-0 items-center justify-between gap-4 rounded-lg px-6 text-lg font-medium transition-[flex-grow] duration-500 ease-out lg:flex-[1_1_0%] lg:text-xl lg:hover:grow-[1.5] ${FOCUS_RING}`}
+            className={`group flex h-[92px] min-w-0 items-center justify-between gap-4 rounded-lg px-6 font-display text-base uppercase transition-[flex-grow] duration-500 ease-out lg:flex-[1_1_0%] xl:text-lg lg:hover:grow-[1.5] ${FOCUS_RING}`}
             style={{ backgroundColor: d.color, color: d.light ? "#18220a" : "#ffffff" }}
           >
-            <span className="min-w-0 truncate">{d.name}</span>
+            <span className="min-w-0 leading-tight">{d.name}</span>
             <ArrowRight className="h-5 w-5 shrink-0 transition-transform duration-500 ease-out group-hover:translate-x-1.5" aria-hidden="true" />
           </Link>
         ))}

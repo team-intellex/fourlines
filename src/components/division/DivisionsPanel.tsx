@@ -69,12 +69,12 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                   isOpen ? "opacity-0 pointer-events-none" : "opacity-100 delay-200"
                 }`}
               >
-                <span className="font-secondary text-xs font-bold">{pad(i)}</span>
+                <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
                 <span className="mt-4 w-6 h-px" style={{ backgroundColor: color, opacity: 0.6 }} />
                 <p className="mt-7 font-tertiary text-[13px] leading-snug max-w-44 opacity-90">
                   {d.tagline}
                 </p>
-                <h3 className="mt-6 font-display uppercase text-5xl xl:text-6xl leading-[0.95] [writing-mode:vertical-rl] rotate-180 self-start">
+                <h3 className="mt-6 font-display uppercase text-[32px] xl:text-[38px] leading-[1.05] [writing-mode:vertical-rl] rotate-180 self-start">
                   {d.panelLines.map((line) => (
                     <span key={line} className="block">
                       {line}
@@ -114,10 +114,10 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                 }`}
               >
                 <div className="relative z-10 h-full flex flex-col px-8 xl:px-9 pt-12 pb-8 max-w-136">
-                  <span className="font-secondary text-xs font-bold">{pad(i)}</span>
+                  <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
                   <span className="mt-4 w-6 h-px" style={{ backgroundColor: color, opacity: 0.6 }} />
                   <p className="mt-7 font-tertiary text-sm opacity-90">{d.tagline}</p>
-                  <h3 className="mt-3 font-display uppercase text-[40px] xl:text-[46px] leading-[0.95] whitespace-nowrap">
+                  <h3 className="mt-3 font-display uppercase text-[30px] xl:text-[36px] leading-[1.05] whitespace-nowrap">
                     {d.panelLines.map((line) => (
                       <span key={line} className="block">
                         {line}
@@ -135,7 +135,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                     >
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </span>
-                    <span className="font-secondary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
+                    <span className="font-tertiary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
                   </span>
 
                   <div className="mt-9 grid grid-cols-[auto_1fr] gap-x-8">
@@ -143,7 +143,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                       {d.stats.map((s) => (
                         <div key={s.label}>
                           {s.value && <dt className="font-display text-2xl leading-none">{s.value}</dt>}
-                          <dd className="mt-1 font-secondary text-[10px] font-bold uppercase tracking-[0.12em] max-w-28 opacity-90">
+                          <dd className="mt-1 font-tertiary text-[10px] font-bold uppercase tracking-[0.12em] max-w-28 opacity-90">
                             {s.label}
                           </dd>
                         </div>
@@ -161,7 +161,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                   </div>
 
                   <div className="mt-auto flex items-center gap-4 pt-6">
-                    <span className="font-secondary text-xs font-bold">{pad(i)}</span>
+                    <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
                     <div className="flex gap-1" aria-hidden="true">
                       {DIVISIONS.map((x, j) => (
                         <span
@@ -216,8 +216,8 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                 aria-expanded={isOpen}
                 className="w-full flex items-center gap-4 px-5 sm:px-6 py-5 text-left cursor-pointer focus:outline-none focus-visible:underline"
               >
-                <span className="font-secondary text-xs font-bold">{pad(i)}</span>
-                <span className="flex-1 min-w-0 font-display uppercase text-3xl sm:text-4xl leading-none truncate">
+                <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
+                <span className="flex-1 min-w-0 font-display uppercase text-[19px] sm:text-[28px] leading-none truncate">
                   {d.name}
                 </span>
                 <ChevronDown
@@ -272,7 +272,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                       >
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </span>
-                      <span className="font-secondary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
+                      <span className="font-tertiary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
                     </span>
                   </SiteLink>
                 </div>

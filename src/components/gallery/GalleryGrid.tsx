@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
+import { bento } from "@/lib/bento";
 import { GALLERY, type GalleryPicture } from "@/lib/gallery";
 import PageTitle from "@/components/PageTitle";
 import { FOCUS_RING } from "@/components/home/motion";
@@ -20,13 +21,15 @@ const GROUPS = [...DIVISIONS.map((d) => ({ id: d.id, name: d.name, color: d.colo
 const groupName = (p: GalleryPicture) => (p.group === "company" ? "Factory & sites" : DIVISION_BY_ID[p.group].name);
 const BUTTON = `flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#0a1230] transition-colors hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0f1a]`;
 
-/** All pictures in even rows, each in its own shape and uncropped; a click opens one large. */
+/** All pictures in even rows, each in its own shape; phones get a bento grid. A click opens one large. */
 export default function GalleryGrid() {
   const [group, setGroup] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touch = useRef<number | null>(null);
+  const listTop = useRef<HTMLDivElement>(null);
   const pictures = GALLERY.filter((p) => !group || p.group === group);
+  const cells = bento(pictures.length);
   const current = open === null ? null : pictures[open];
 
   useEffect(() => {
@@ -39,6 +42,14 @@ export default function GalleryGrid() {
       document.documentElement.style.overflow = "";
     };
   }, [current]);
+
+  /** Shows a group; further down the page it also goes back to the first picture. */
+  const choose = (id: string | null, button: HTMLElement) => {
+    setGroup(id);
+    button.scrollIntoView({ inline: "center", block: "nearest" });
+    const top = listTop.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" });
+  };
 
   const turn = (by: number) => setOpen((i) => (i === null ? i : (i + by + pictures.length) % pictures.length));
 
@@ -81,7 +92,9 @@ export default function GalleryGrid() {
         </ul>
       </div>
 
-      <div role="group" aria-label="Filter by division" className="-mx-5 mt-10 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-12">
+      <div ref={listTop} className="mt-8 lg:mt-12" />
+      {/* Stays under the menu bar on phones and tablets. */}
+      <div role="group" aria-label="Filter by division" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0 max-lg:sticky max-lg:top-[var(--nav-bottom,64px)] max-lg:z-[51] max-lg:bg-white max-lg:py-3 max-lg:transition-[top] max-lg:duration-300 max-lg:motion-reduce:transition-none">
         {[null, ...GROUPS].map((g) => {
           const on = group === (g?.id ?? null);
           return (
@@ -89,7 +102,7 @@ export default function GalleryGrid() {
               key={g?.id ?? "all"}
               type="button"
               aria-pressed={on}
-              onClick={() => setGroup(g?.id ?? null)}
+              onClick={(e) => choose(g?.id ?? null, e.currentTarget)}
               className={`flex h-11 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full border px-5 text-sm font-medium transition-colors ${FOCUS_RING} ${
                 on ? "border-brand bg-brand text-white" : "border-slate-200 hover:border-slate-400"
               }`}
@@ -102,24 +115,23 @@ export default function GalleryGrid() {
         })}
       </div>
 
-      <ul key={group ?? "all"} className="division-in mt-8 flex flex-wrap gap-2 after:flex-[1000_1_0] after:content-[''] lg:mt-10 lg:gap-3">
+      <ul key={group ?? "all"} className="division-in mt-3 grid auto-rows-[9.1vw] grid-cols-6 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 sm:after:flex-[1000_1_0] sm:after:content-[''] lg:mt-10 lg:gap-3">
         {pictures.map((p, i) => {
           const ratio = p.width / p.height;
           return (
             // Grows in step with its shape, so every picture in a row is equally tall.
-            <li key={p.src} className="min-w-0 basis-[calc(var(--ratio)*130px)] sm:basis-[calc(var(--ratio)*200px)] lg:basis-[calc(var(--ratio)*290px)]" style={{ ["--ratio" as string]: ratio, flexGrow: ratio * 10 }}>
+            <li key={p.src} className="min-w-0 max-sm:[grid-area:var(--cell)] sm:basis-[calc(var(--ratio)*200px)] lg:basis-[calc(var(--ratio)*290px)]" style={{ ["--ratio" as string]: ratio, ["--cell" as string]: cells[i].area, flexGrow: ratio * 10 }}>
               <button
                 type="button"
                 onClick={() => setOpen(i)}
-                className={`group relative block w-full cursor-pointer overflow-hidden rounded-[6px] bg-[#f2f2f3] ${FOCUS_RING}`}
-                style={{ aspectRatio: ratio }}
+                className={`group relative block w-full cursor-pointer overflow-hidden rounded-[6px] max-sm:h-full sm:[aspect-ratio:var(--ratio)] bg-[#f2f2f3] ${FOCUS_RING}`}
               >
                 <Image
                   src={p.src}
                   alt={p.caption}
                   fill
-                  sizes={`(max-width: 639px) ${ratio > 1.2 ? 92 : 60}vw, (max-width: 1023px) 50vw, 36vw`}
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                  sizes={`(max-width: 639px) ${cells[i].vw}vw, (max-width: 1023px) 50vw, 36vw`}
+                  className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none ${p.cutout ? "max-sm:object-contain max-sm:p-1.5 max-sm:mix-blend-multiply" : ""}`}
                 />
                 <span
                   aria-hidden="true"
@@ -127,7 +139,6 @@ export default function GalleryGrid() {
                 >
                   {p.caption}
                 </span>
-                {p.design && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium leading-none text-[#0a1230] lg:left-3 lg:top-3 lg:text-xs">Design image</span>}
               </button>
             </li>
           );

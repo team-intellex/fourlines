@@ -14,8 +14,8 @@ import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
 const HERO_VIDEO = "";
 
 const HEADLINE = [
-  { text: "Engineered solutions for", bold: false },
-  { text: "demanding industries.", bold: true },
+  { text: "Engineered solutions for" },
+  { text: "demanding industries." },
 ];
 
 export default function HomeHero() {
@@ -67,10 +67,10 @@ export default function HomeHero() {
       )}
 
       <div data-copy className={`absolute inset-x-0 bottom-28 lg:bottom-16 ${GUTTER}`}>
-        <h1 className="font-tertiary text-[clamp(38px,6.4cqw,108px)] font-normal leading-[1.02] tracking-[-0.05em]">
+        <h1 className="font-display font-normal uppercase leading-[1.04] tracking-[-0.01em] text-[clamp(min(36px,9.2cqw),5.2cqw,90px)]">
           {HEADLINE.map((line, i) => (
             <span key={line.text} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <span className={`line-rise block ${line.bold ? "font-semibold" : ""}`} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
+              <span className={"line-rise block"} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
                 {line.text}
               </span>
             </span>

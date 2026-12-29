@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import PostCard, { PostFacts, SampleNote } from "@/components/blog/PostCard";
-import { DISPLAY, FOCUS_RING, GUTTER } from "@/components/home/styles";
+import PostCard, { PostFacts, QuoteBox, SampleNote } from "@/components/blog/PostCard";
+import { FOCUS_RING, GUTTER } from "@/components/home/styles";
 import { POSTS, categoryOf, postPath, relatedPosts } from "@/lib/blog";
-import { contactPath } from "@/lib/contact";
 import { SITE_URL, breadcrumbs, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const generateStaticParams = () => POSTS.map(({ slug }) => ({ slug }));
+
+/** A heading's address within the page. */
+const anchor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const find = async (params: Props["params"]) => {
   const { slug } = await params;
@@ -29,6 +31,7 @@ export default async function PostPage({ params }: Props) {
   const post = await find(params);
   if (!post) notFound();
   const related = relatedPosts(post);
+  const headings = post.body.flatMap((part) => part.heading ?? []);
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "Blog", path: "/blog" }, { name: post.title, path: postPath(post) }])} />
@@ -46,66 +49,88 @@ export default async function PostPage({ params }: Props) {
           publisher: { "@id": `${SITE_URL}/#organization` },
         }}
       />
-      <article className={`pb-20 pt-28 lg:pb-[110px] lg:pt-[clamp(120px,10.5cqw,180px)] ${GUTTER}`}>
-        <header className="mx-auto max-w-[860px]">
-          <Link href="/blog" className={`inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#0a1230] ${FOCUS_RING}`}>
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            All articles
-          </Link>
-          <h1 className="mb-6 mt-4 text-balance text-[clamp(34px,4.2cqw,60px)] font-semibold leading-[1.08] tracking-[-0.045em]">{post.title}</h1>
-          <PostFacts post={post} />
-          {post.sample && (
-            <div className="mt-5">
-              <SampleNote />
+      <article className={`pb-20 pt-28 lg:pb-[110px] lg:pt-[clamp(116px,9cqw,150px)] ${GUTTER}`}>
+        <div className="mx-auto max-w-[1120px]">
+          <header className="max-w-[860px]">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500">
+              <Link href="/blog" className={`inline-flex min-h-11 items-center font-medium hover:text-[#0a1230] ${FOCUS_RING}`}>
+                Blog
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{categoryOf(post).name}</span>
+            </nav>
+            <h1 className="mt-3 text-balance font-display text-[clamp(27px,3.2cqw,48px)] leading-[1.16]">{post.title}</h1>
+            <p className="mt-5 text-pretty text-lg leading-relaxed text-slate-600 lg:text-xl">{post.summary}</p>
+          </header>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
+            <PostFacts post={post} />
+            {post.sample && <SampleNote>Sample article, not listed on Google</SampleNote>}
+          </div>
+          <div className="relative mt-6 aspect-[3/2] overflow-hidden rounded-[8px] bg-[#f2f2f3] sm:aspect-[2/1]">
+            <Image src={post.image.src} alt={post.image.alt} fill priority sizes="(max-width: 1180px) 92vw, 1120px" className="object-cover" />
+          </div>
+
+          <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[minmax(0,700px)_280px] lg:justify-between">
+            <div className="min-w-0 space-y-10 text-[17px] leading-[1.75] text-slate-700 lg:text-lg">
+              {post.body.map((part, i) => (
+                <section key={i} className="space-y-5">
+                  {part.heading && (
+                    <h2 id={anchor(part.heading)} className="scroll-mt-6 text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#0a1230] lg:text-[28px]">
+                      {part.heading}
+                    </h2>
+                  )}
+                  {part.text?.map((t) => <p key={t}>{t}</p>)}
+                  {part.list && (
+                    <ul className="list-disc space-y-2 pl-5 marker:text-brand">
+                      {part.list.map((item) => (
+                        <li key={item} className="pl-2">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {part.image && (
+                    <div className="relative aspect-[3/2] overflow-hidden rounded-[8px] bg-[#f2f2f3]">
+                      <Image src={part.image.src} alt={part.image.alt} fill sizes="(max-width: 740px) 92vw, 700px" className="object-cover" />
+                    </div>
+                  )}
+                </section>
+              ))}
             </div>
-          )}
-        </header>
-        <div className="relative mx-auto mt-9 aspect-[16/9] max-w-[1100px] overflow-hidden rounded-[10px] bg-[#f2f2f3] lg:mt-12">
-          <Image src={post.image.src} alt={post.image.alt} fill priority sizes="(max-width: 1180px) 92vw, 1100px" className="object-cover" />
-        </div>
-        <div className="mx-auto mt-10 max-w-[680px] text-lg leading-[1.75] text-slate-700 lg:mt-14">
-          <p className="text-xl font-medium leading-relaxed text-[#0a1230] lg:text-[22px]">{post.summary}</p>
-          {post.body.map((part, i) => (
-            <section key={i} className="mt-9 space-y-5">
-              {part.heading && <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#0a1230]">{part.heading}</h2>}
-              {part.text?.map((t) => <p key={t}>{t}</p>)}
-              {part.list && (
-                <ul className="space-y-2.5">
-                  {part.list.map((item) => (
-                    <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
-                      <span aria-hidden="true" className="mt-[0.82em] h-1 w-4 rounded-full bg-brand" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+            <aside className="space-y-8 lg:sticky lg:top-28 lg:self-start">
+              {headings.length > 1 && (
+                <nav aria-labelledby="in-this-article" className="max-lg:hidden">
+                  <h2 id="in-this-article" className="text-base font-semibold">
+                    In this article
+                  </h2>
+                  <ul className="mt-3 border-l border-slate-200">
+                    {headings.map((h) => (
+                      <li key={h}>
+                        <a href={`#${anchor(h)}`} className={`-ml-px block border-l-2 border-transparent py-2 pl-4 text-[15px] leading-snug text-slate-600 transition-colors hover:border-brand hover:text-brand ${FOCUS_RING}`}>
+                          {h}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
               )}
-              {part.image && (
-                <div className="relative aspect-[3/2] overflow-hidden rounded-[10px] bg-[#f2f2f3]">
-                  <Image src={part.image.src} alt={part.image.alt} fill sizes="(max-width: 740px) 92vw, 680px" className="object-cover" />
-                </div>
-              )}
-            </section>
-          ))}
-          <div className="mt-14 flex flex-col items-start gap-5 rounded-[14px] bg-[#f1f2f4] p-6 sm:flex-row sm:items-center sm:justify-between lg:p-8">
-            <p className="text-xl font-semibold leading-snug tracking-[-0.02em] text-[#0a1230]">Planning something like this?</p>
-            <Link href={contactPath({ division: post.category === "company" ? null : post.category })} className={`inline-flex h-12 shrink-0 items-center rounded-full bg-brand px-6 text-[15px] font-medium text-white ${FOCUS_RING}`}>
-              Request a quote
-            </Link>
+              <QuoteBox division={post.category === "company" ? null : post.category} />
+            </aside>
           </div>
         </div>
       </article>
       {related.length > 0 && (
-        <section className={`border-t border-slate-200 py-16 lg:py-24 ${GUTTER}`}>
-          <h2 className={DISPLAY}>
-            Read <b>next</b>
-          </h2>
-          <ul className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
-            {related.map((p) => (
-              <li key={p.slug} className="min-w-0 sm:max-lg:last:hidden">
-                <PostCard post={p} heading="h3" />
-              </li>
-            ))}
-          </ul>
+        <section className={`border-t border-slate-200 py-14 lg:py-20 ${GUTTER}`}>
+          <div className="mx-auto max-w-[1120px]">
+            <h2 className="font-display text-[clamp(22px,2.1cqw,34px)] uppercase leading-tight">Related articles</h2>
+            <ul className="mt-7 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-9 lg:grid-cols-3">
+              {related.map((p) => (
+                <li key={p.slug} className="min-w-0 sm:max-lg:last:hidden">
+                  <PostCard post={p} heading="h3" />
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
       <Footer />

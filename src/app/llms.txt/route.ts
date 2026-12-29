@@ -21,7 +21,7 @@ export function GET() {
       `Full range: ${RANGE[d.id].map((c) => `${c.name} (${c.items.map((i) => i.name).join(", ")})`).join("; ")}.`,
     ]),
     "## Company",
-    [link("About", "/about", "who Four Lines is, what it works by and the industries it serves"), link("All products", "/products"), link("Gallery", "/gallery"), link("Certifications", "/certifications", ABOUT.certifications.map((c) => `${c.code} (${c.text})`).join(", ")), link("Contact and quotes", "/contact")].join("\n"),
+    [link("About", "/about", "who Four Lines is, what it works by and the industries it serves"), link("All products", "/products"), link("Gallery", "/gallery"), link("Certifications", "/certifications", ABOUT.certifications.map((c) => `${c.code} (${c.text})`).join(", ")), link("Policies", "/policies", "quality, health and safety"), link("Contact and quotes", "/contact")].join("\n"),
   ].join("\n\n");
   return new Response(`${text}\n`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

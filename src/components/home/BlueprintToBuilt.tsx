@@ -98,7 +98,7 @@ export default function BlueprintToBuilt() {
         <dl className={`absolute inset-x-0 bottom-8 grid grid-cols-3 gap-4 lg:bottom-[9%] lg:block lg:w-[calc(17cqw+3.9cqw)] lg:pr-0 ${GUTTER}`}>
           {STANDARDS.map((s) => (
             <div key={s.value} data-standard className="border-t border-white/35 py-4 lg:py-5">
-              <dt className="text-2xl font-medium tracking-[-0.04em] lg:text-[34px] lg:leading-tight">{s.value}</dt>
+              <dt className="font-display text-lg lg:text-[28px] lg:leading-tight">{s.value}</dt>
               <dd className="mt-1 text-sm text-white/85 lg:text-[17px]">{s.label}</dd>
             </div>
           ))}

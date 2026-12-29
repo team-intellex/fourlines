@@ -10,7 +10,8 @@ over. Nothing forwards yet: the official domain still runs the old site.
 | `/about-us`, `/testimonials` | `/about` |
 | `/contact`, `/newsletter` | `/contact` |
 | `/category` | `/products` |
-| `/certifications`, `/policies` | `/certifications` |
+| `/certifications` | `/certifications` |
+| `/policies` | `/policies` |
 | `/gallery` | `/gallery` |
 | `/media` | `/blog` |
 | `/trailer`, `/truck-bodies`, `/panel-body`, `/cargo-body`, `/cargo-body-with-removable-type-side-doors-side-grills` | `/divisions/mobility` |

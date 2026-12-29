@@ -10,7 +10,7 @@ export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 /** How far a hero's large square turns and grows while the hero scrolls away (home and division pages). */
 export const HERO_TURN = { rotate: 26, scale: 1.25 };
 
-export { GUTTER, DISPLAY, FOCUS_RING } from "@/components/home/styles";
+export { GUTTER, TITLE, DISPLAY, FOCUS_RING } from "@/components/home/styles";
 
 /** Set up GSAP work for a section; skipped for visitors who prefer less motion. */
 export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HTMLElement) => void) {
@@ -53,7 +53,7 @@ export function useSize(ref: RefObject<HTMLElement | null>) {
   return size;
 }
 
-/** Heading whose words fill in from pale to full as it scrolls up. Wrap bold parts in *asterisks*. */
+/** Heading whose words fill in from pale to full as it scrolls up. */
 export function WordFill({ lines, className = "" }: { lines: string[]; className?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useMotion(ref, (root) => {
@@ -78,7 +78,7 @@ export function WordFill({ lines, className = "" }: { lines: string[]; className
               .filter(Boolean)
               .map((word, k) => (
                 <Fragment key={`${j}-${k}`}>
-                  <span data-word className={j % 2 ? "font-semibold" : undefined}>
+                  <span data-word >
                     {word}
                   </span>{" "}
                 </Fragment>

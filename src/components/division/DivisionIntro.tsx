@@ -24,14 +24,14 @@ export default function DivisionIntro({ division }: { division: DivisionId }) {
         {/* Copy */}
         <div className="min-w-0 lg:pt-10">
           <p
-            className="font-secondary text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]"
+            className="font-tertiary text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em]"
             style={{ color: theme.text }}
           >
             {intro.eyebrow}
           </p>
           <h2
             id={titleId}
-            className="mt-4 font-tertiary font-normal text-[2.6rem] leading-[1.03] sm:text-6xl lg:text-[4.5rem] xl:text-[80px] tracking-[-0.035em] text-[#15233f] break-words"
+            className="mt-4 font-display font-normal uppercase text-[2.25rem] leading-[1.06] sm:text-[3.25rem] lg:text-[3.5rem] xl:text-[64px] tracking-[-0.01em] text-[#15233f] break-words"
           >
             {intro.headline.map((line, i) => (
               <span key={i} className="block">
@@ -39,7 +39,7 @@ export default function DivisionIntro({ division }: { division: DivisionId }) {
                   <span key={j}>
                     {j > 0 && " "}
                     {word === intro.highlight ? (
-                      <span className="font-semibold" style={{ color: theme.text }}>
+                      <span style={{ color: theme.text }}>
                         {word}
                       </span>
                     ) : (
@@ -72,7 +72,7 @@ export default function DivisionIntro({ division }: { division: DivisionId }) {
               {intro.highlights.map(({ icon: Icon, label }) => (
                 <li
                   key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-secondary text-[11px] font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-tertiary text-[11px] font-semibold"
                   style={{ backgroundColor: theme.text, color: theme.onText }}
                 >
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" />

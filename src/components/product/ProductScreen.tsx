@@ -178,7 +178,7 @@ export default function ProductScreen({ product }: { product: Product }) {
             <span className="rounded-full bg-(--accent) px-3 py-1 text-(--on-accent)">{d.name}</span>
             <span className="rounded-full bg-white/80 px-3 py-1">{product.category}</span>
           </p>
-          <h1 className="mt-3 text-[40px] font-semibold leading-none tracking-[-0.045em] text-balance break-words lg:mt-[calc(4px+8*var(--k))] lg:text-[calc(27px+21*var(--k))] @max-[1180px]:lg:text-[calc(26px+12*var(--k))]">{product.name}</h1>
+          <h1 className="mt-3 font-display text-[32px] font-normal uppercase leading-[1.04] tracking-[-0.01em] text-balance break-words lg:mt-[calc(4px+8*var(--k))] lg:text-[calc(20px+14*var(--k))] @max-[1180px]:lg:text-[calc(19px+9*var(--k))]">{product.name}</h1>
           <p className="mt-3 text-[15px] leading-normal text-slate-700 lg:mt-[calc(4px+8*var(--k))] lg:text-[calc(12px+2*var(--k))] lg:leading-[1.4]">{product.summary}</p>
         </div>
 

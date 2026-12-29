@@ -9,7 +9,7 @@ import type { DivisionId } from "@/lib/divisions";
  * product file, the year from their earlier website.
  */
 export const ABOUT = {
-  /** Two lines; the second is bold. */
+  /** Two lines. */
   title: ["Built for", "heavy work."],
   intro: "Four Lines Industries engineers and builds storage, transport and enclosure equipment in the UAE.",
   /** Wrap the bold part in *asterisks*. */

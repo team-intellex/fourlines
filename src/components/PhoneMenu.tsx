@@ -19,6 +19,8 @@ interface PhoneMenuProps {
   division: DivisionId | null;
   /** The contact page, with the current division picked. */
   contact: string;
+  /** Sets the accent colour. */
+  style?: React.CSSProperties;
 }
 
 /**
@@ -27,7 +29,7 @@ interface PhoneMenuProps {
  * the links rise in. The close button, logo and search sit exactly where the
  * bar has them, so the bar seems to stay put.
  */
-export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, division, contact }: PhoneMenuProps) {
+export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, division, contact, style }: PhoneMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   // The tiles' pictures load the first time the menu is opened, not with every page.
@@ -67,6 +69,7 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
   return (
     <div
       ref={menuRef}
+      style={style}
       id="phone-menu"
       tabIndex={-1}
       role="dialog"
@@ -105,7 +108,7 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
             <span className="relative aspect-[376/279] h-7 shrink-0">
               <Image src="/fourline_emblem.png" alt="" fill sizes="40px" className="object-contain" />
             </span>
-            <span className="whitespace-nowrap font-handel text-lg uppercase leading-none tracking-[-0.01em] text-brand">
+            <span className="whitespace-nowrap font-handel text-lg uppercase leading-none tracking-[-0.01em] text-logo">
               Four Lines
             </span>
           </SiteLink>
@@ -176,7 +179,7 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
                       className={`relative isolate block h-[124px] overflow-hidden short:h-[104px] rounded-2xl p-3.5 transition-transform active:scale-[0.98] sm:h-[198px] sm:p-5 ${FOCUS_RING}`}
                       style={{ backgroundColor: d.color, color: d.light ? "#18220a" : "#ffffff" }}
                     >
-                      <span className="flex items-center justify-between font-display text-[21px] uppercase leading-none sm:text-[28px]">
+                      <span className="flex items-center justify-between font-display text-[17px] uppercase leading-none sm:text-[26px]">
                         {d.shortName}
                         {d.id === division && <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
                       </span>

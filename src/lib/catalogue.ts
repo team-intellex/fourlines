@@ -2,12 +2,17 @@ import type { DivisionId } from "@/lib/divisions";
 import { contactPath } from "@/lib/contact";
 import { findProduct, productPath, type ProductPhoto } from "@/lib/products";
 
-/** One picture card on the All Products page. */
+/**
+ * One picture card. The All Products page and the division pages both show this
+ * list, so a product added to it (later: from the CMS) appears in both places.
+ */
 export interface CatalogueCard {
   name: string;
   /** One of the division's categories in range.ts, for the filter. */
   category: string;
   href: string;
+  /** False: the card opens the contact form instead. */
+  hasPage: boolean;
   photo?: ProductPhoto;
   /** More words the search should find it by. */
   words: string;
@@ -76,13 +81,14 @@ const build = (division: DivisionId): CatalogueCard[] =>
     if ("slug" in c) {
       const p = findProduct(division, c.slug);
       if (!p) return [];
-      return [{ name: p.name, category: p.category, href: productPath(p), photo: p.photos[0], words: [p.summary, ...p.options, ...p.specs.map((s) => s.value)].join(" "), covers: [] }];
+      return [{ name: p.name, category: p.category, href: productPath(p), hasPage: true, photo: p.photos[0], words: [p.summary, ...p.options, ...p.specs.map((s) => s.value)].join(" "), covers: [] }];
     }
     return [
       {
         name: c.name,
         category: c.category,
         href: contactPath({ division, product: c.name }),
+        hasPage: false,
         photo: { src: `/images/${c.file}.webp`, width: c.width, height: c.height, alt: c.name, cutout: true },
         words: "",
         covers: c.covers,

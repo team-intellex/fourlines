@@ -26,6 +26,8 @@ export interface Division {
   /** Title split into lines for the tall divisions panel. */
   panelLines: string[];
   color: string;
+  /** The same colour, dark enough to read as text on white and to carry white text. */
+  ink: string;
   /** True when the colour is light enough that white text on it fails. */
   light?: boolean;
   tagline: string;
@@ -45,6 +47,7 @@ export const DIVISIONS: Division[] = [
     name: "Mobility",
     panelLines: ["MOBILITY"],
     color: "#250c78",
+    ink: "#250c78",
     tagline: "Navigate performance. Drive reliability.",
     menuDescription: "Tank trailers, tippers & heavy transport",
     description:
@@ -77,6 +80,7 @@ export const DIVISIONS: Division[] = [
     name: "Storage & Process",
     panelLines: ["STORAGE &", "PROCESS"],
     color: "#cbe635",
+    ink: "#5f6f0a",
     light: true,
     tagline: "Store. Process. Perform.",
     menuDescription: "Custom tanks, fuel stations & skids",
@@ -109,6 +113,7 @@ export const DIVISIONS: Division[] = [
     name: "Enclosure & Systems",
     panelLines: ["ENCLOSURE", "& SYSTEMS"],
     color: "#0b7328",
+    ink: "#0b7328",
     tagline: "We shield what powers progress.",
     menuDescription: "Acoustic modular generator enclosures",
     description: "Protecting technology, power, and people through smart enclosure solutions.",
@@ -140,6 +145,7 @@ export const DIVISIONS: Division[] = [
     name: "Rental & Service",
     panelLines: ["RENTAL &", "SERVICE"],
     color: "#ec642a",
+    ink: "#c64a14",
     tagline: "Serve on demand. Always, all ways.",
     menuDescription: "ISO tanks, fleet rental & equipment",
     description:
@@ -185,3 +191,13 @@ const TITLES: Record<DivisionId, string> = {
 };
 /** The division page's title in the browser tab and in search results. */
 export const divisionTitle = (id: DivisionId) => TITLES[id];
+
+/**
+ * Style for a shared part (menu, footer) on a page at `pathname`: on a division's
+ * pages its accents take the division's colour, elsewhere they stay logo blue.
+ */
+export function pageAccent(pathname: string): React.CSSProperties | undefined {
+  const [, section, id] = pathname.split("/");
+  if ((section !== "divisions" && section !== "products") || !isDivisionId(id)) return undefined;
+  return { ["--color-brand" as string]: DIVISION_BY_ID[id].ink };
+}

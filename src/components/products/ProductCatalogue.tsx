@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Search, SlidersHorizontal, X } from "lucide-react";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
@@ -9,7 +9,7 @@ import { CATALOGUE } from "@/lib/catalogue";
 import { RANGE } from "@/lib/range";
 import CategoryItems from "@/components/products/CategoryList";
 import ProductPicture from "@/components/product/ProductPicture";
-import { FOCUS_RING, GUTTER } from "@/components/home/motion";
+import { FOCUS_RING, GUTTER, TITLE } from "@/components/home/motion";
 
 const total = (id: DivisionId) => CATALOGUE[id].length;
 
@@ -18,6 +18,7 @@ const total = (id: DivisionId) => CATALOGUE[id].length;
  * also lists the product names in range.ts that have no picture yet.
  */
 export default function ProductCatalogue() {
+  const listTop = useRef<HTMLDivElement>(null);
   const [division, setDivision] = useState<DivisionId | null>(null);
   /** Chosen categories, as "division/category" because some names repeat. None means all. */
   const [picked, setPicked] = useState<string[]>([]);
@@ -29,9 +30,13 @@ export default function ProductCatalogue() {
     return words.every((w) => all.includes(w));
   };
 
-  const chooseDivision = (id: DivisionId | null) => {
+  /** Shows a division; further down the page it also goes back to the first product. */
+  const chooseDivision = (id: DivisionId | null, button: HTMLElement) => {
     setDivision(id);
     setPicked([]);
+    button.scrollIntoView({ inline: "center", block: "nearest" });
+    const top = listTop.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" });
   };
   const toggle = (id: DivisionId, name: string) => {
     const key = `${id}/${name}`;
@@ -61,16 +66,17 @@ export default function ProductCatalogue() {
 
   return (
     <section className={`bg-white pb-24 pt-28 lg:pb-[120px] lg:pt-[clamp(120px,10.5cqw,180px)] ${GUTTER}`}>
-      <h1 className="font-tertiary text-[clamp(44px,6cqw,104px)] font-normal leading-[1.02] tracking-[-0.05em]">
+      <h1 className={TITLE}>
         <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
           <span className="line-rise block">
-            All <b className="font-semibold">products</b>
+            All products
           </span>
         </span>
       </h1>
 
-      <div className="mt-10 flex flex-col gap-6 lg:mt-12 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Filter by division" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <div ref={listTop} />
+      <div className="mt-7 max-lg:contents lg:mt-12 lg:flex lg:items-center lg:justify-between lg:gap-6">
+        <div role="group" aria-label="Filter by division" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] max-lg:mt-7 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0 max-lg:sticky max-lg:top-[var(--nav-bottom,64px)] max-lg:z-[51] max-lg:bg-white max-lg:py-3 max-lg:transition-[top] max-lg:duration-300 max-lg:motion-reduce:transition-none">
           {[null, ...DIVISIONS].map((d) => {
             const on = division === (d?.id ?? null);
             return (
@@ -78,7 +84,7 @@ export default function ProductCatalogue() {
                 key={d?.id ?? "all"}
                 type="button"
                 aria-pressed={on}
-                onClick={() => chooseDivision(d?.id ?? null)}
+                onClick={(e) => chooseDivision(d?.id ?? null, e.currentTarget)}
                 className={`flex h-11 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full border px-5 text-sm font-medium transition-colors ${FOCUS_RING} ${
                   on ? "border-brand bg-brand text-white" : "border-slate-200 hover:border-slate-400"
                 }`}
@@ -90,7 +96,7 @@ export default function ProductCatalogue() {
             );
           })}
         </div>
-        <div className="flex items-center gap-5 lg:shrink-0">
+        <div className="flex items-center gap-5 max-lg:mt-3 lg:shrink-0">
           <label className="flex h-11 min-w-0 flex-1 items-center gap-3 border-b border-slate-300 focus-within:border-brand lg:w-[220px]">
             <span className="sr-only">Search products</span>
             <input
@@ -189,7 +195,7 @@ export default function ProductCatalogue() {
           style={{ ["--accent" as string]: d.color }}
         >
           <div className="min-w-0 border-t-[5px] pt-5" style={{ borderColor: d.color }}>
-            <h2 id={`${d.id}-products`} className="font-display text-4xl uppercase leading-[0.98] lg:text-[clamp(30px,2.7cqw,46px)]">
+            <h2 id={`${d.id}-products`} className="font-display text-[26px] uppercase leading-[1.05] lg:text-[clamp(19px,1.95cqw,34px)]">
               {d.name}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-500">{d.tagline}</p>

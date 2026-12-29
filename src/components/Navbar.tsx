@@ -9,6 +9,7 @@ import {
   DIVISION_BY_ID,
   DIVISION_EVENT,
   isDivisionId,
+  pageAccent,
   type DivisionId,
 } from "@/lib/divisions";
 import { MORE_PAGES } from "@/lib/pages";
@@ -70,6 +71,10 @@ export default function Navbar() {
   const { goTo, pickDivision } = useSiteNav();
   const [glass, setGlass] = useState<"clear" | "light" | "dark">("clear");
   const [hidden, setHidden] = useState(false);
+  // Bars that stick under this one (the division filters) follow it up and down.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--nav-bottom", hidden ? "0px" : `${navRef.current?.offsetHeight ?? 64}px`);
+  }, [hidden]);
   // Scrolling caused by the menu resizing the page must not hide the bar.
   const ignoreScrollUntil = useRef(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,6 +88,9 @@ export default function Navbar() {
   const [, section, pathDivision] = pathname.split("/");
   const divisionId: DivisionId | null =
     section === "divisions" ? stageDivision : section === "products" && isDivisionId(pathDivision) ? pathDivision : null;
+
+  /** The menus' accents: the division's colour on its pages. */
+  const accent = pageAccent(pathname);
 
   /** A product page starts right under the bar: no blur over it until it scrolls. */
   const onProduct = section === "products" && !!pathDivision;
@@ -369,6 +377,7 @@ export default function Navbar() {
       <nav
         ref={navRef}
         aria-label="Primary"
+        style={accent}
         data-primary-nav=""
         onFocusCapture={() => setHidden(false)}
         className={`fixed inset-x-0 top-0 z-50 ${hidden && !menuOpen ? "-translate-y-[200%]" : ""}`}
@@ -459,7 +468,7 @@ export default function Navbar() {
               <span className="relative h-7 lg:h-8 aspect-[376/279] shrink-0">
                 <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain transition-[filter] duration-300 group-data-on-card:brightness-0 group-data-on-card:invert" priority />
               </span>
-              <span className="font-handel text-lg lg:text-xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-300 text-brand group-data-on-card:text-white">
+              <span className="font-handel text-lg lg:text-xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-300 text-logo group-data-on-card:text-white">
                 Four Lines
               </span>
             </SiteLink>
@@ -504,6 +513,7 @@ export default function Navbar() {
         pathname={pathname}
         division={divisionId}
         contact={contact}
+        style={accent}
       />
 
       {/* ── Desktop: side menu (behind the menu button) ── */}
@@ -512,6 +522,7 @@ export default function Navbar() {
           menuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         } ${push ? "lg:pointer-events-none" : ""}`}
         aria-hidden={!menuOpen}
+        style={accent}
       >
         <button
           type="button"
@@ -548,7 +559,7 @@ export default function Navbar() {
 
             <nav
               aria-label="Divisions and pages"
-              className="flex-1 flex flex-col justify-center gap-[clamp(10px,2.7svh,26px)] py-4 px-8 xl:px-10 font-secondary text-[13px] xl:text-[15px] uppercase"
+              className="flex-1 flex flex-col justify-center gap-[clamp(10px,2.7svh,26px)] py-4 px-8 xl:px-10 font-tertiary text-[13px] xl:text-[15px] uppercase"
             >
               {DIVISIONS.map((d) => {
                 const current = d.id === divisionId;
@@ -611,7 +622,7 @@ export default function Navbar() {
                 <SiteLink
                   tabIndex={menuOpen ? 0 : -1}
                   href={contact} onGo={() => go(contact)}
-                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! text-white font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-[filter] hover:brightness-110 ${FOCUS_RING}`}
+                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! text-white font-tertiary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-[filter] hover:brightness-110 ${FOCUS_RING}`}
                   style={{ backgroundColor: BLUE }}
                 >
                   Request a Quote
@@ -619,7 +630,7 @@ export default function Navbar() {
                 <SiteLink
                   tabIndex={menuOpen ? 0 : -1}
                   href={contact} onGo={() => go(contact)}
-                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-brand/8 ${FOCUS_RING}`}
+                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! border-[1.5px] font-tertiary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-brand/8 ${FOCUS_RING}`}
                   style={{ borderColor: BLUE, color: BLUE }}
                 >
                   Sales Enquiry

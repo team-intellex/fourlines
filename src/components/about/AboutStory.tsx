@@ -23,7 +23,7 @@ export default function AboutStory() {
         {ABOUT.facts.map((f) => (
           <div key={f.label} className="flex min-w-0 flex-col-reverse justify-end">
             <dt className="mt-2 text-sm text-slate-500 lg:text-lg">{f.label}</dt>
-            <dd className="text-[clamp(44px,8cqw,140px)] font-light leading-[1.05] tracking-[-0.06em]">
+            <dd className="font-display text-[clamp(34px,6.6cqw,116px)] leading-[1.05] tracking-[-0.02em]">
               {f.value}
             </dd>
           </div>

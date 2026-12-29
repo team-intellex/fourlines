@@ -25,7 +25,7 @@ export default function AboutDivisions() {
                 href={`/divisions/${d.id}`}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                className={`group flex min-w-0 items-center gap-5 py-3 font-tertiary text-[clamp(26px,3.4cqw,58px)] font-normal leading-[1.1] tracking-[-0.045em] transition-colors duration-500 lg:py-[0.7cqw] ${FOCUS_RING} ${
+                className={`group flex min-w-0 items-center gap-5 py-3 font-display text-[clamp(19px,2.6cqw,44px)] font-normal uppercase leading-[1.15] tracking-[-0.01em] transition-colors duration-500 lg:py-[0.7cqw] ${FOCUS_RING} ${
                   i === active ? "lg:text-[#0a1230]" : "lg:text-slate-400"
                 }`}
               >

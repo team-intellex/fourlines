@@ -160,7 +160,7 @@ export default function DivisionStack() {
                   className="absolute inset-0 -z-20 rounded-2xl"
                   style={{ backgroundColor: d.color, transformOrigin: `100% ${ARRIVAL}px` }}
                 />
-                <span data-copy className="font-secondary text-xs font-bold leading-4">{String(i + 1).padStart(2, "0")}</span>
+                <span data-copy className="font-tertiary text-xs font-bold leading-4">{String(i + 1).padStart(2, "0")}</span>
                 {/* The line lands here. */}
                 <span
                   data-arrow
@@ -170,7 +170,7 @@ export default function DivisionStack() {
                 >
                   <ArrowRight className="h-[18px] w-[18px]" />
                 </span>
-                <h3 data-copy className="mt-4 font-display text-[38px] uppercase leading-[0.98] sm:text-5xl">
+                <h3 data-copy className="mt-4 font-display text-[29px] uppercase leading-[1.05] sm:text-[36px]">
                   {d.panelLines.map((line) => (
                     <span key={line} className="block">
                       {line}

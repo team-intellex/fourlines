@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HomeHero from "@/components/home/HomeHero";
 import DivisionLines from "@/components/home/DivisionLines";
 import Equipment from "@/components/home/Equipment";
+import Quarry from "@/components/home/Quarry";
 import BlueprintToBuilt from "@/components/home/BlueprintToBuilt";
 import StartJob from "@/components/home/StartJob";
 import Footer from "@/components/Footer";
@@ -23,6 +24,7 @@ export default function Home() {
       <DivisionLines />
       <Equipment />
       <BlueprintToBuilt />
+      <Quarry />
       <StartJob />
       <Footer />
     </div>

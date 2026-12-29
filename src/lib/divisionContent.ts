@@ -1,5 +1,5 @@
 import { Gauge, Globe, ShieldCheck, Flame, Award, Wrench, Snowflake, Zap, Clock, Truck, Handshake, type LucideIcon } from "lucide-react";
-import type { DivisionId } from "@/lib/divisions";
+import { DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 
 /**
  * Copy, photos and accent colours for the sections under the hero, per
@@ -22,7 +22,7 @@ export interface DivisionContent {
   theme: DivisionTheme;
   intro: {
     eyebrow: string;
-    /** Headline lines; the word in `highlight` is set bold in the accent colour. */
+    /** Headline lines; the word in `highlight` is set in the accent colour. */
     headline: string[];
     highlight: string;
     lede: string;
@@ -43,9 +43,9 @@ const sheen = "radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,0.14), rgba
 export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
   mobility: {
     theme: {
-      text: "#0444fd",
+      text: DIVISION_BY_ID.mobility.ink,
       onText: "#ffffff",
-      cardFace: `${sheen}, #0444fd`,
+      cardFace: `${sheen}, linear-gradient(150deg, #3f1fae 0%, #250c78 55%, #1a0759 100%)`,
       cardText: "#ffffff",
     },
     intro: {
@@ -71,7 +71,7 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
   storage: {
     theme: {
       // the brand lime is too light for text on white: a deep olive of it
-      text: "#5f6f0a",
+      text: DIVISION_BY_ID.storage.ink,
       onText: "#ffffff",
       cardFace: `${sheen}, linear-gradient(150deg, #d8ef4e 0%, #c3dc2c 55%, #a9c21c 100%)`,
       cardText: "#1a2205",
@@ -98,7 +98,7 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
 
   enclosure: {
     theme: {
-      text: "#0b7328",
+      text: DIVISION_BY_ID.enclosure.ink,
       onText: "#ffffff",
       cardFace: `${sheen}, linear-gradient(150deg, #138a35 0%, #0b7328 55%, #075a1e 100%)`,
       cardText: "#ffffff",
@@ -125,7 +125,7 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
 
   rental: {
     theme: {
-      text: "#c64a14",
+      text: DIVISION_BY_ID.rental.ink,
       onText: "#ffffff",
       cardFace: `${sheen}, linear-gradient(150deg, #f37a43 0%, #ec642a 55%, #d24f17 100%)`,
       cardText: "#ffffff",

@@ -5,7 +5,7 @@ import { PRODUCTS, productPath } from "@/lib/products";
 import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", ...DIVISIONS.map((d) => `/divisions/${d.id}`), "/products", ...PRODUCTS.map(productPath), "/gallery", "/certifications", ...(REAL_POSTS.length ? ["/blog", ...REAL_POSTS.map(postPath)] : []), "/about", "/contact"].map((path) => ({
+  return ["", ...DIVISIONS.map((d) => `/divisions/${d.id}`), "/products", ...PRODUCTS.map(productPath), "/gallery", "/certifications", "/policies", ...(REAL_POSTS.length ? ["/blog", ...REAL_POSTS.map(postPath)] : []), "/about", "/contact"].map((path) => ({
     url: `${SITE_URL}${path}`,
   }));
 }

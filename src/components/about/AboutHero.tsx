@@ -25,10 +25,10 @@ export default function AboutHero() {
   return (
     <section ref={ref} className="relative flex min-h-[min(100svh,760px)] flex-col overflow-clip bg-white pt-28 lg:min-h-[max(100svh,620px)] lg:pt-[clamp(116px,17svh,190px)]">
       <div className={`${GUTTER} grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26cqw)] lg:items-end lg:gap-12`}>
-        <h1 className="font-tertiary text-[clamp(46px,min(7cqw,14svh),124px)] font-normal leading-[1] tracking-[-0.055em]">
+        <h1 className="font-display font-normal uppercase leading-[1.02] tracking-[-0.01em] text-[clamp(36px,min(5.6cqw,12svh),100px)]">
           {ABOUT.title.map((line, i) => (
             <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <span className={`line-rise block ${i ? "font-semibold" : ""}`} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
+              <span className={"line-rise block"} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
                 {line}{" "}
               </span>
             </span>

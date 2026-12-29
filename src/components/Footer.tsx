@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { easedFade } from "@/lib/fade";
-import { DIVISIONS } from "@/lib/divisions";
+import { DIVISIONS, pageAccent } from "@/lib/divisions";
 
 const BLUE = "var(--color-brand)";
 const INK = "#0b1020";
@@ -45,6 +46,7 @@ const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand/50 rounded-sm";
 
 export default function Footer() {
+  const pathname = usePathname();
   const wordRef = useRef<HTMLDivElement>(null);
 
   // The wordmark rises into place as the page ends.
@@ -56,7 +58,7 @@ export default function Footer() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from(text, {
-        attr: { y: 400 },
+        attr: { y: 240 },
         ease: "none",
         scrollTrigger: { trigger: word, start: "top bottom", end: "bottom bottom", scrub: 0.6 },
       });
@@ -65,19 +67,19 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="relative w-full overflow-hidden text-slate-900" style={{ background: FOOTER_BG }}>
+    <footer className="relative w-full overflow-hidden text-slate-900" style={{ background: FOOTER_BG, ...pageAccent(pathname) }}>
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-x-6 gap-y-10 lg:gap-0">
-        <div className="min-w-0 col-span-2 lg:col-span-1">
-          {/* The header's logo, a little larger. */}
+        <div className="min-w-0 col-span-2 max-sm:[container-type:inline-size] lg:col-span-1">
+          {/* The header's logo, a little larger; on phones it fills the width. */}
           <Link
             href="/"
             aria-label="Four Lines Industries — home"
-            className={`inline-flex items-center gap-3 transition-opacity duration-300 hover:opacity-80 ${FOCUS_RING}`}
+            className={`inline-flex items-center gap-3 max-sm:gap-[5.8cqw] transition-opacity duration-300 hover:opacity-80 ${FOCUS_RING}`}
           >
-            <span className="relative h-9 lg:h-10 aspect-[376/279] shrink-0">
-              <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain" />
+            <span className="relative h-9 max-sm:h-[18cqw] lg:h-10 aspect-[376/279] shrink-0">
+              <Image src="/fourline_emblem.png" alt="" fill sizes="(max-width: 639px) 30vw, 56px" className="object-contain" />
             </span>
-            <span className="font-handel text-[22px] lg:text-2xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap text-brand">
+            <span className="font-handel text-[22px] max-sm:text-[11.02cqw] lg:text-2xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap text-logo">
               Four Lines
             </span>
           </Link>
@@ -158,14 +160,14 @@ export default function Footer() {
         className="relative mt-12 lg:mt-[92px] overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 1000 156" className="block w-full h-auto" preserveAspectRatio="none">
+        <svg viewBox="0 0 1000 112" className="block w-full h-auto" preserveAspectRatio="none">
           <text
-            x="-9"
-            y="232"
-            textLength="1018"
+            x="-6"
+            y="119"
+            textLength="1012"
             lengthAdjust="spacingAndGlyphs"
             fill={INK}
-            style={{ fontFamily: "var(--font-anton), 'Arial Narrow', sans-serif", fontSize: 262 }}
+            style={{ fontFamily: "var(--font-display)", fontSize: 158 }}
           >
             FOUR LINES
           </text>
@@ -180,6 +182,10 @@ export default function Footer() {
             <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Privacy Policy
             </a>
+            <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
+            <Link href="/policies" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
+              Policies
+            </Link>
             <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
             <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Terms

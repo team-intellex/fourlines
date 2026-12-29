@@ -5,7 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import ContactForm from "@/components/contact/ContactForm";
-import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
+import { GUTTER, TITLE, HERO_TURN, useMotion } from "@/components/home/motion";
 
 /** The square's colour until a division is picked. */
 const BLUE = "var(--color-brand)";
@@ -128,10 +128,10 @@ export default function ContactHero({ start }: { start: ContactStart }) {
 
         {/* Above the machines, which pass behind it as they turn. */}
         <div className={`relative z-10 ${GUTTER}`}>
-          <h1 className="font-tertiary text-[clamp(44px,6cqw,104px)] font-normal leading-[1.02] tracking-[-0.05em]">
+          <h1 className={TITLE}>
             {["Let’s build", "a solution"].map((line, i) => (
               <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-                <span className={`line-rise block ${i ? "font-semibold" : ""}`} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
+                <span className={"line-rise block"} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
                   {line}
                 </span>
               </span>
