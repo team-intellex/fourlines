@@ -5,11 +5,17 @@ import PostCard, { QuoteBox } from "@/components/blog/PostCard";
 import { FOCUS_RING } from "@/components/home/styles";
 import { categoryOf, type Post } from "@/lib/blog";
 
-/** The newest article, the others under it, and the topics beside them (above them on phones). */
+/**
+ * The articles two in a row, and the topics beside them (above them on phones).
+ * With an odd number the newest one leads across the full width, so every row
+ * is full however many the CMS holds.
+ */
 export default function PostList({ posts }: { posts: Post[] }) {
   const [category, setCategory] = useState<Post["category"] | null>(null);
   const topics = [...new Map(posts.map((p) => [p.category, categoryOf(p)]))];
-  const [first, ...rest] = posts.filter((p) => !category || p.category === category);
+  const shown = posts.filter((p) => !category || p.category === category);
+  const lead = shown.length % 2 ? shown[0] : null;
+  const grid = lead ? shown.slice(1) : shown;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-[5cqw]">
       <aside className="min-w-0 lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:self-start">
@@ -37,12 +43,12 @@ export default function PostList({ posts }: { posts: Post[] }) {
       </aside>
 
       <div key={category ?? "all"} className="division-in min-w-0 lg:col-start-1 lg:row-start-1">
-        <PostCard post={first} layout="feature" />
-        {rest.length > 0 && (
-          <ul className="mt-10 border-t border-slate-200 lg:mt-12">
-            {rest.map((p) => (
-              <li key={p.slug} className="border-b border-slate-200 py-8 last:border-b-0 last:pb-0 lg:py-9">
-                <PostCard post={p} layout="row" />
+        {lead && <PostCard post={lead} layout="feature" />}
+        {grid.length > 0 && (
+          <ul className={`grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-6 sm:gap-y-11 lg:gap-x-8 lg:gap-y-14 ${lead ? "mt-10 border-t border-slate-200 pt-10 lg:mt-12 lg:pt-12" : ""}`}>
+            {grid.map((p) => (
+              <li key={p.slug} className="min-w-0">
+                <PostCard post={p} layout="tile" />
               </li>
             ))}
           </ul>
