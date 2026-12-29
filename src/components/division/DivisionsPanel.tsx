@@ -12,6 +12,8 @@ const FOCUS_RING =
 
 /** White text on every panel; on a light colour it turns black while the panel is open. */
 const ink = (d: Division, isOpen: boolean) => (d.light && isOpen ? "#18220a" : "#ffffff");
+/** The text fades to its new colour; on closing it waits for the panel, so turning white is the last step. Lines and discs follow through currentColor. */
+const inkFade = (isOpen: boolean) => `color 600ms ease-in-out ${isOpen ? 0 : 550}ms`;
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 /**
@@ -42,7 +44,6 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
       <div className="hidden lg:flex h-[min(88vh,760px)] min-h-155 w-full">
         {DIVISIONS.map((d, i) => {
           const isOpen = i === open;
-          const color = ink(d, isOpen);
           return (
             <div
               key={d.id}
@@ -51,8 +52,14 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
               // On a touch screen the first tap opens it and the second goes there.
               onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}
               onClick={isOpen ? undefined : () => setOpen(i)}
-              className="relative min-w-0 overflow-hidden transition-[flex-grow] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
-              style={{ backgroundColor: d.color, color, flexGrow: isOpen ? 2.4 : 1, flexBasis: 0 }}
+              className="relative min-w-0 overflow-hidden"
+              style={{
+                backgroundColor: d.color,
+                color: ink(d, isOpen),
+                flexGrow: isOpen ? 2.4 : 1,
+                flexBasis: 0,
+                transition: `flex-grow 700ms cubic-bezier(0.65,0,0.35,1), ${inkFade(isOpen)}`,
+              }}
             >
               {/* Tilted square behind the product; turns and grows as the panel opens. */}
               <span
@@ -71,7 +78,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                 }`}
               >
                 <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
-                <span className="mt-4 w-6 h-px" style={{ backgroundColor: color, opacity: 0.6 }} />
+                <span className="mt-4 w-6 h-px" style={{ backgroundColor: "currentColor", opacity: 0.6 }} />
                 <p className="mt-7 font-tertiary text-[13px] leading-snug max-w-44 opacity-90">
                   {d.tagline}
                 </p>
@@ -87,8 +94,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                   tabIndex={isOpen ? -1 : 0}
                   onClick={() => setOpen(i)}
                   aria-label={`Open ${d.name}`}
-                  className={`mt-6 w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer transition-colors hover:bg-white/15 ${FOCUS_RING}`}
-                  style={{ borderColor: color }}
+                  className={`mt-6 w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer border-current transition-[background-color] hover:bg-white/15 ${FOCUS_RING}`}
                 >
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -116,7 +122,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
               >
                 <div className="relative z-10 h-full flex flex-col px-8 xl:px-9 pt-12 pb-8 max-w-136">
                   <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
-                  <span className="mt-4 w-6 h-px" style={{ backgroundColor: color, opacity: 0.6 }} />
+                  <span className="mt-4 w-6 h-px" style={{ backgroundColor: "currentColor", opacity: 0.6 }} />
                   <p className="mt-7 font-tertiary text-sm opacity-90">{d.tagline}</p>
                   <h3 className="mt-3 font-display uppercase text-[30px] xl:text-[36px] leading-[1.05] whitespace-nowrap">
                     {d.panelLines.map((line) => (
@@ -131,10 +137,10 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
 
                   <span className="mt-7 inline-flex items-center gap-4 self-start">
                     <span
-                      className="w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-                      style={{ backgroundColor: color, color: d.color }}
+                      className="relative w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
                     >
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-current" />
+                      <ArrowRight className="relative w-4 h-4" style={{ color: d.color }} aria-hidden="true" />
                     </span>
                     <span className="font-tertiary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
                   </span>
@@ -152,7 +158,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                     </dl>
                     <ul
                       className="border-l pl-6 flex flex-col gap-1.5 font-tertiary text-xs font-medium"
-                      style={{ borderColor: `${color}55` }}
+                      style={{ borderColor: "color-mix(in srgb, currentColor 33%, transparent)" }}
                     >
                       {d.products.slice(0, 9).map((p) => (
                         <li key={p}>{p}</li>
@@ -168,7 +174,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                         <span
                           key={x.id}
                           className="h-0.5 w-14 rounded-full"
-                          style={{ backgroundColor: color, opacity: j === i ? 1 : 0.3 }}
+                          style={{ backgroundColor: "currentColor", opacity: j === i ? 1 : 0.3 }}
                         />
                       ))}
                     </div>
@@ -208,9 +214,8 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
       <div className="lg:hidden">
         {DIVISIONS.map((d, i) => {
           const isOpen = i === open;
-          const color = ink(d, isOpen);
           return (
-            <div key={d.id} style={{ backgroundColor: d.color, color }}>
+            <div key={d.id} style={{ backgroundColor: d.color, color: ink(d, isOpen), transition: inkFade(isOpen) }}>
               <button
                 type="button"
                 onClick={() => setOpen(i)}
@@ -268,10 +273,10 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                     </ul>
                     <span className="mt-7 inline-flex items-center gap-3">
                       <span
-                        className="w-10 h-10 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: color, color: d.color }}
+                        className="relative w-10 h-10 rounded-full flex items-center justify-center"
                       >
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        <span aria-hidden="true" className="absolute inset-0 rounded-full bg-current" />
+                        <ArrowRight className="relative w-4 h-4" style={{ color: d.color }} aria-hidden="true" />
                       </span>
                       <span className="font-tertiary text-[11px] font-bold uppercase tracking-[0.14em]">Explore division</span>
                     </span>
