@@ -3,25 +3,9 @@ import type { DivisionId } from "@/lib/divisions";
 
 /**
  * Copy, photos and accent colours for the sections under the hero, per
- * division. All four divisions share the Mobility layout (intro + "wide range
- * of solutions" grid); only this content changes.
- *
- * Product photos come from the company profile deck ("Four Lines (1).pdf"):
- * Mobility pages 8–10, Storage & Process 12–13, Enclosure & Systems 15,
- * Rental & Service 17. For Storage, Enclosure and Rental the full original
- * photos were extracted from the PDF (the deck shows them cropped), cut out
- * with the macOS Vision foreground mask, cleaned of stray background, and
- * softly faded where a product runs off the photo. The transparent PNGs sit
- * in /images/<division>/cutouts/ and the original photos in /images/<division>/.
+ * division. All four divisions share one layout; only this content changes.
+ * The products themselves are in products.ts, the full range in range.ts.
  */
-
-export interface Solution {
-  name: string;
-  /** File name (without .png) in /images/<division>/cutouts/. */
-  image: string;
-  /** A demo product, standing in until the real one is supplied: the photo it borrows. */
-  demo?: string;
-}
 
 export interface DivisionTheme {
   /** Eyebrow, highlighted headline word and highlight pills (must read on white). */
@@ -51,7 +35,6 @@ export interface DivisionContent {
   };
   solutions: {
     eyebrow: string;
-    items: Solution[];
   };
 }
 
@@ -60,9 +43,9 @@ const sheen = "radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,0.14), rgba
 export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
   mobility: {
     theme: {
-      text: "#1d4ed8",
+      text: "#0444fd",
       onText: "#ffffff",
-      cardFace: `${sheen}, linear-gradient(150deg, #1a5fe6 0%, #0b46c2 55%, #0838a3 100%)`,
+      cardFace: `${sheen}, #0444fd`,
       cardText: "#ffffff",
     },
     intro: {
@@ -70,9 +53,9 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
       headline: ["Your Cargo.", "Our Mobility.", "A Stronger", "Tomorrow."],
       highlight: "Mobility.",
       lede: "Advanced transport equipment, modular systems and integrated solutions for a safer, more efficient and sustainable world.",
-      image: "/images/mobility_1.png",
+      image: "/images/products/tipper-trucks-cutout.webp",
       imageAlt: "Fleet of Four Lines tipper trucks",
-      imageRatio: "1797/875",
+      imageRatio: "2239/1169",
       highlights: [
         { icon: ShieldCheck, label: "Safety Focused" },
         { icon: Gauge, label: "High Performance" },
@@ -82,24 +65,6 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
     },
     solutions: {
       eyebrow: "Mobility Solutions",
-      items: [
-        { name: "Helipad Trailer", image: "helipad-trailer" },
-        { name: "Low Bed Trailer", image: "low-bed-trailer" },
-        { name: "Cement Bulker", image: "cement-bulker" },
-        { name: "Tippers", image: "tippers" },
-        { name: "A-Frame Trailer", image: "a-frame-trailer" },
-        { name: "Frac Tank", image: "frac-tank" },
-        { name: "Armored Vehicles", image: "armored-vehicle" },
-        { name: "Special Trailers", image: "special-trailer" },
-        { name: "Acid Tankers", image: "acid-tanker" },
-        { name: "Oilfield Trailers", image: "oilfield-trailer" },
-        { name: "Tipper Semi-Trailer", image: "tipper-trailer" },
-        { name: "Trailer with Porta Cabin", image: "porta-cabin-trailer" },
-        { name: "Fuel Tanker Systems", image: "fuel-system" },
-        { name: "Airport Trailers", image: "airport-trailer" },
-        { name: "Caravans", image: "caravan" },
-        { name: "Flatbed Trailer", image: "flatbed" },
-      ],
     },
   },
 
@@ -107,7 +72,7 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
     theme: {
       // the brand lime is too light for text on white: a deep olive of it
       text: "#5f6f0a",
-      onText: "#1a2205",
+      onText: "#ffffff",
       cardFace: `${sheen}, linear-gradient(150deg, #d8ef4e 0%, #c3dc2c 55%, #a9c21c 100%)`,
       cardText: "#1a2205",
     },
@@ -116,9 +81,9 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
       headline: ["Your Fuel.", "Our Storage.", "Stored with", "Confidence."],
       highlight: "Storage.",
       lede: "Engineered storage and process solutions for a safer, more efficient tomorrow.",
-      image: "/images/storage/cutouts/acid-mixers.png",
-      imageAlt: "Four Lines glycol and acid storage and mixing tanks",
-      imageRatio: "1166/512",
+      image: "/images/products/jet-fuel-storage-tanks-cutout.webp",
+      imageAlt: "Row of horizontal steel jet fuel storage tanks",
+      imageRatio: "1651/728",
       highlights: [
         { icon: Award, label: "UL & DNV Certified" },
         { icon: Flame, label: "Fuel & Chemical Ready" },
@@ -128,20 +93,6 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
     },
     solutions: {
       eyebrow: "Storage & Process Solutions",
-      items: [
-        { name: "ISO Tanks", image: "iso-tank" },
-        { name: "Storage Tanks", image: "storage-tank" },
-        { name: "UL Tanks", image: "ul-tank" },
-        { name: "DNV Type Tanks", image: "dnv-tank" },
-        { name: "Mobile Fuel Storage", image: "mobile-fuel-storage" },
-        { name: "Offshore Tanks", image: "offshore-tanks" },
-        { name: "Acid Mixers", image: "acid-mixers" },
-        { name: "Mud Tanks", image: "mud-tanks" },
-        { name: "UL Certified Tanks", image: "ul-certified-tanks" },
-        { name: "Special Tanks", image: "special-tank" },
-        { name: "Skid Mounted Tanks", image: "skid-mounted-tank" },
-        { name: "ISO Tank Trailers", image: "iso-tank-trailer" },
-      ],
     },
   },
 
@@ -157,9 +108,9 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
       headline: ["Your Power.", "Our Shield.", "Built for", "Progress."],
       highlight: "Shield.",
       lede: "Protecting technology, power, and people through smart enclosure solutions.",
-      image: "/images/enclosure/cutouts/enclosure.png",
-      imageAlt: "Four Lines acoustic generator enclosure",
-      imageRatio: "666/347",
+      image: "/images/products/generator-container-cutout.webp",
+      imageAlt: "Containerised generator housing with louvres and access doors",
+      imageRatio: "1619/845",
       highlights: [
         { icon: ShieldCheck, label: "Built to Protect" },
         { icon: Snowflake, label: "Extreme Climates" },
@@ -169,16 +120,6 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
     },
     solutions: {
       eyebrow: "Enclosure & Systems Solutions",
-      items: [
-        { name: "Enclosures", image: "enclosure" },
-        { name: "Power Units", image: "power-unit" },
-        { name: "Porta Cabins", image: "porta-cabin" },
-        { name: "Modular Units", image: "modular-unit" },
-        { name: "Structures", image: "structures" },
-        { name: "Skip Bins", image: "skip-bins" },
-        { name: "Power Shelters", image: "power-shelter", demo: "/images/enclosure.png" },
-        { name: "Site Offices", image: "site-office", demo: "/images/mobility/cutouts/porta-cabin-trailer.png" },
-      ],
     },
   },
 
@@ -194,9 +135,9 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
       headline: ["Your Site.", "Our Service.", "Always,", "All Ways."],
       highlight: "Service.",
       lede: "Ready, reliable, and responsive solutions that perform whenever and wherever you need them.",
-      image: "/images/rental/cutouts/frac-tank.png",
+      image: "/images/products/frac-tank-trailer-cutout.webp",
       imageAlt: "Four Lines frac tank on a tractor unit",
-      imageRatio: "776/307",
+      imageRatio: "1543/592",
       highlights: [
         { icon: Clock, label: "Rapid Deployment" },
         { icon: Truck, label: "Ready Fleet" },
@@ -206,16 +147,6 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
     },
     solutions: {
       eyebrow: "Rental & Service Solutions",
-      items: [
-        { name: "Trailers", image: "trailer" },
-        { name: "Tank Leasing", image: "tank-leasing" },
-        { name: "ISO Tanks & Enclosures", image: "iso-tank-enclosure" },
-        { name: "Tankers", image: "tanker" },
-        { name: "Offshore Equipment", image: "offshore-equipment" },
-        { name: "Frac Tanks", image: "frac-tank" },
-        { name: "Mud Recirculation Tanks", image: "mud-recirculation-tank", demo: "/images/storage/cutouts/mud-tanks.png" },
-        { name: "Portable Fuel Tanks", image: "portable-fuel-tank", demo: "/images/storage/cutouts/mobile-fuel-storage.png" },
-      ],
     },
   },
 };

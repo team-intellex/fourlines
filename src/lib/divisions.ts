@@ -49,8 +49,8 @@ export const DIVISIONS: Division[] = [
     menuDescription: "Tank trailers, tippers & heavy transport",
     description:
       "From highways to heavy-duty haulage, our engineering keeps industries on the move.",
-    image: "/images/equipment_original.png",
-    imageAlt: "Four Lines tipper semi-trailer",
+    image: "/images/products/tipper-trucks-cutout.webp",
+    imageAlt: "Fleet of Four Lines tipper trucks with bodies raised",
     stats: [
       { value: "17+", label: "Vehicle types" },
       { label: "GCC terrain tested" },
@@ -81,8 +81,8 @@ export const DIVISIONS: Division[] = [
     tagline: "Store. Process. Perform.",
     menuDescription: "Custom tanks, fuel stations & skids",
     description: "Engineered storage and process solutions for a safer, more efficient tomorrow.",
-    image: "/images/storage1.png",
-    imageAlt: "Four Lines storage tank with fuel dispensing unit",
+    image: "/images/products/iso-tank-for-hire-cutout.webp",
+    imageAlt: "Green Four Lines ISO tank in its steel frame",
     stats: [
       { value: "50+", label: "Tank types" },
       { label: "Global standards" },
@@ -112,7 +112,7 @@ export const DIVISIONS: Division[] = [
     tagline: "We shield what powers progress.",
     menuDescription: "Acoustic modular generator enclosures",
     description: "Protecting technology, power, and people through smart enclosure solutions.",
-    image: "/images/enclosure.png",
+    image: "/images/products/acoustic-louvre-unit-cutout.webp",
     imageAlt: "Four Lines acoustic generator enclosure",
     stats: [
       { value: "12", label: "Product lines" },
@@ -144,8 +144,8 @@ export const DIVISIONS: Division[] = [
     menuDescription: "ISO tanks, fleet rental & equipment",
     description:
       "Ready, reliable, and responsive solutions that perform whenever and wherever you need them.",
-    image: "/images/equipment_3_new.png",
-    imageAlt: "Four Lines ISO tank available for rental",
+    image: "/images/products/diesel-tanker-rear-cutout.webp",
+    imageAlt: "White Four Lines diesel tanker truck for hire",
     stats: [
       { value: "12", label: "Service lines" },
       { label: "Rapid deployment" },

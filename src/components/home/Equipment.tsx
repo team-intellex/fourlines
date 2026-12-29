@@ -11,12 +11,12 @@ import { FOCUS_RING, GUTTER, WordFill, useMotion } from "@/components/home/motio
 
 const pick = (division: string, slug: string) => findProduct(division, slug) as Product;
 
-const FEATURED = pick("mobility", "tipper-trailer");
+const FEATURED = pick("mobility", "fuel-water-tankers");
 const CARDS = [
-  { product: pick("storage", "iso-tank"), tag: "Storage" },
-  { product: pick("enclosure", "modular-unit"), tag: "Enclosure" },
-  { product: pick("rental", "tank-leasing"), tag: "Rental" },
-  { product: pick("storage", "ul-tank"), tag: "Storage" },
+  { product: pick("storage", "iso-tanks"), tag: "Storage" },
+  { product: pick("enclosure", "generator-housings"), tag: "Enclosure" },
+  { product: pick("rental", "iso-frac-tank-leasing"), tag: "Rental" },
+  { product: pick("mobility", "tipper-truck-bodies"), tag: "Mobility" },
 ];
 
 export default function Equipment() {
@@ -64,8 +64,8 @@ export default function Equipment() {
           />
           <span data-feature-machine className="absolute inset-x-[3%] top-[4%] block h-[74%]">
             <Image
-              src={FEATURED.src}
-              alt="Four Lines tipper semi-trailer"
+              src={FEATURED.photos[0].src}
+              alt={FEATURED.photos[0].alt}
               fill
               sizes="(max-width: 1023px) 100vw, 50vw"
               className="object-contain drop-shadow-[0_24px_24px_rgba(10,18,48,0.3)] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -98,7 +98,7 @@ export default function Equipment() {
               />
               <span data-card-image className="absolute inset-x-[14%] bottom-[28%] top-[9%] block">
                 <Image
-                  src={product.src}
+                  src={product.photos[0].src}
                   alt=""
                   fill
                   sizes="(max-width: 1023px) 45vw, 22vw"

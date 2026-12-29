@@ -80,7 +80,7 @@ export default function HomeHero() {
           <button
             type="button"
             onClick={() => scrollToTarget("#home-divisions")}
-            className="group inline-flex h-14 cursor-pointer items-center gap-4 rounded-full bg-brand px-7 text-[15px] font-semibold transition-colors hover:bg-[#2f6dff] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="group inline-flex h-14 cursor-pointer items-center gap-4 rounded-full bg-brand px-7 text-[15px] font-semibold transition-colors hover:bg-white hover:text-[#0a1230] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Explore divisions
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />

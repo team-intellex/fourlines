@@ -40,16 +40,16 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#6a4be0",
     letterShade: "#12034f",
     mainProduct: {
-      image: "/images/equipment_original.png",
-      alt: "Four Lines heavy tipper and tank semi-trailer",
-      name: "Tank & Tipper Semi-Trailers",
+      image: "/images/products/tipper-trucks-cutout.webp",
+      alt: "Fleet of Four Lines tipper trucks with bodies raised",
+      name: "Tipper & Truck Bodies",
     },
   },
   {
     id: "storage",
     title: "STORAGE",
     divisionName: "STORAGE",
-    description: "Safe and efficient transport solutions for liquid, gas and chemical products.",
+    description: "Tanks, skids and process equipment engineered for safety and efficiency.",
     themeColor: "#cbe635", // Brand sheet: Storage lime
     lightCard: true,
     gradientLight: "#dcf24a",
@@ -57,9 +57,9 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#f4ff9a",
     letterShade: "#8da400",
     mainProduct: {
-      image: "/images/storage1.png",
-      alt: "Four Lines custom storage tank and fuel dispensing unit",
-      name: "Storage Tanks & Dispensing Skids",
+      image: "/images/products/iso-tank-for-hire-cutout.webp",
+      alt: "Green Four Lines ISO tank in its steel frame",
+      name: "ISO Tanks",
     },
   },
   {
@@ -73,7 +73,7 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#3fc46a",
     letterShade: "#04461a",
     mainProduct: {
-      image: "/images/enclosure.png",
+      image: "/images/products/acoustic-louvre-unit-cutout.webp",
       alt: "Four Lines acoustic modular power generator enclosure",
       name: "Modular Acoustic Enclosures",
     },
@@ -89,8 +89,8 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#ffb184",
     letterShade: "#b83e0a",
     mainProduct: {
-      image: "/images/equipment_3_new.png",
-      alt: "Four Lines heavy equipment fleet and rental units",
+      image: "/images/products/diesel-tanker-rear-cutout.webp",
+      alt: "White Four Lines diesel tanker truck for hire",
       name: "Rental Fleet & Heavy Equipment",
     },
   },
@@ -189,11 +189,11 @@ function ringSteps(from: number, to: number) {
 function stageScaleClass(id: string) {
   switch (id) {
     case "storage":
-      return "scale-[1.26] sm:scale-[1.36]";
+      return "scale-[1.12] sm:scale-[1.18]";
     case "enclosure":
       return "scale-[1.25] sm:scale-[1.35]";
     case "rental":
-      return "scale-[1.28] sm:scale-[1.38]";
+      return "scale-[1.1] sm:scale-[1.16]";
     default:
       return "scale-100";
   }

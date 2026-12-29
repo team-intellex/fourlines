@@ -3,18 +3,14 @@
 import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DISPLAY } from "@/components/home/styles";
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
 /** How far a hero's large square turns and grows while the hero scrolls away (home and division pages). */
 export const HERO_TURN = { rotate: 26, scale: 1.25 };
 
-/** Shared type and gutter styles of the home page. */
-export const GUTTER = "px-5 sm:px-8 lg:px-[3.9cqw]";
-export const DISPLAY =
-  "font-tertiary font-normal tracking-[-0.045em] leading-[1.06] text-[clamp(34px,4.1cqw,68px)] [&_b]:font-semibold break-words";
-export const FOCUS_RING =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand";
+export { GUTTER, DISPLAY, FOCUS_RING } from "@/components/home/styles";
 
 /** Set up GSAP work for a section; skipped for visitors who prefer less motion. */
 export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HTMLElement) => void) {

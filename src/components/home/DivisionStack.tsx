@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
@@ -14,25 +14,36 @@ const ARRIVAL = 36;
 /** The line tips stay this far down the screen while the page scrolls. */
 const TIP = 0.76;
 
-/** Lines run down the right side, side by side; the first to turn off is the innermost. */
-const lineX = (i: number, w: number) => (w < 640 ? w - 20 - (3 - i) * 9 : w - 34 - (3 - i) * 13);
+/** Radius of the corner where a line turns off. */
+const TURN = 12;
+/** The gap between the cards and the screen's right edge (the list's pr-16 / sm:pr-24), where the lines run. */
+const GAP = { phone: 64, tablet: 96 };
 
+/** How far line `i` runs right of the cards; the first to turn off is the innermost. */
+const lineOut = (i: number, gap: number) => (gap < 80 ? gap - 20 - (3 - i) * 9 : gap - 34 - (3 - i) * 13);
+/** Length of the last straight piece, from the corner to just under the card's edge. */
+const lastPiece = (i: number, gap: number) => `${lineOut(i, gap) - TURN + 2}px`;
+
+/** A line from the section's top down to its card and round the corner. */
 function linePath(i: number, w: number, card: { right: number; top: number }) {
-  const x = lineX(i, w);
+  const x = card.right + lineOut(i, w - card.right);
   const y = card.top + ARRIVAL;
-  const r = 12;
-  return `M${x},0 V${y - r} Q${x},${y} ${x - r},${y} H${card.right - 2}`;
+  return `M${x},0 V${y - TURN} Q${x},${y} ${x - TURN},${y}`;
 }
 
 /**
  * The home page's divisions on phones and tablets. The cards are stacked, so
  * the four lines run down beside them and one turns off into each: a line
  * arrives, and its division opens out from that point. Must sit inside a
- * `relative` section: the lines start at that section's top.
+ * `relative` white section: the lines start at that section's top.
+ *
+ * The lines never redraw. They are there in full, and a white `sticky` sheet
+ * hides everything below the tips, so the browser itself holds the tips level
+ * while the page moves. Do not drive them from scroll events: iOS scrolls ahead
+ * of scripts, and the tips visibly stutter.
  */
 export default function DivisionStack() {
   const ref = useRef<HTMLDivElement>(null);
-  const linesRef = useRef<SVGSVGElement>(null);
   const [box, setBox] = useState<{ w: number; h: number; cards: { right: number; top: number }[] } | null>(null);
   const { pickDivision } = useSiteNav();
 
@@ -57,54 +68,41 @@ export default function DivisionStack() {
   }, []);
 
   useMotion(ref, (root) => {
-    const section = root.closest("section");
-    if (!section || !linesRef.current) return;
     const media = gsap.matchMedia(root);
     media.add("(max-width: 1023px)", () => {
-      // All four lines grow at the speed of the page, so their tips stay level.
-      gsap.fromTo(
-        linesRef.current,
-        { "--run": "0px" },
-        {
-          "--run": () => `${section.clientHeight + 80}px`,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: `top ${TIP * 100}%`,
-            end: () => `+=${section.clientHeight + 80}`,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
-      root.querySelectorAll<HTMLElement>("[data-stop]").forEach((stop, i) => {
+      root.querySelectorAll<HTMLElement>("[data-stop]").forEach((stop) => {
         const q = gsap.utils.selector(stop);
         gsap
           .timeline({
             scrollTrigger: {
               trigger: stop,
-              // The moment this line's tip touches the card: its way down plus its way across.
-              start: () => `top+=${ARRIVAL + lineX(i, section.clientWidth) - stop.offsetLeft - stop.offsetWidth} ${TIP * 100}%`,
-              invalidateOnRefresh: true,
+              // The moment this line's tip has rounded its corner.
+              start: `top+=${ARRIVAL} ${TIP * 100}%`,
             },
           })
+          .fromTo(q("[data-last]"), { scaleX: 0 }, { scaleX: 1, duration: 0.12, ease: "none" })
+          // The card's colour grows out of the point the line touches. Only sizes, turns and fades: the
+          // phone's graphics chip does those alone, while a moving clip-path is redrawn on every frame.
           .fromTo(
-            q("[data-card]"),
-            { clipPath: `inset(${ARRIVAL - 2}px 0px calc(100% - ${ARRIVAL + 2}px) 100% round 2px)` },
-            { clipPath: "inset(0px 0px 0% 0% round 16px)", duration: 0.9, ease: "expo.out" }
+            q("[data-fill]"),
+            { scaleX: 0, scaleY: () => 4 / stop.offsetHeight },
+            { scaleX: 1, scaleY: 1, duration: 0.9, ease: "expo.out" },
+            0.1
           )
-          .fromTo(q("[data-square]"), { rotate: -104 }, { rotate: -14, duration: 1.2, ease: "power3.out" }, 0.05)
-          .fromTo(q("[data-machine]"), { xPercent: 30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.12)
-          .fromTo(q("[data-arrow]"), { scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 0.1);
+          .fromTo(q("[data-copy]"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, 0.2)
+          .fromTo(q("[data-square]"), { rotate: -104 }, { rotate: -14, duration: 1.2, ease: "power3.out" }, 0.15)
+          .fromTo(q("[data-machine]"), { xPercent: 30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.22)
+          .fromTo(q("[data-arrow]"), { scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 0.2);
       });
     });
     return () => media.revert();
   });
 
+  const last = box?.cards.at(-1);
+
   return (
-    <div ref={ref} className="pb-4 lg:hidden">
+    <div ref={ref} className="isolate pb-4 lg:hidden">
       <svg
-        ref={linesRef}
         className="pointer-events-none absolute left-0 top-0"
         width={box?.w ?? 0}
         height={box?.h ?? 0}
@@ -117,24 +115,52 @@ export default function DivisionStack() {
             d={linePath(i, box.w, card)}
             stroke={LINE_COLORS[i]}
             strokeWidth={4}
-            style={{ strokeDasharray: "var(--run, 99999px) 99999px" }}
           />
         ))}
       </svg>
+      {/* The sheet: its top edge is where the line tips are. It stops, with the page, once the last line has landed. */}
+      {box && last && (
+        <div
+          className="pointer-events-none absolute right-0 top-0 z-[1] motion-reduce:hidden"
+          style={{ left: last.right, height: box.h }}
+          aria-hidden="true"
+        >
+          <div className="sticky bg-white" style={{ top: `${TIP * 100}svh`, height: box.h - last.top - ARRIVAL - 2 }} />
+        </div>
+      )}
 
       <ul className="space-y-4 pl-5 pr-16 sm:space-y-6 sm:pl-8 sm:pr-24">
         {DIVISIONS.map((d, i) => {
           const color = d.light ? "#18220a" : "#ffffff";
           return (
-            <li key={d.id} data-stop>
+            <li key={d.id} data-stop className="relative">
+              <span
+                data-last
+                aria-hidden="true"
+                className="absolute left-[calc(100%-2px)] h-1 w-[var(--phone)] origin-right sm:w-[var(--tablet)]"
+                style={
+                  {
+                    top: ARRIVAL - 2,
+                    backgroundColor: LINE_COLORS[i],
+                    "--phone": lastPiece(i, GAP.phone),
+                    "--tablet": lastPiece(i, GAP.tablet),
+                  } as CSSProperties
+                }
+              />
               <SiteLink
                 data-card
                 href={`/divisions/${d.id}`}
                 onGo={() => pickDivision(d.id)}
                 className={`group relative isolate flex min-h-[372px] flex-col overflow-hidden rounded-2xl px-5 pb-5 pt-7 sm:min-h-[312px] sm:px-8 sm:pb-8 ${FOCUS_RING}`}
-                style={{ backgroundColor: d.color, color }}
+                style={{ color }}
               >
-                <span className="font-secondary text-xs font-bold leading-4">{String(i + 1).padStart(2, "0")}</span>
+                <span
+                  data-fill
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-20 rounded-2xl"
+                  style={{ backgroundColor: d.color, transformOrigin: `100% ${ARRIVAL}px` }}
+                />
+                <span data-copy className="font-secondary text-xs font-bold leading-4">{String(i + 1).padStart(2, "0")}</span>
                 {/* The line lands here. */}
                 <span
                   data-arrow
@@ -144,14 +170,14 @@ export default function DivisionStack() {
                 >
                   <ArrowRight className="h-[18px] w-[18px]" />
                 </span>
-                <h3 className="mt-4 font-display text-[38px] uppercase leading-[0.98] sm:text-5xl">
+                <h3 data-copy className="mt-4 font-display text-[38px] uppercase leading-[0.98] sm:text-5xl">
                   {d.panelLines.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
                 </h3>
-                <p className="mt-3 max-w-[15rem] font-tertiary text-sm leading-snug opacity-90 sm:text-base">{d.tagline}</p>
+                <p data-copy className="mt-3 max-w-[15rem] font-tertiary text-sm leading-snug opacity-90 sm:text-base">{d.tagline}</p>
 
                 {/* The machine on its tilted square, running off the corner. */}
                 <span
@@ -170,10 +196,7 @@ export default function DivisionStack() {
                     alt={d.imageAlt}
                     fill
                     sizes="(max-width: 639px) 80vw, (max-width: 1023px) 46vw, 1px"
-                    className={`object-contain object-bottom-right drop-shadow-[0_16px_20px_rgba(0,0,0,0.28)] ${
-                      // This cut-out has wide empty margins; bring it to the size of the others.
-                      d.id === "rental" ? "origin-bottom-right translate-x-[27%] translate-y-[13%] scale-[1.3]" : ""
-                    }`}
+                    className="object-contain object-bottom-right drop-shadow-[0_16px_20px_rgba(0,0,0,0.28)]"
                   />
                 </span>
               </SiteLink>

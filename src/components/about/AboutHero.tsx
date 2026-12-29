@@ -50,8 +50,8 @@ export default function AboutHero() {
           <div className="absolute bottom-0 left-1/2 h-full w-[88cqw] -translate-x-1/2 lg:left-[60%] lg:w-[56cqw]">
             <div data-ready={ready} className="drive-in relative h-full w-full">
               <Image
-                src="/images/equipment_original.png"
-                alt="Four Lines tipper semi-trailer"
+                src="/images/products/tipper-trucks-cutout.webp"
+                alt="Fleet of Four Lines tipper trucks with bodies raised"
                 fill
                 priority
                 sizes="(max-width: 1023px) 88vw, 56vw"

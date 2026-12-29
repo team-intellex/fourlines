@@ -14,7 +14,7 @@ const STANDARDS = [
 /**
  * The section holds still while you scroll: the fleet is first drawn as a
  * blueprint, then the real photo is built over the drawing. The line art is
- * traced from the photo itself (mobility_1_blueprint.png).
+ * traced from the photo itself (tipper-fleet-blueprint.webp).
  *
  * --draw and --built (0–100) say how much of each layer shows; both default to
  * 100, so without animation the finished photo is simply there.
@@ -42,10 +42,10 @@ export default function BlueprintToBuilt() {
   });
 
   return (
-    <section ref={ref} aria-label="Standards" data-nav-dark="" className="relative h-[230vh] bg-[#0f55f5] text-white lg:h-[300vh] motion-reduce:h-auto lg:motion-reduce:h-auto">
+    <section ref={ref} aria-label="Standards" data-nav-dark="" className="relative h-[230vh] bg-brand text-white lg:h-[300vh] motion-reduce:h-auto lg:motion-reduce:h-auto">
       <div className="sticky top-0 h-svh min-h-[600px] overflow-hidden">
         <div className="absolute inset-0" aria-hidden="true">
-          <div data-shape className="absolute left-[36%] top-[4%] aspect-square w-[max(110cqw,110vh)] -rotate-[14deg] rounded-[15%] bg-[#0b43d9]" />
+          <div data-shape className="absolute left-[36%] top-[4%] aspect-square w-[max(110cqw,110vh)] -rotate-[14deg] rounded-[15%] bg-black/15" />
         </div>
 
         {/* Drafting grid: four columns with a node at every crossing. */}
@@ -73,7 +73,7 @@ export default function BlueprintToBuilt() {
 
         <div
           data-stage
-          className="absolute bottom-[34%] right-[-14%] aspect-[1797/875] w-[122%] lg:bottom-[5%] lg:right-[1%] lg:w-[min(77cqw,122vh)]"
+          className="absolute bottom-[34%] right-[-14%] aspect-[2247/1136] w-[122%] lg:bottom-[5%] lg:right-[1%] lg:w-[min(77cqw,122vh)]"
           style={{ ["--draw" as string]: 100, ["--built" as string]: 100 }}
         >
           <span
@@ -82,10 +82,10 @@ export default function BlueprintToBuilt() {
             style={{ opacity: "calc(var(--built) * 0.006)" }}
           />
           <div className="absolute inset-0" style={{ clipPath: "inset(0 calc(100% - var(--draw) * 1%) 0 calc(var(--built) * 1%))" }} aria-hidden="true">
-            <Image src="/images/mobility_1_blueprint.png" alt="" fill sizes="(max-width: 1023px) 122vw, 77vw" className="object-contain" />
+            <Image src="/images/products/tipper-fleet-blueprint.webp" alt="" fill sizes="(max-width: 1023px) 122vw, 77vw" className="object-contain" />
           </div>
           <div className="absolute inset-0" style={{ clipPath: "inset(0 calc(100% - var(--built) * 1%) 0 0)" }}>
-            <Image src="/images/mobility_1.png" alt="Fleet of Four Lines tipper trucks" fill sizes="(max-width: 1023px) 122vw, 77vw" className="object-contain" />
+            <Image src="/images/products/tipper-trucks-built-cutout.webp" alt="Fleet of Four Lines tipper trucks" fill sizes="(max-width: 1023px) 122vw, 77vw" className="object-contain" />
           </div>
           <span
             data-scan

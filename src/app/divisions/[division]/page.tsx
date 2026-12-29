@@ -5,7 +5,7 @@ import DivisionSections from "@/components/division/DivisionSections";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbs, fitDescription, pageData, pageMeta } from "@/lib/seo";
-import { LISTED_PRODUCTS, productPath } from "@/lib/products";
+import { PRODUCTS, productPath } from "@/lib/products";
 import { DIVISIONS, DIVISION_BY_ID, divisionTitle, isDivisionId } from "@/lib/divisions";
 
 type Props = { params: Promise<{ division: string }> };
@@ -38,7 +38,7 @@ export default async function DivisionPage({ params }: Props) {
           "CollectionPage",
           DIVISION_BY_ID[division].name,
           `/divisions/${division}`,
-          LISTED_PRODUCTS.filter((p) => p.division === division).map((p) => ({ name: p.name, path: productPath(p) }))
+          PRODUCTS.filter((p) => p.division === division).map((p) => ({ name: p.name, path: productPath(p) }))
         )}
       />
       <HeroSection initialDivision={division} />

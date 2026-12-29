@@ -129,25 +129,6 @@ html.lenis, html.lenis body {
 /* Waits on its first frame, out of sight, until the photo has loaded. */
 .drive-in[data-ready="false"] { animation-play-state: paused; }
 
-/* Product page on phones: the product list slides up from the foot of the screen */
-@keyframes sheet-in {
-  from { transform: translateY(100%); }
-}
-.sheet-in { animation: sheet-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-
-/* Product page: machines drive on and off the stage. Transitions, not keyframes,
-   so a quick second change carries on from wherever the machine is. */
-.stage-machine {
-  transition: translate 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease-out;
-}
-.stage-machine[aria-hidden="false"] { transition-duration: 0.95s, 0.28s; }
-@starting-style {
-  .stage-machine {
-    translate: var(--from) 0 !important;
-    opacity: 0 !important;
-  }
-}
-
 /* Contact page: machines carried round by the square. It does the moving; they
    only fade as they leave the page and as they come onto it. */
 .riding-machine { transition: opacity 0.25s ease-out; }
@@ -159,58 +140,11 @@ html.lenis, html.lenis body {
   .riding-machine { opacity: 0 !important; }
 }
 
-/* Names, photos and cards that change with the product follow the machine in */
-@keyframes swap-in {
-  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); }
-}
-.swap-in { animation: swap-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-
 @media (prefers-reduced-motion: reduce) {
   .line-rise,
   .line-rise-soft,
-  .swap-in,
-  .drive-in,
-  .sheet-in { animation: none; }
-  .stage-machine,
+  .drive-in { animation: none; }
   .riding-machine[data-forward] { transition: none; }
-}
-
-/* Product page zoom control: a thin vertical track with a dark pill handle */
-.zoom-slider {
-  appearance: none;
-  background: transparent;
-  writing-mode: vertical-lr;
-  direction: rtl;
-  cursor: pointer;
-}
-.zoom-slider::-webkit-slider-runnable-track {
-  width: 1px;
-  margin-inline: auto;
-  background: rgba(11, 15, 26, 0.35);
-}
-.zoom-slider::-moz-range-track {
-  width: 1px;
-  background: rgba(11, 15, 26, 0.35);
-}
-.zoom-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 14px;
-  height: 28px;
-  margin-left: -6.5px;
-  border-radius: 999px;
-  background: #0b0f1a;
-}
-.zoom-slider::-moz-range-thumb {
-  width: 14px;
-  height: 28px;
-  border: 0;
-  border-radius: 999px;
-  background: #0b0f1a;
-}
-.zoom-slider:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-  border-radius: 999px;
 }
 
 /* Home page mouse pointer: the folded arrow from the logo file, mirrored to

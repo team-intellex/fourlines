@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ProductStudio from "@/components/product/ProductStudio";
+import ProductScreen from "@/components/product/ProductScreen";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbs, fitDescription, pageMeta } from "@/lib/seo";
@@ -19,12 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { division, slug } = await params;
   const product = findProduct(division, slug);
   if (!product) return {};
-  const d = DIVISION_BY_ID[product.division];
   return pageMeta({
     title: productTitle(product),
-    description: fitDescription(`${product.name} by Four Lines Industries, UAE.`, d.description, "Ask for a quote."),
+    description: fitDescription(product.summary, "Four Lines Industries, UAE.", "Ask for a quote."),
     path: productPath(product),
-    index: !product.demo,
   });
 }
 
@@ -40,7 +38,7 @@ export default async function ProductPage({ params }: Props) {
           { name: product.name, path: productPath(product) },
         ])}
       />
-      <ProductStudio initial={product} />
+      <ProductScreen product={product} />
       <Footer />
     </>
   );
