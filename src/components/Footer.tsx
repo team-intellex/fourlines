@@ -36,9 +36,9 @@ const YouTubeIcon = () => (
 );
 
 const SOCIALS = [
-  { icon: LinkedInIcon, label: "LinkedIn", href: "#" },
-  { icon: InstagramIcon, label: "Instagram", href: "#" },
-  { icon: YouTubeIcon, label: "YouTube", href: "#" },
+  { icon: LinkedInIcon, label: "LinkedIn", href: "https://www.linkedin.com/company/four-lines-industries-l-l-c/" },
+  { icon: InstagramIcon, label: "Instagram", href: "https://www.instagram.com/fourlinesindustriesllc/" },
+  { icon: YouTubeIcon, label: "YouTube", href: "https://www.youtube.com/channel/UCJaBcT-Q6bpj5Hdlk9DX0sw" },
 ];
 
 const FOCUS_RING =

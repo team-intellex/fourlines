@@ -6,11 +6,13 @@ import type { DivisionId } from "@/lib/divisions";
  */
 export const CONTACT = {
   /** As it should read, e.g. with spaces; the call link is made from it. */
-  phone: "",
+  phone: "+971 54 353 1444",
+  /** The office line. */
+  phone2: "+971 7 222 0035",
   /** Where enquiries go. Once set, the form opens the visitor's email app with everything filled in. */
-  email: "",
+  email: "info@fourlinesuae.com",
   /** Street, area, city. */
-  address: "",
+  address: "Al Ghail Industrial Area, Ras Al Khaimah",
   country: "United Arab Emirates",
   /** Google Maps "Embed a map" address (the src of the iframe). */
   mapEmbed: "",

@@ -83,7 +83,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${syncopate.variable} ${montserrat.variable} ${inter.variable} ${anton.variable} ${handel.variable} antialiased`}>
-      <body className="min-h-screen flex flex-col bg-black text-white selection:bg-blue-600/30 font-tertiary">
+      <body className="min-h-screen flex flex-col bg-black text-white selection:bg-brand/30 font-tertiary">
         <JsonLd data={ORGANIZATION} />
         <LenisProvider>
           <Navbar />

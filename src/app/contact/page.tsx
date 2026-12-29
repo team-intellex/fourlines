@@ -4,6 +4,7 @@ import ContactDirect from "@/components/contact/ContactDirect";
 import ContactHero from "@/components/contact/ContactHero";
 import { isDivisionId } from "@/lib/divisions";
 import { findProduct } from "@/lib/products";
+import { RANGE } from "@/lib/range";
 import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 
@@ -19,12 +20,16 @@ export default async function ContactPage({ searchParams }: Props) {
   const query = await searchParams;
   const read = (key: string) => {
     const value = query[key];
-    return typeof value === "string" ? value.slice(0, 40) : "";
+    return typeof value === "string" ? value.slice(0, 60) : "";
   };
   const division = read("division");
   const start = {
     division: isDivisionId(division) ? division : null,
-    product: findProduct(division, read("product"))?.name ?? "",
+    // A product page by its slug, or any name in the client's list.
+    product:
+      findProduct(division, read("product"))?.name ??
+      Object.values(RANGE).flat().flatMap((c) => c.items).find((i) => i.name === read("product"))?.name ??
+      "",
     job: (["need", "quantity", "timing"] as const)
       .filter((key) => read(key))
       .map((key) => `${key[0].toUpperCase()}${key.slice(1)}: ${read(key)}`)

@@ -12,7 +12,7 @@ const CARDS = [
     label: "Call",
     value: CONTACT.phone,
     missing: "Number coming soon",
-    note: "Sales and rental",
+    note: CONTACT.phone2 && `Office ${CONTACT.phone2}`,
     href: CONTACT.phone && `tel:${CONTACT.phone.replace(/[^+\d]/g, "")}`,
   },
   {

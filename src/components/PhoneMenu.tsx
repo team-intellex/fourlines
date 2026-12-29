@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Search, X } from "lucide-react";
 import SiteLink from "@/components/SiteLink";
+import { MORE_PAGES } from "@/lib/pages";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
@@ -145,6 +146,22 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
                   </li>
                 ))}
               </ul>
+              <ul className={`mt-3 flex flex-wrap gap-2 ${rise}`} style={wait(4)}>
+                {MORE_PAGES.map((p) => (
+                  <li key={p.href}>
+                    <SiteLink
+                      href={p.href}
+                      onGo={() => onGo(p.href)}
+                      aria-current={pathname === p.href ? "page" : undefined}
+                      className={`inline-flex h-11 items-center rounded-full border px-4 font-tertiary text-[15px] font-medium short:h-10 ${FOCUS_RING} ${
+                        pathname === p.href ? "border-brand text-brand" : "border-slate-300"
+                      }`}
+                    >
+                      {p.label}
+                    </SiteLink>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             <nav aria-label="Divisions">
@@ -176,10 +193,7 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
                             alt=""
                             fill
                             sizes="(max-width: 639px) 40vw, 180px"
-                            className={`object-contain object-bottom-right ${
-                              // Same correction as on the home page: this cut-out has wide empty margins.
-                              d.id === "rental" ? "origin-bottom-right translate-x-[22%] translate-y-[13%] scale-[1.3]" : ""
-                            }`}
+                            className="object-contain object-bottom-right"
                           />
                         )}
                       </span>

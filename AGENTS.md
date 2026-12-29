@@ -50,7 +50,7 @@ src/
 │   ├── contact/                     # Contact page: ContactHero (with ContactForm), ContactDirect, Footer
 │   ├── about/                       # About page: AboutHero, AboutStory, AboutPlace, AboutStandards, AboutDivisions, Footer; its text is in lib/about.ts
 │   ├── products/                    # All products: ProductCatalogue (filter + search), Footer
-│   ├── products/[division]/[slug]/  # Product page: ProductStudio, Footer
+│   ├── products/[division]/[slug]/  # Product page: ProductScreen, Footer
 │   └── sitemap.ts, robots.ts        # Built from the same data; demo products are left out
 ├── components/
 │   ├── home/            # Scroll-animated home sections; motion.tsx has the shared GSAP hooks
@@ -60,7 +60,7 @@ src/
 │   │   ├── Equipment.tsx         # Featured trailer + four product cards
 │   │   ├── BlueprintToBuilt.tsx  # Sticky section: line drawing becomes the real photo
 │   │   └── StartJob.tsx          # Four division links
-│   ├── product/         # ProductStudio (rail, stage, details, request) and ProductStage (zoom/drag)
+│   ├── product/         # ProductScreen (full-screen page), ProductPath (Division / Category / Product bar), ProductPicture
 │   ├── Navbar.tsx       # Glass navbar: hides on scroll down, returns on scroll up; its desktop menu pushes the whole page
 │   ├── PhoneMenu.tsx    # Full-screen menu on phones and tablets (desktop keeps the side menu in Navbar)
 │   ├── HeroSection.tsx  # Four-division hero: FLIP thumbnail hand-off, rotating card shape, FOUR LINES watermark
@@ -72,7 +72,7 @@ src/
 │   ├── Footer.tsx       # Light footer: division links, socials, CTAs, giant FOUR LINES wordmark
 │   └── LenisProvider.tsx# Lenis smooth scroll (+ anchors) and the scrollToTarget() helper
 ├── lib/
-│   ├── products.ts      # Every product, its photo size, visible details and spec rows
+│   ├── products.ts      # Every product: photos with part labels (`callouts`), specs and versions
 │   ├── seo.ts           # pageMeta(), SITE_URL, organisation and breadcrumb data
 │   ├── contact.ts       # Phone, email, address, map (empty until supplied) and contactPath()
 │   ├── useSiteNav.ts    # goTo() / pickDivision(): scroll on this page or change page

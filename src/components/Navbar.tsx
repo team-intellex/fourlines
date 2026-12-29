@@ -11,6 +11,7 @@ import {
   isDivisionId,
   type DivisionId,
 } from "@/lib/divisions";
+import { MORE_PAGES } from "@/lib/pages";
 import PhoneMenu from "@/components/PhoneMenu";
 import { easedFade } from "@/lib/fade";
 import SiteLink from "@/components/SiteLink";
@@ -82,6 +83,9 @@ export default function Navbar() {
   const [, section, pathDivision] = pathname.split("/");
   const divisionId: DivisionId | null =
     section === "divisions" ? stageDivision : section === "products" && isDivisionId(pathDivision) ? pathDivision : null;
+
+  /** A product page starts right under the bar: no blur over it until it scrolls. */
+  const onProduct = section === "products" && !!pathDivision;
 
   /** The contact page, with the division this page is about already picked. */
   const contact = contactPath({ division: divisionId });
@@ -376,7 +380,7 @@ export default function Navbar() {
           {GLASS_BLUR.map((style, i) => (
             <div
               key={i}
-              className={`absolute inset-0 ${i >= CLEAR_LAYERS && glass === "clear" ? "hidden" : ""}`}
+              className={`absolute inset-0 ${glass === "clear" && (i >= CLEAR_LAYERS || onProduct) ? "hidden" : ""}`}
               style={style}
             />
           ))}
@@ -543,8 +547,8 @@ export default function Navbar() {
             </div>
 
             <nav
-              aria-label="Divisions"
-              className="flex-1 flex flex-col justify-center gap-8 xl:gap-[30px] px-8 xl:px-10 font-secondary text-[13px] xl:text-[15px] uppercase"
+              aria-label="Divisions and pages"
+              className="flex-1 flex flex-col justify-center gap-[clamp(10px,2.7svh,26px)] py-4 px-8 xl:px-10 font-secondary text-[13px] xl:text-[15px] uppercase"
             >
               {DIVISIONS.map((d) => {
                 const current = d.id === divisionId;
@@ -582,6 +586,24 @@ export default function Navbar() {
               >
                 <span className="block transition-transform duration-200 group-hover:translate-x-0.5">CONTACT US</span>
               </SiteLink>
+              <span aria-hidden="true" className="h-px w-full shrink-0 bg-slate-200" />
+              {MORE_PAGES.map((p) => {
+                const current = pathname === p.href;
+                return (
+                  <SiteLink
+                    key={p.href}
+                    tabIndex={menuOpen ? 0 : -1}
+                    href={p.href}
+                    onGo={() => go(p.href)}
+                    aria-current={current ? "page" : undefined}
+                    className={`group w-fit pb-1.5 cursor-pointer select-none transition-colors duration-300 ${FOCUS_RING} ${
+                      current ? "text-brand font-black" : "text-[#64748b] hover:text-[#0f172a] font-bold"
+                    }`}
+                  >
+                    <span className="block transition-transform duration-200 group-hover:translate-x-0.5">{p.label}</span>
+                  </SiteLink>
+                );
+              })}
             </nav>
 
             <div className="px-8 xl:px-10 pb-8 shrink-0 space-y-6">
@@ -597,7 +619,7 @@ export default function Navbar() {
                 <SiteLink
                   tabIndex={menuOpen ? 0 : -1}
                   href={contact} onGo={() => go(contact)}
-                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-blue-50 ${FOCUS_RING}`}
+                  className={`inline-flex h-10 items-center justify-center w-full px-3 rounded-full! border-[1.5px] font-secondary text-[12px] xl:text-[13px] font-semibold cursor-pointer transition-colors hover:bg-brand/8 ${FOCUS_RING}`}
                   style={{ borderColor: BLUE, color: BLUE }}
                 >
                   Sales Enquiry

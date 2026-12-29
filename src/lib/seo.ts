@@ -62,7 +62,7 @@ export const WEBSITE = {
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
 
-/** What kind of page this is and, for a page that lists products, which ones. Leave demo products out. */
+/** What kind of page this is and, for a page that lists products, which ones. */
 export const pageData = (
   type: "AboutPage" | "ContactPage" | "CollectionPage",
   name: string,

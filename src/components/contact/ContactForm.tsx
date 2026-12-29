@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type InputHTMLAttributes } fro
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import { PRODUCTS, productsIn } from "@/lib/products";
+import { RANGE } from "@/lib/range";
 import { CONTACT } from "@/lib/contact";
 import { FOCUS_RING } from "@/components/home/motion";
 
@@ -70,7 +71,12 @@ export default function ContactForm({
   const [message, setMessage] = useState("");
   const listId = useId();
   const jobId = useId();
-  const names = [...new Set((division ? productsIn(division) : PRODUCTS).map((p) => p.name))];
+  const names = [
+    ...new Set([
+      ...(division ? productsIn(division) : PRODUCTS).map((p) => p.name),
+      ...(division ? RANGE[division] : Object.values(RANGE).flat()).flatMap((c) => c.items.map((i) => i.name)),
+    ]),
+  ];
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
