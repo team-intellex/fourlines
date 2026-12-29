@@ -12,8 +12,8 @@ const FOCUS_RING =
 
 /** White text on every panel; on a light colour it turns black while the panel is open. */
 const ink = (d: Division, isOpen: boolean) => (d.light && isOpen ? "#18220a" : "#ffffff");
-/** The text fades to its new colour; on closing it waits for the panel, so turning white is the last step. Lines and discs follow through currentColor. */
-const inkFade = (isOpen: boolean) => `color 600ms ease-in-out ${isOpen ? 0 : 550}ms`;
+/** The text fades to its new colour along with the panel, and back to white faster. Lines and discs follow through currentColor. */
+const inkFade = (isOpen: boolean) => (isOpen ? "color 600ms ease-in-out" : "color 300ms ease-out");
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 /**
