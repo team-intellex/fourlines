@@ -449,8 +449,6 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const DEFAULT_PRODUCT_PATH = "/products/mobility/fuel-water-tankers";
-
 export const productPath = (p: Product) => `/products/${p.division}/${p.slug}`;
 
 /** Names repeat across divisions, so titles carry the division too when there is room for it. */

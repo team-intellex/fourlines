@@ -72,6 +72,7 @@ src/
 │   ├── Footer.tsx       # Light footer: division links, socials, CTAs, giant FOUR LINES wordmark
 │   └── LenisProvider.tsx# Lenis smooth scroll (+ anchors) and the scrollToTarget() helper
 ├── lib/
+│   ├── catalogue.ts     # The picture cards on the All Products page, in order
 │   ├── products.ts      # Every product: photos with part labels (`callouts`), specs and versions
 │   ├── seo.ts           # pageMeta(), SITE_URL, organisation and breadcrumb data
 │   ├── contact.ts       # Phone, email, address, map (empty until supplied) and contactPath()

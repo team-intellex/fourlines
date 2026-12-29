@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { DIVISION_BY_ID } from "@/lib/divisions";
-import { DEFAULT_PRODUCT_PATH, findProduct, productPath, type Product } from "@/lib/products";
+import { findProduct, productPath, type Product } from "@/lib/products";
 import { FOCUS_RING, GUTTER, WordFill, useMotion } from "@/components/home/motion";
 
 const pick = (division: string, slug: string) => findProduct(division, slug) as Product;
@@ -43,7 +43,7 @@ export default function Equipment() {
       <div className="flex flex-wrap items-end justify-between gap-8">
         <WordFill lines={["Equipment built", "for *real sites*"]} />
         <Link
-          href={DEFAULT_PRODUCT_PATH}
+          href="/products"
           className={`group inline-flex h-14 items-center gap-4 rounded-full bg-[#0a1230] px-7 text-[15px] font-semibold text-white transition-colors hover:bg-brand ${FOCUS_RING}`}
         >
           View all products

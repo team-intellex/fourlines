@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ContactDirect from "@/components/contact/ContactDirect";
 import ContactHero from "@/components/contact/ContactHero";
+import { CATALOGUE } from "@/lib/catalogue";
 import { isDivisionId } from "@/lib/divisions";
 import { findProduct } from "@/lib/products";
 import { RANGE } from "@/lib/range";
@@ -25,10 +26,11 @@ export default async function ContactPage({ searchParams }: Props) {
   const division = read("division");
   const start = {
     division: isDivisionId(division) ? division : null,
-    // A product page by its slug, or any name in the client's list.
+    // A product page by its slug, or any name in the client's list or on All Products.
     product:
       findProduct(division, read("product"))?.name ??
       Object.values(RANGE).flat().flatMap((c) => c.items).find((i) => i.name === read("product"))?.name ??
+      Object.values(CATALOGUE).flat().find((c) => c.name === read("product"))?.name ??
       "",
     job: (["need", "quantity", "timing"] as const)
       .filter((key) => read(key))

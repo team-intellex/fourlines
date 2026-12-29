@@ -5,15 +5,18 @@ import Link from "next/link";
 import { ArrowRight, Check, Search, SlidersHorizontal, X } from "lucide-react";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
-import { productPath, productsIn } from "@/lib/products";
+import { CATALOGUE } from "@/lib/catalogue";
 import { RANGE } from "@/lib/range";
 import CategoryItems from "@/components/products/CategoryList";
 import ProductPicture from "@/components/product/ProductPicture";
 import { FOCUS_RING, GUTTER } from "@/components/home/motion";
 
-const total = (id: DivisionId) => RANGE[id].reduce((n, c) => n + c.items.length, 0);
+const total = (id: DivisionId) => CATALOGUE[id].length;
 
-/** The client's whole range: Division > Category > Product, with filters and a search. */
+/**
+ * Every product as a picture grid, by division. Ticking a category or searching
+ * also lists the product names in range.ts that have no picture yet.
+ */
 export default function ProductCatalogue() {
   const [division, setDivision] = useState<DivisionId | null>(null);
   /** Chosen categories, as "division/category" because some names repeat. None means all. */
@@ -37,23 +40,24 @@ export default function ProductCatalogue() {
     setPicked(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]);
   };
 
+  const chosen = (id: DivisionId, name: string) => picked.length === 0 || picked.includes(`${id}/${name}`);
+  const asked = words.length > 0 || picked.length > 0;
   const groups = DIVISIONS.filter((d) => !division || d.id === division)
-    .map((d) => ({
-      d,
-      categories: RANGE[d.id]
-        .filter((c) => picked.length === 0 || picked.includes(`${d.id}/${c.name}`))
-        .map((c) => ({
-          ...c,
-          // Products with a page of their own, then every name in the category.
-          pages: productsIn(d.id).filter(
-            (p) => p.category === c.name && match(p.name, d.name, c.name, p.summary, p.options.join(" "), p.specs.map((s) => s.value).join(" ")),
-          ),
-          items: c.items.filter((i) => match(i.name, d.name, c.name)),
-        }))
-        .filter((c) => c.pages.length + c.items.length > 0),
-    }))
-    .filter((g) => g.categories.length > 0);
-  const found = groups.reduce((n, g) => n + g.categories.reduce((m, c) => m + c.items.length, 0), 0);
+    .map((d) => {
+      const covered = CATALOGUE[d.id].flatMap((c) => c.covers);
+      return {
+        d,
+        cards: CATALOGUE[d.id].filter((c) => chosen(d.id, c.category) && match(c.name, d.name, c.category, c.words)),
+        more: !asked
+          ? []
+          : RANGE[d.id]
+              .filter((c) => chosen(d.id, c.name))
+              .map((c) => ({ name: c.name, items: c.items.filter((i) => !i.page && !covered.includes(i.name) && match(i.name, d.name, c.name)) }))
+              .filter((c) => c.items.length > 0),
+      };
+    })
+    .filter((g) => g.cards.length + g.more.length > 0);
+  const found = groups.reduce((n, g) => n + g.cards.length + g.more.reduce((m, c) => m + c.items.length, 0), 0);
 
   return (
     <section className={`bg-white pb-24 pt-28 lg:pb-[120px] lg:pt-[clamp(120px,10.5cqw,180px)] ${GUTTER}`}>
@@ -135,7 +139,6 @@ export default function ProductCatalogue() {
                             {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                           </span>
                           <span className="min-w-0 flex-1">{c.name}</span>
-                          <span className="text-slate-500">{c.items.length}</span>
                         </label>
                       </li>
                     );
@@ -178,23 +181,21 @@ export default function ProductCatalogue() {
         {found} products shown
       </p>
 
-      {groups.map(({ d, categories }) => (
+      {groups.map(({ d, cards, more }) => (
         <section
           key={d.id}
           aria-labelledby={`${d.id}-products`}
-          className="division-in mt-14 border-t-[5px] pt-6 lg:mt-20"
-          style={{ ["--accent" as string]: d.color, borderColor: d.color }}
+          className="division-in mt-14 grid gap-5 lg:mt-20 lg:grid-cols-[minmax(0,21%)_minmax(0,1fr)]"
+          style={{ ["--accent" as string]: d.color }}
         >
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div className="min-w-0">
-              <h2 id={`${d.id}-products`} className="font-display text-4xl uppercase leading-[0.98] lg:text-[clamp(32px,3cqw,50px)]">
-                {d.name}
-              </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-slate-500">{d.tagline}</p>
-            </div>
+          <div className="min-w-0 border-t-[5px] pt-5" style={{ borderColor: d.color }}>
+            <h2 id={`${d.id}-products`} className="font-display text-4xl uppercase leading-[0.98] lg:text-[clamp(30px,2.7cqw,46px)]">
+              {d.name}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-500">{d.tagline}</p>
             <Link
               href={`/divisions/${d.id}`}
-              className={`group inline-flex min-h-11 items-center gap-2.5 text-sm font-semibold ${FOCUS_RING}`}
+              className={`group mt-2 inline-flex min-h-11 items-center gap-2.5 text-sm font-semibold ${FOCUS_RING}`}
               style={{ color: DIVISION_CONTENT[d.id].theme.text }}
             >
               Visit {d.name}
@@ -202,44 +203,43 @@ export default function ProductCatalogue() {
             </Link>
           </div>
 
-          {categories.map((c) => (
-            <div key={c.name} className="mt-6 grid gap-5 border-t border-slate-200 pt-6 lg:grid-cols-[minmax(0,24%)_minmax(0,1fr)] lg:gap-8">
-              <div>
-                <h3 className="font-tertiary text-xl font-semibold leading-snug tracking-[-0.02em]">{c.name}</h3>
-                <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-slate-500">{c.text}</p>
-              </div>
-              <div className="min-w-0">
-                {c.pages.length > 0 && (
-                  <ul className="mb-4 grid grid-cols-2 gap-1.5 lg:grid-cols-3">
-                    {c.pages.map((p) => (
-                      <li key={p.slug} className="min-w-0">
-                        <Link
-                          href={productPath(p)}
-                          className={`group relative flex aspect-[4/3.2] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] ${FOCUS_RING}`}
-                        >
-                          {/* The site's tilted square, a quarter turn on hover. */}
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-[26%] top-[14%] aspect-square w-[48%] -rotate-[14deg] rounded-[16%] opacity-0 transition-[rotate,opacity] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:rotate-[76deg] group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-                            style={{ backgroundColor: d.color }}
-                          />
-                          <ProductPicture
-                            photo={p.photos[0]}
-                            sizes="(max-width: 1023px) 45vw, 25vw"
-                            cutout="inset-x-[11%] bottom-[25%] top-[11%]"
-                            full="inset-x-0 top-0 bottom-[36px] sm:bottom-[50px]"
-                            className="transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-                          />
-                          <span className="relative truncate px-3 pb-3 text-xs font-medium sm:px-4 sm:pb-4 sm:text-sm">{p.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <div className="min-w-0 lg:border-t-[5px] lg:pt-1.5" style={{ borderColor: d.color }}>
+            {cards.length > 0 && (
+              <ul className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
+                {cards.map((p) => (
+                  <li key={p.name} className="min-w-0">
+                    <Link
+                      href={p.href}
+                      prefetch={false}
+                      className={`group relative flex aspect-[4/3.6] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] ${FOCUS_RING}`}
+                    >
+                      {/* The site's tilted square, a quarter turn on hover. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-[26%] top-[14%] aspect-square w-[48%] -rotate-[14deg] rounded-[16%] opacity-0 transition-[rotate,opacity] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:rotate-[76deg] group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                        style={{ backgroundColor: d.color }}
+                      />
+                      <ProductPicture
+                        photo={p.photo}
+                        sizes="(max-width: 1023px) 45vw, 20vw"
+                        cutout="inset-x-[9%] bottom-[26%] top-[11%]"
+                        full="inset-x-0 top-0 bottom-[36px] sm:bottom-[50px]"
+                        className="transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                      />
+                      <span className="relative truncate px-3 pb-3 text-xs font-medium sm:px-4 sm:pb-4 sm:text-sm">{p.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {more.map((c) => (
+              <div key={c.name} className="mt-6">
+                <h3 className="mb-3 font-tertiary text-base font-semibold">{c.name}</h3>
                 <CategoryItems division={d.id} items={c.items} />
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
       ))}
 
