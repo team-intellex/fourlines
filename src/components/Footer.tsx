@@ -8,6 +8,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { easedFade } from "@/lib/fade";
+import { LIVE } from "@/lib/site";
 import { DIVISIONS, pageAccent } from "@/lib/divisions";
 
 const BLUE = "var(--color-brand)";
@@ -178,18 +179,27 @@ export default function Footer() {
         <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 py-6 lg:py-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-tertiary text-xs lg:text-[13px] text-slate-500">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>FOUR LINES &copy; {new Date().getFullYear()}</span>
+            {/* No texts for these two yet: they wait on test addresses only. */}
+            {!LIVE && (
+              <>
             <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
             <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Privacy Policy
             </a>
+              </>
+            )}
             <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
             <Link href="/policies" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Policies
             </Link>
+            {!LIVE && (
+              <>
             <span className="hidden sm:block w-px h-4 bg-slate-300" aria-hidden="true" />
             <a href="#" className={`hover:text-slate-900 transition-colors ${FOCUS_RING}`}>
               Terms
             </a>
+              </>
+            )}
           </div>
           <span>Mobility &bull; Storage &bull; Enclosure &bull; Rental</span>
         </div>

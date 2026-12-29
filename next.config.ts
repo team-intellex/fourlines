@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
+const OFFICIAL = "https://www.fourlinesuae.com";
+// The address this build is for: NEXT_PUBLIC_SITE_URL if set, otherwise the
+// domain Vercel serves the project on. Once the client's domain is connected
+// there, the next deploy is the live site by itself.
+const given = (process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/$/, "");
+const onDomain = /^https:\/\/(www\.)?fourlinesuae\.com$/.test(given);
+// A branch preview on Vercel is never the live site.
+const live = onDomain && (process.env.VERCEL_ENV ?? "production") === "production";
+
 const nextConfig: NextConfig = {
+  // Read through src/lib/site.ts, the same on the server and in the browser.
+  env: { SITE_ADDRESS: onDomain || !given ? OFFICIAL : given, SITE_LIVE: live ? "yes" : "no" },
   // NEXT_DIST lets a second build sit beside a running one.
   distDir: process.env.NEXT_DIST || ".next",
   // Keeps the small "N" badge off the preview.

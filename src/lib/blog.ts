@@ -1,3 +1,4 @@
+import { LIVE } from "@/lib/site";
 import type { DivisionId } from "@/lib/divisions";
 import { DIVISION_BY_ID } from "@/lib/divisions";
 
@@ -99,8 +100,8 @@ const ALL: Post[] = [
   },
 ];
 
-/** Newest first. */
-export const POSTS = [...ALL].sort((a, b) => b.date.localeCompare(a.date));
+/** Newest first. The samples never reach the client's own domain. */
+export const POSTS = ALL.filter((p) => !LIVE || !p.sample).sort((a, b) => b.date.localeCompare(a.date));
 /** The client's own articles: these are what search engines may list. */
 export const REAL_POSTS = POSTS.filter((p) => !p.sample);
 

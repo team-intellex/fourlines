@@ -4,6 +4,8 @@ import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Navbar from "@/components/Navbar";
 import JsonLd from "@/components/JsonLd";
+import { POSTS } from "@/lib/blog";
+import { MORE_PAGES } from "@/lib/pages";
 import { ORGANIZATION, SITE_URL } from "@/lib/seo";
 
 // The fonts are kept in the project: loaded from Google, a failed download
@@ -63,7 +65,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-black text-white selection:bg-brand/30 font-tertiary">
         <JsonLd data={ORGANIZATION} />
         <LenisProvider>
-          <Navbar />
+          <Navbar pages={MORE_PAGES.filter((p) => p.href !== "/blog" || POSTS.length > 0)} />
           <main data-page="" className="@container w-full min-w-0 flex-grow">
             {children}
           </main>

@@ -4,12 +4,13 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import gsap from "gsap";
+import { LIVE } from "@/lib/site";
 import { scrollToTarget } from "@/components/LenisProvider";
 import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
 
 /**
  * Full-screen background film. Put the file in public/ and its path here
- * (e.g. "/videos/hero.mp4"); until then the hero shows a play-button placeholder.
+ * (e.g. "/videos/hero.mp4"); until then test addresses show a play-button placeholder.
  */
 const HERO_VIDEO = "";
 
@@ -57,7 +58,7 @@ export default function HomeHero() {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/60 to-transparent" aria-hidden="true" />
 
-      {!HERO_VIDEO && (
+      {!HERO_VIDEO && !LIVE && (
         <div data-play className="absolute left-1/2 top-[30%] -translate-x-1/2 text-center lg:left-[79.5%] lg:top-[29%]">
           <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-white/50 lg:h-28 lg:w-28">
             <Play className="ml-1 h-7 w-7 fill-white" strokeWidth={0} aria-hidden="true" />

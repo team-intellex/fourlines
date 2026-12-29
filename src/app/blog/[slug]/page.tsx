@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import PostCard, { PostFacts, QuoteBox, SampleNote } from "@/components/blog/PostCard";
+import PostCard, { PostFacts, BOX, QuoteBox, SampleNote } from "@/components/blog/PostCard";
 import { FOCUS_RING, GUTTER } from "@/components/home/styles";
 import { POSTS, categoryOf, postPath, relatedPosts } from "@/lib/blog";
 import { SITE_URL, breadcrumbs, pageMeta } from "@/lib/seo";
@@ -66,7 +66,7 @@ export default async function PostPage({ params }: Props) {
             <PostFacts post={post} />
             {post.sample && <SampleNote>Sample article, not listed on Google</SampleNote>}
           </div>
-          <div className="relative mt-6 aspect-[3/2] overflow-hidden rounded-[8px] bg-[#f2f2f3] sm:aspect-[2/1]">
+          <div className="relative mt-6 aspect-[3/2] overflow-hidden rounded-[12px] bg-[#f2f2f3] sm:aspect-[2/1]">
             <Image src={post.image.src} alt={post.image.alt} fill priority sizes="(max-width: 1180px) 92vw, 1120px" className="object-cover" />
           </div>
 
@@ -97,9 +97,9 @@ export default async function PostPage({ params }: Props) {
                 </section>
               ))}
             </div>
-            <aside className="space-y-8 lg:sticky lg:top-28 lg:self-start">
+            <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
               {headings.length > 1 && (
-                <nav aria-labelledby="in-this-article" className="max-lg:hidden">
+                <nav aria-labelledby="in-this-article" className={`p-6 max-lg:hidden ${BOX}`}>
                   <h2 id="in-this-article" className="text-base font-semibold">
                     In this article
                   </h2>
@@ -123,7 +123,7 @@ export default async function PostPage({ params }: Props) {
         <section className={`border-t border-slate-200 py-14 lg:py-20 ${GUTTER}`}>
           <div className="mx-auto max-w-[1120px]">
             <h2 className="font-display text-[clamp(22px,2.1cqw,34px)] uppercase leading-tight">Related articles</h2>
-            <ul className="mt-7 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-9 lg:grid-cols-3">
+            <ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:mt-9 lg:grid-cols-3">
               {related.map((p) => (
                 <li key={p.slug} className="min-w-0 sm:max-lg:last:hidden">
                   <PostCard post={p} heading="h3" />

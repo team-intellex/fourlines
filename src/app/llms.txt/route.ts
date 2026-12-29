@@ -1,4 +1,5 @@
 import { ABOUT } from "@/lib/about";
+import { REAL_POSTS, postPath } from "@/lib/blog";
 import { DIVISIONS } from "@/lib/divisions";
 import { PRODUCTS, productPath } from "@/lib/products";
 import { RANGE } from "@/lib/range";
@@ -20,8 +21,9 @@ export function GET() {
       PRODUCTS.filter((p) => p.division === d.id).map((p) => link(p.name, productPath(p), p.summary)).join("\n"),
       `Full range: ${RANGE[d.id].map((c) => `${c.name} (${c.items.map((i) => i.name).join(", ")})`).join("; ")}.`,
     ]),
+    ...(REAL_POSTS.length ? ["## Articles", REAL_POSTS.map((p) => link(p.title, postPath(p), p.summary)).join("\n")] : []),
     "## Company",
-    [link("About", "/about", "who Four Lines is, what it works by and the industries it serves"), link("All products", "/products"), link("Gallery", "/gallery"), link("Certifications", "/certifications", ABOUT.certifications.map((c) => `${c.code} (${c.text})`).join(", ")), link("Policies", "/policies", "quality, health and safety"), link("Contact and quotes", "/contact")].join("\n"),
+    [link("About", "/about", "who Four Lines is, what it works by and the industries it serves"), link("All products", "/products"), link("Gallery", "/gallery"), link("Certifications", "/certifications", ABOUT.certifications.map((c) => `${c.code} (${c.text})`).join(", ")), link("Policies", "/policies", "quality, health and safety"), ...(REAL_POSTS.length ? [link("Blog", "/blog", "guides and stories on trailers, tanks and enclosures")] : []), link("Contact and quotes", "/contact")].join("\n"),
   ].join("\n\n");
   return new Response(`${text}\n`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

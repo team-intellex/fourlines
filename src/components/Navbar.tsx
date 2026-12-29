@@ -12,7 +12,7 @@ import {
   pageAccent,
   type DivisionId,
 } from "@/lib/divisions";
-import { MORE_PAGES } from "@/lib/pages";
+import type { MORE_PAGES } from "@/lib/pages";
 import PhoneMenu from "@/components/PhoneMenu";
 import { easedFade } from "@/lib/fade";
 import SiteLink from "@/components/SiteLink";
@@ -66,7 +66,8 @@ const GLASS_TINT = {
   dark: easedFade("5 11 31", 0.62, 12, 100),
 };
 
-export default function Navbar() {
+/** `pages` are the ones shown in the menu only. */
+export default function Navbar({ pages }: { pages: typeof MORE_PAGES }) {
   const pathname = usePathname();
   const { goTo, pickDivision } = useSiteNav();
   const [glass, setGlass] = useState<"clear" | "light" | "dark">("clear");
@@ -503,6 +504,7 @@ export default function Navbar() {
 
       {/* ── Phones and tablets: a full-screen menu ── */}
       <PhoneMenu
+        pages={pages}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onGo={go}
@@ -598,7 +600,7 @@ export default function Navbar() {
                 <span className="block transition-transform duration-200 group-hover:translate-x-0.5">CONTACT US</span>
               </SiteLink>
               <span aria-hidden="true" className="h-px w-full shrink-0 bg-slate-200" />
-              {MORE_PAGES.map((p) => {
+              {pages.map((p) => {
                 const current = pathname === p.href;
                 return (
                   <SiteLink

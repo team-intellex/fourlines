@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Search, X } from "lucide-react";
 import SiteLink from "@/components/SiteLink";
-import { MORE_PAGES } from "@/lib/pages";
+import type { MORE_PAGES } from "@/lib/pages";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
 interface PhoneMenuProps {
+  pages: typeof MORE_PAGES;
   open: boolean;
   onClose: () => void;
   /** Close the menu and go to a page (or, for a number, to that scroll position on the home page). */
@@ -29,7 +30,7 @@ interface PhoneMenuProps {
  * the links rise in. The close button, logo and search sit exactly where the
  * bar has them, so the bar seems to stay put.
  */
-export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, division, contact, style }: PhoneMenuProps) {
+export default function PhoneMenu({ pages, open, onClose, onGo, onDivision, pathname, division, contact, style }: PhoneMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   // The tiles' pictures load the first time the menu is opened, not with every page.
@@ -150,7 +151,7 @@ export default function PhoneMenu({ open, onClose, onGo, onDivision, pathname, d
                 ))}
               </ul>
               <ul className={`mt-3 flex flex-wrap gap-2 ${rise}`} style={wait(4)}>
-                {MORE_PAGES.map((p) => (
+                {pages.map((p) => (
                   <li key={p.href}>
                     <SiteLink
                       href={p.href}

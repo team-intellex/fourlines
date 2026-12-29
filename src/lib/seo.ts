@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CONTACT } from "@/lib/contact";
+import { LIVE, SITE_URL } from "@/lib/site";
 
-/** The site's public address. Set NEXT_PUBLIC_SITE_URL to the real domain when it goes live. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fourlines-henna.vercel.app").replace(/\/$/, "");
+export { SITE_URL };
 export const SITE_NAME = "Four Lines Industries LLC";
 
 /** Longest title and description that search results show without cutting. */
@@ -18,6 +18,7 @@ const SHARE_IMAGE = { url: "/opengraph-image.png", alt: SITE_NAME };
 /**
  * Everything search engines and link previews need for one page. `path` is its
  * one official address; `index: false` keeps a page that isn't real yet out of search results.
+ * A test address is kept out of them as a whole.
  */
 export function pageMeta({ title, description, path, index = true }: { title: string; description: string; path: string; index?: boolean }): Metadata {
   const long = `${title} | Four Lines Industries`;
@@ -25,7 +26,7 @@ export function pageMeta({ title, description, path, index = true }: { title: st
   return {
     title: { absolute: full },
     description,
-    ...(!index && { robots: { index: false } }),
+    ...((!index || !LIVE) && { robots: { index: false } }),
     alternates: { canonical: path },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "en", title: full, description, url: path, images: [SHARE_IMAGE] },
     twitter: { card: "summary_large_image", title: full, description, images: [SHARE_IMAGE] },
