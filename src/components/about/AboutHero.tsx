@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ABOUT } from "@/lib/about";
-import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
+import { GUTTER, HERO_TURN, rideScroll, useMotion } from "@/components/home/motion";
 
 /**
  * One line of type, and one machine that drives in along its ground line and
@@ -15,7 +15,10 @@ export default function AboutHero() {
   const [ready, setReady] = useState(false);
 
   useMotion(ref, (root) => {
-    gsap.to(root.querySelector("[data-shape]"), {
+    const shape = root.querySelector("[data-shape]");
+    const riding = rideScroll(root, [[shape, { transform: ["rotate(0deg)", `rotate(${HERO_TURN.rotate}deg)`] }]]);
+    if (riding) return riding;
+    gsap.to(shape, {
       rotate: HERO_TURN.rotate,
       ease: "none",
       scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },

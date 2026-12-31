@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, type CSSProperties, type Ref } from "react";
+import { useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { HERO_TURN, useMotion } from "@/components/home/motion";
+import { HERO_TURN, TOUCH, rideScroll, useMotion } from "@/components/home/motion";
 import { DIVISION_EVENT, DIVISION_SELECT_EVENT, isDivisionId, type DivisionId } from "@/lib/divisions";
 
 interface HeroSlide {
@@ -136,7 +136,7 @@ const PAGE_BG = "linear-gradient(180deg, #eaeff4 0%, #eaeff4 58%, #ffffff 96%)";
  * Pictures drawn from the site's font (160px of light around a 2613 x 352 word
  * at 400px type), so every browser shows them alike. --type is the type size.
  */
-function Wordmark({ onCard = false, boxRef }: { onCard?: boolean; boxRef?: Ref<HTMLDivElement> }) {
+function Wordmark({ onCard = false }: { onCard?: boolean }) {
   const layers: CSSProperties[] = onCard
     ? [letterMask("shade"), letterMask("light")]
     : [{ background: "url(/images/wordmark-page.webp) 0 0 / 100% 100%" }];
@@ -146,7 +146,6 @@ function Wordmark({ onCard = false, boxRef }: { onCard?: boolean; boxRef?: Ref<H
       className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22svh] lg:pt-[17svh]"
     >
       <div
-        ref={boxRef}
         className="relative shrink-0 [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
         style={{
           width: "calc(var(--type) * 7.3325)",
@@ -175,30 +174,10 @@ const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the 
 const SHAPE_CORNER_LANDSCAPE = { x: 0.47, y: 0.18 };
 const SHAPE_CORNER_PORTRAIT = { x: 0.5, y: 0.12 }; // phones/tablets: keep the bottom-left text column off the card
 
-// Phones and tablets get the card drawn on a canvas the size of the hero. As a
-// page element it is over 4000 pixels wide on a phone, and Safari repaints
-// something that big in pieces while it turns, which flickers.
-const DRAWN = "(max-width: 1023px), (pointer: coarse)";
-
-interface CardLook {
-  stops: string[];
-  shade: string;
-  light: string;
-}
-
-/** One letter picture filled with one colour, at the size it is drawn. */
-function tinted(img: HTMLImageElement, colour: string, w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  const ctx = c.getContext("2d");
-  if (!ctx) return c;
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = colour;
-  ctx.fillRect(0, 0, c.width, c.height);
-  return c;
-}
+// Phones and tablets get the card as one finished picture on a canvas, which
+// the phone's graphics chip turns by itself. Drawn as a page element it is over
+// 4000 pixels wide there, and Safari repaints something that big in pieces.
+const CARD_PIXELS = 2600; // the picture's largest side, about 2.5 per point on a phone
 
 // Thumbnail row for a given active slide: the next three in ring order.
 function ringAfter(index: number) {
@@ -286,56 +265,29 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const shapeAngleRef = useRef(0);
   // Live angle/scale of the shape; the DOM transform is derived from these.
   const shapeStateRef = useRef({ angle: 0, scale: 1 });
-  // The extra turn and growth from scrolling the hero away.
-  const scrollTurnRef = useRef({ turn: 0, grow: 1 });
-  // Phones and tablets: the drawn card and what it needs.
+  // Phones and tablets: the turning square, its picture, and the letters lying on it.
+  const phoneTurnRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const wordRef = useRef<HTMLDivElement>(null);
-  const placeRef = useRef({ W: 0, H: 0, cx: 0, cy: 0, side: 0 });
-  const lookRef = useRef<CardLook | null>(null);
-  const letterImages = useRef<{ shade?: HTMLImageElement; light?: HTMLImageElement }>({});
-  const letterCache = useRef(new Map<string, { key: string; picture: HTMLCanvasElement }>());
+  const phoneLettersRef = useRef<HTMLDivElement>(null);
+  const stopsRef = useRef<string[] | null>(null);
 
-  /** Draws the card and the letters on it, exactly as the page elements show them on desktop. */
-  const drawCard = useCallback(() => {
+  /** Draws the card's picture: only on layout and while the hero moves to another division, never on scroll. */
+  const drawCard = useCallback((side: number) => {
     const canvas = canvasRef.current;
-    const { W, H, cx, cy, side } = placeRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !W || !window.matchMedia(DRAWN).matches) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const w = Math.round(W * dpr);
-    const h = Math.round(H * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+    if (!canvas || !ctx) return;
+    const size = Math.round(Math.min(side * Math.min(window.devicePixelRatio || 1, 3), CARD_PIXELS));
+    if (canvas.width !== size) canvas.width = canvas.height = size;
+    if (!stopsRef.current || transitioningRef.current)
+      stopsRef.current = [gradStopLightRef, gradStopMidRef, gradStopDarkRef].map((stop) =>
+        stop.current ? getComputedStyle(stop.current).stopColor : "#000"
+      );
 
-    // The colours only change while the hero moves to another division.
-    if (!lookRef.current || transitioningRef.current) {
-      const stop = (el: SVGStopElement | null) => (el ? getComputedStyle(el).stopColor : "#000");
-      const letters = cardLettersRef.current;
-      const tone = letters ? getComputedStyle(letters) : null;
-      lookRef.current = {
-        stops: [stop(gradStopLightRef.current), stop(gradStopMidRef.current), stop(gradStopDarkRef.current)],
-        shade: tone?.getPropertyValue("--letter-shade").trim() || "#000",
-        light: tone?.getPropertyValue("--letter-light").trim() || "#fff",
-      };
-    }
-    const look = lookRef.current;
-
-    const rad = Math.PI / 180;
-    const { angle, scale } = shapeStateRef.current;
-    const { turn, grow } = scrollTurnRef.current;
-    const half = side / 2;
-    const rest = (SHAPE_TILT_DEG + angle) * rad;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, w, h);
-    ctx.setTransform(dpr, 0, 0, dpr, cx * dpr, cy * dpr);
-    ctx.rotate(turn * rad + rest);
-    ctx.scale(grow * scale, grow * scale);
-
-    const r = (SHAPE_CORNER_RX / 1000) * side;
+    const half = size / 2;
+    const rest = ((SHAPE_TILT_DEG + shapeStateRef.current.angle) * Math.PI) / 180;
+    ctx.setTransform(1, 0, 0, 1, half, half);
+    ctx.clearRect(-half, -half, size, size);
+    const r = (SHAPE_CORNER_RX / 1000) * size;
     ctx.beginPath();
     ctx.moveTo(-half + r, -half);
     ctx.arcTo(half, -half, half, half, r);
@@ -343,7 +295,6 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     ctx.arcTo(-half, half, -half, -half, r);
     ctx.arcTo(-half, -half, half, -half, r);
     ctx.closePath();
-
     // The lighting does not turn with the division, only the card does.
     const line = (x: number, y: number) => {
       const px = x * Math.cos(rest) + y * Math.sin(rest);
@@ -351,7 +302,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       return ctx.createLinearGradient(-px, -py, px, py);
     };
     const theme = line(half, half);
-    look.stops.forEach((colour, i) => theme.addColorStop(i / 2, colour));
+    stopsRef.current.forEach((colour, i) => theme.addColorStop(i / 2, colour));
     ctx.fillStyle = theme;
     ctx.fill();
     const sheen = line(half * 0.8, half);
@@ -360,37 +311,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     sheen.addColorStop(1, "rgba(0,0,0,0.18)");
     ctx.fillStyle = sheen;
     ctx.fill();
-
-    // The raised letters stand still, and show only where the card is.
-    const word = wordRef.current;
-    if (!word) return;
-    const box = [word.offsetLeft * dpr, word.offsetTop * dpr, word.offsetWidth * dpr, word.offsetHeight * dpr] as const;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = "source-atop";
-    for (const name of ["shade", "light"] as const) {
-      const img = letterImages.current[name];
-      if (!img) continue;
-      const key = `${look[name]} ${box[2]} ${box[3]}`;
-      let entry = letterCache.current.get(name);
-      if (entry?.key !== key) {
-        entry = { key, picture: tinted(img, look[name], box[2], box[3]) };
-        letterCache.current.set(name, entry);
-      }
-      ctx.drawImage(entry.picture, ...box);
-    }
   }, []);
-
-  useEffect(() => {
-    if (!window.matchMedia(DRAWN).matches) return;
-    for (const name of ["shade", "light"] as const) {
-      const img = new window.Image();
-      img.onload = () => {
-        letterImages.current[name] = img;
-        drawCard();
-      };
-      img.src = `/images/wordmark-${name}.webp`;
-    }
-  }, [drawCard]);
 
   // Lays the card out from the hero's current size and applies its rotation.
   // The card is a square of side S placed so that, at the resting tilt, its
@@ -433,8 +354,18 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     const counter = `rotate(${-(SHAPE_TILT_DEG + angle)} 0.5 0.5)`;
     themeGradRef.current?.setAttribute("gradientTransform", counter);
     sheenGradRef.current?.setAttribute("gradientTransform", counter);
-    placeRef.current = { W, H, cx, cy, side };
-    drawCard();
+    const phone = phoneTurnRef.current;
+    if (phone && window.matchMedia(TOUCH).matches) {
+      const square = phone.firstElementChild as HTMLElement;
+      Object.assign(phone.style, { left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height });
+      square.style.transform = card.style.transform;
+      const still = phoneLettersRef.current;
+      if (still) {
+        (still.parentElement as HTMLElement).style.transform = `rotate(${-(SHAPE_TILT_DEG + angle)}deg) scale(${1 / scale})`;
+        Object.assign(still.style, { left: `${h - cx}px`, top: `${h - cy}px`, width: `${W}px`, height: `${H}px`, transformOrigin: `${cx}px ${cy}px` });
+      }
+      drawCard(side);
+    }
   }, [drawCard]);
 
   // Lay the card out on mount and whenever the viewport changes.
@@ -460,23 +391,32 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   // square. It drives variables read by the card's own `rotate`/`scale`
   // properties, so it adds to the division turn above instead of fighting it.
   useMotion(sectionRef, (root) => {
-    const state = scrollTurnRef.current;
-    gsap.fromTo(
-      state,
-      { turn: 0, grow: 1 },
-      {
-        turn: HERO_TURN.rotate,
-        grow: HERO_TURN.scale,
-        ease: "none",
-        onUpdate: () => {
-          const card = shapeCardRef.current;
-          card?.style.setProperty("--turn", `${state.turn}`);
-          card?.style.setProperty("--grow", `${state.grow}`);
-          drawCard();
-        },
-        scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
-      }
-    );
+    const phone = phoneTurnRef.current;
+    const still = phoneLettersRef.current;
+    // The letters undo the card's movement exactly. 1/scale is not a straight line, so it gets steps.
+    const at = (p: number) => ({ turn: HERO_TURN.rotate * p, grow: 1 + (HERO_TURN.scale - 1) * p });
+    const steps = Array.from({ length: 13 }, (_, i) => at(i / 12));
+    const riding = rideScroll(root, [
+      [phone, [0, 1].map((p) => ({ transform: `rotate(${at(p).turn}deg) scale(${at(p).grow})` }))],
+      [still, steps.map(({ turn, grow }) => ({ transform: `rotate(${-turn}deg) scale(${1 / grow})` }))],
+    ]);
+    if (riding) return riding;
+    const state = { p: 0 };
+    gsap.to(state, {
+      p: 1,
+      ease: "none",
+      onUpdate: () => {
+        const { turn, grow } = at(state.p);
+        if (window.matchMedia(TOUCH).matches) {
+          if (phone) phone.style.transform = `rotate(${turn}deg) scale(${grow})`;
+          if (still) still.style.transform = `rotate(${-turn}deg) scale(${1 / grow})`;
+        }
+        const card = shapeCardRef.current;
+        card?.style.setProperty("--turn", `${turn}`);
+        card?.style.setProperty("--grow", `${grow}`);
+      },
+      scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
+    });
   });
 
   const textSlide = HERO_SLIDES[textIndex];
@@ -697,7 +637,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       if (stopDark) tl.to(stopDark, { stopColor: next.gradientDark, ...colour }, 0.25);
       if (cardLettersRef.current) {
         tl.to(
-          cardLettersRef.current,
+          [cardLettersRef.current, phoneLettersRef.current].filter(Boolean),
           { "--letter-light": next.letterLight, "--letter-shade": next.letterShade, ...colour },
           0.25
         );
@@ -888,8 +828,22 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       className="@container relative w-full h-svh min-h-[600px] lg:min-h-[640px] overflow-hidden select-none isolate"
       style={{ background: PAGE_BG }}
     >
-      <Wordmark boxRef={wordRef} />
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full will-change-transform drawn:block" />
+      <Wordmark />
+      {/* Phones and tablets: the scroll turns the outer box, a change of division the inner one. */}
+      <div aria-hidden="true" ref={phoneTurnRef} className="pointer-events-none absolute hidden will-change-transform drawn:block">
+        <div className="absolute inset-0 overflow-hidden rounded-[15%]">
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+          <div className="absolute inset-0">
+            <div
+              ref={phoneLettersRef}
+              className="absolute will-change-transform"
+              style={{ "--letter-light": initialSlide.letterLight, "--letter-shade": initialSlide.letterShade } as CSSProperties}
+            >
+              <Wordmark onCard />
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)

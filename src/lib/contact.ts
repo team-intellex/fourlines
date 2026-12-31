@@ -9,7 +9,9 @@ export const CONTACT = {
   phone: "+971 54 353 1444",
   /** The office line. */
   phone2: "+971 7 222 0035",
-  /** Where enquiries go. Once set, the form opens the visitor's email app with everything filled in. */
+  /** The WhatsApp number for enquiries: country code first, digits only. */
+  whatsapp: "971543531444",
+  /** Where enquiries go. */
   email: "info@fourlinesuae.com",
   /** Street, area, city. */
   address: "Al Ghail Industrial Area, Ras Al Khaimah",
@@ -23,8 +25,6 @@ export interface EnquiryStart {
   division?: DivisionId | null;
   product?: string;
   need?: string;
-  quantity?: string;
-  timing?: string;
 }
 
 export function contactPath(start: EnquiryStart = {}) {
@@ -33,3 +33,7 @@ export function contactPath(start: EnquiryStart = {}) {
   const text = query.toString();
   return text ? `/contact?${text}` : "/contact";
 }
+
+/** Links that open the visitor's own app with the message filled in. */
+export const mailLink = (subject: string, text: string) => `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+export const whatsappLink = (text: string) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;

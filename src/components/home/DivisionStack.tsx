@@ -37,20 +37,23 @@ const GLIDE = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 /**
  * A card's opening, waiting at its first frame. The colour grows out of the
- * point the line touches, and what stands on it follows once it is there. These are the browser's own
- * animations, of sizes, turns and fades only: the graphics chip runs them by
- * itself, so they stay smooth while the page is scrolling or busy. Do not move
+ * point the line touches and brings the machine with it; the words follow. These
+ * are the browser's own animations, of sizes, turns and fades only: the graphics
+ * chip runs them by itself, so they stay smooth while the page is scrolling or busy. Do not move
  * them to GSAP, which has to set every frame from the page's scripts.
  */
 function openCard(stop: HTMLElement) {
   const line = 120;
+  const machine = stop.querySelector<HTMLElement>("[data-machine]");
+  if (machine) machine.style.transformOrigin = `${stop.offsetWidth - machine.offsetLeft}px ${ARRIVAL - machine.offsetTop}px`;
   const parts: [string, Keyframe, number, number, string][] = [
     ["[data-last]", { transform: "scaleX(0)" }, 0, line, "linear"],
     ["[data-fill]", { transform: `scale(0, ${4 / stop.offsetHeight})` }, line - 20, 1100, GLIDE],
-    ["[data-square]", { transform: "rotate(-90deg)" }, line, 1300, GLIDE],
+    // The machine grows from the same point, at the same pace: always inside the colour, and home with it.
+    ["[data-machine]", { transform: "scale(0)" }, line - 20, 1100, GLIDE],
+    ["[data-square]", { transform: "rotate(-90deg)" }, line - 20, 1100, GLIDE],
     ["[data-arrow]", { transform: "scale(0)" }, 400, 700, "cubic-bezier(0.3, 1.3, 0.5, 1)"],
     ["[data-copy]", { opacity: 0 }, 620, 550, "ease-out"],
-    ["[data-machine]", { transform: "translateX(24%)", opacity: 0 }, 560, 1000, "cubic-bezier(0.2, 0.7, 0.2, 1)"],
   ];
   return parts.flatMap(([part, from, delay, duration, easing]) =>
     Array.from(stop.querySelectorAll<HTMLElement>(part), (el) => {

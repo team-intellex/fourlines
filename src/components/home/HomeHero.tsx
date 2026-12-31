@@ -6,7 +6,7 @@ import { ArrowRight, Play } from "lucide-react";
 import gsap from "gsap";
 import { LIVE } from "@/lib/site";
 import { scrollToTarget } from "@/components/LenisProvider";
-import { GUTTER, HERO_TURN, useMotion } from "@/components/home/motion";
+import { GUTTER, HERO_TURN, rideScroll, useMotion } from "@/components/home/motion";
 
 /**
  * Full-screen background film. Put the file in public/ and its path here
@@ -24,6 +24,12 @@ export default function HomeHero() {
 
   useMotion(ref, (root) => {
     const q = gsap.utils.selector(root);
+    const riding = rideScroll(root, [
+      [q("[data-shape]")[0], { transform: ["rotate(0deg) scale(1)", `rotate(${HERO_TURN.rotate}deg) scale(${HERO_TURN.scale})`] }],
+      [q("[data-copy]")[0], { transform: ["translateY(0%)", "translateY(-45%)"], opacity: [1, 0] }],
+      [q("[data-play]")[0], { transform: ["translateY(0px)", "translateY(160px)"], opacity: [1, 0] }],
+    ]);
+    if (riding) return riding;
     gsap
       .timeline({
         defaults: { ease: "none" },
@@ -51,7 +57,7 @@ export default function HomeHero() {
         <div className="absolute inset-0 -rotate-[13deg]" aria-hidden="true">
           <div
             data-shape
-            className="absolute left-[45%] top-[6%] aspect-square w-[max(95cqw,95vh)] rounded-[15%]"
+            className="absolute left-[45%] top-[6%] will-change-transform aspect-square w-[max(95cqw,95vh)] rounded-[15%]"
             style={{ background: "linear-gradient(150deg, #1d3a78 0%, #14264f 42%, #0b1430 100%)" }}
           />
         </div>

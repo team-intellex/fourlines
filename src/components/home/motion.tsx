@@ -13,7 +13,7 @@ export const HERO_TURN = { rotate: 26, scale: 1.25 };
 export { GUTTER, TITLE, DISPLAY, FOCUS_RING } from "@/components/home/styles";
 
 /** Set up GSAP work for a section; skipped for visitors who prefer less motion. */
-export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HTMLElement) => void) {
+export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HTMLElement) => void | (() => void)) {
   const setupRef = useRef(setup);
   useEffect(() => {
     const root = scope.current;
@@ -23,6 +23,33 @@ export function useMotion(scope: RefObject<HTMLElement | null>, setup: (root: HT
     mm.add(MOTION_OK, () => setupRef.current(root));
     return () => mm.revert();
   }, [scope]);
+}
+
+/** Phones and tablets: touch scrolling there runs ahead of the page's scripts. */
+export const TOUCH = "(max-width: 1023px), (pointer: coarse)";
+
+/**
+ * Ties animations to a hero scrolling away, for the browser to run by itself.
+ * On phones the page scrolls on its own, faster than scripts can follow, so
+ * anything a script moves along with it stutters; these never do (iOS 26.4 and
+ * later, Chrome). Returns false where that doesn't exist: use GSAP then.
+ */
+export function rideScroll(root: HTMLElement, moves: [Element | null, Keyframe[] | PropertyIndexedKeyframes][]) {
+  type Timeline = new (options: { subject: Element }) => AnimationTimeline;
+  const ViewTimeline = (window as unknown as { ViewTimeline?: Timeline }).ViewTimeline;
+  if (!ViewTimeline || !window.matchMedia(TOUCH).matches) return false;
+  const timeline = new ViewTimeline({ subject: root });
+  const running = moves.map(([el, frames]) =>
+    el?.animate(frames, {
+      timeline,
+      // From the hero's top at the top of the screen to its foot there.
+      rangeStart: "exit-crossing 0%",
+      rangeEnd: "exit-crossing 100%",
+      fill: "both",
+      easing: "linear",
+    } as KeyframeAnimationOptions)
+  );
+  return () => running.forEach((a) => a?.cancel());
 }
 
 /** The one quiet entrance: every `[data-reveal]` in the section rises a little into place, once, as it is reached. */

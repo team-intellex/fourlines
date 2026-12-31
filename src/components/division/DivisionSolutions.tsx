@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { DivisionId } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
 import { CATALOGUE } from "@/lib/catalogue";
+import ProductLink from "@/components/product/ProductLink";
 import ProductPicture from "@/components/product/ProductPicture";
 
 /**
@@ -61,13 +61,13 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
         <ul className="mt-7 grid grid-cols-2 gap-1.5 lg:grid-cols-12">
           {items.map((p, i) => (
             <li key={p.name} className={`min-w-0 division-in ${items.length % 2 && i === 0 ? "col-span-2" : ""} ${spans[i]}`}>
-              <Link
-                href={p.href}
-                prefetch={false}
+              <ProductLink
+                division={division}
+                card={p}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 data-active={i === active || undefined}
-                className={`group relative flex aspect-[4/3] lg:aspect-auto lg:h-[clamp(200px,18cqw,380px)] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
+                className="group relative flex aspect-[4/3] lg:aspect-auto lg:h-[clamp(200px,18cqw,380px)] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 style={{ ["--tw-ring-color" as string]: `${theme.text}80`, ["--accent" as string]: theme.text }}
               >
                 {/* accent face, faded in so the gradient can transition */}
@@ -94,10 +94,10 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
                     className="hidden sm:max-lg:flex min-[1360px]:flex items-center gap-1.5 shrink-0 font-tertiary text-sm opacity-0 -translate-x-1 transition-all duration-300 group-data-active:opacity-100 group-data-active:translate-x-0"
                     style={{ color: theme.cardText }}
                   >
-                    {p.hasPage ? "Learn more" : "Ask for a quote"} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    {p.path ? "Learn more" : "Ask for a quote"} <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-              </Link>
+              </ProductLink>
             </li>
           ))}
         </ul>

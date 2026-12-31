@@ -5,7 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import ContactForm from "@/components/contact/ContactForm";
-import { GUTTER, TITLE, HERO_TURN, useMotion } from "@/components/home/motion";
+import { GUTTER, TITLE, HERO_TURN, rideScroll, useMotion } from "@/components/home/motion";
 
 /** The square's colour until a division is picked. */
 const BLUE = "var(--color-brand)";
@@ -57,6 +57,12 @@ export default function ContactHero({ start }: { start: ContactStart }) {
   // that would push it under the form.
   useMotion(ref, (root) => {
     const q = gsap.utils.selector(root);
+    const riding = rideScroll(root, [
+      [q("[data-shape]")[0], { transform: ["rotate(0deg)", `rotate(${HERO_TURN.rotate}deg)`] }],
+      [q("[data-tilt]")[0], { translate: ["0px 0px", "0px var(--lift)"] }],
+      [q("[data-machine]")[0], { transform: ["translateY(0%)", "translateY(-10%)"] }],
+    ]);
+    if (riding) return riding;
     gsap
       .timeline({
         defaults: { ease: "none" },
@@ -103,7 +109,7 @@ export default function ContactHero({ start }: { start: ContactStart }) {
           aria-hidden="true"
           className="pointer-events-none absolute bottom-[25cqw] right-[-7cqw] -z-10 @min-[960px]:inset-y-0 @min-[960px]:left-[38.4cqw] @min-[960px]:right-auto @min-[960px]:aspect-[0.2493]"
         >
-        <div data-tilt className="absolute bottom-0 right-0 aspect-square w-[max(150cqw,1100px)] origin-bottom-right -rotate-[14deg] @min-[960px]:w-[max(95cqw,1300px)]">
+        <div data-tilt className="absolute bottom-0 right-0 aspect-square w-[max(150cqw,1100px)] origin-bottom-right -rotate-[14deg] [--lift:-190px] @min-[960px]:[--lift:0px] @min-[960px]:w-[max(95cqw,1300px)]">
           <div data-shape className="h-full w-full">
             <div
               ref={turnRef}

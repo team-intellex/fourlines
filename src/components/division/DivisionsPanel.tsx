@@ -40,6 +40,11 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
 
   return (
     <section id="divisions" aria-label="Four Lines divisions" className="bg-white">
+      {current && (
+        <h2 className="px-3 pb-7 pt-12 font-display text-[26px] font-normal uppercase leading-[1.1] tracking-[-0.01em] text-[#15233f] sm:px-5 sm:text-[32px] lg:px-[33px] lg:pb-9 lg:pt-16 xl:text-[38px]">
+          Choose another division
+        </h2>
+      )}
       {/* ── Desktop: horizontal accordion ── */}
       <div className="hidden lg:flex h-[min(88vh,760px)] min-h-155 w-full">
         {DIVISIONS.map((d, i) => {
@@ -223,7 +228,7 @@ export default function DivisionsPanel({ current, ready = true }: { current?: Di
                 className="w-full flex items-center gap-4 px-5 sm:px-6 py-5 text-left cursor-pointer focus:outline-none focus-visible:underline"
               >
                 <span className="font-tertiary text-xs font-bold">{pad(i)}</span>
-                <span className="flex-1 min-w-0 font-display uppercase text-[19px] sm:text-[28px] leading-none truncate">
+                <span className="flex-1 min-w-0 font-display uppercase text-[19px] max-[359px]:text-[17px] sm:text-[28px] leading-none truncate">
                   {d.name}
                 </span>
                 <ChevronDown

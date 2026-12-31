@@ -21,10 +21,10 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { contactPath } from "@/lib/contact";
 import { DIVISION_BY_ID } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
 import { productPath, productsIn, type Product, type ProductPhoto, type SpecLabel } from "@/lib/products";
+import EnquiryLink from "@/components/contact/EnquiryLink";
 import ProductPath from "@/components/product/ProductPath";
 import ProductPicture, { PhotoPlaceholder } from "@/components/product/ProductPicture";
 
@@ -324,13 +324,13 @@ export default function ProductScreen({ product }: { product: Product }) {
       </div>
 
       {/* Desktop: top right. Phones: stays at the foot of the screen. */}
-      <Link
-        href={contactPath({ division: product.division, product: product.slug })}
+      <EnquiryLink
+        product={{ division: product.division, name: product.name, category: product.category, photo: photos[0], path: productPath(product) }}
         className={`sticky bottom-4 z-20 flex h-14 items-center justify-between gap-6 rounded-full bg-(--accent) px-6 text-[15px] font-medium text-(--on-accent) shadow-[0_12px_30px_rgba(20,30,60,0.25)] transition-[filter] hover:brightness-125 lg:absolute lg:bottom-auto lg:right-8 lg:top-[calc(74px+10*var(--k))] lg:h-[calc(40px+12*var(--k))] lg:shadow-none ${FOCUS}`}
       >
         Request a quote
         <ArrowRight className="h-5 w-5" aria-hidden="true" />
-      </Link>
+      </EnquiryLink>
     </section>
   );
 }

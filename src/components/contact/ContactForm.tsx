@@ -1,45 +1,32 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
-import { ArrowRight, Check, Copy } from "lucide-react";
+import { useId, useState, type FormEvent } from "react";
+import { ArrowRight, Mail } from "lucide-react";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import { PRODUCTS, productsIn } from "@/lib/products";
 import { RANGE } from "@/lib/range";
-import { CONTACT } from "@/lib/contact";
+import { mailLink, whatsappLink } from "@/lib/contact";
+import { SITE_URL } from "@/lib/site";
+import Field, { FIELD, LABEL } from "@/components/contact/Field";
 import { FOCUS_RING } from "@/components/home/motion";
 
-const FIELD =
-  "peer block w-full rounded-none border-b border-slate-300 bg-transparent pb-3 pt-7 text-base text-[#0a1230] outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-transparent focus:border-[#0a1230] focus:shadow-[0_1px_0_#0a1230] aria-invalid:border-[#c81e1e]";
-const LABEL =
-  "pointer-events-none absolute left-0 top-1 text-xs text-slate-500 transition-all duration-200 peer-placeholder-shown:top-7 peer-placeholder-shown:text-base peer-focus:top-1 peer-focus:text-xs";
+const BUTTON = `flex h-13 min-w-0 cursor-pointer items-center justify-center gap-2.5 rounded-full text-[15px] font-semibold transition-colors ${FOCUS_RING}`;
 
-function Field({ label, error, ...input }: { label: string; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
-  const id = useId();
-  return (
-    <div className="min-w-0">
-      <div className="relative">
-        <input id={id} placeholder={label} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} className={FIELD} {...input} />
-        <label htmlFor={id} className={LABEL}>
-          {label}
-        </label>
-      </div>
-      {error && (
-        <p id={`${id}-error`} className="mt-2 text-sm text-[#c81e1e]">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
+const WhatsAppMark = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 shrink-0" aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+  </svg>
+);
 
-/** Turn the filled form into a plain message. */
-function toMessage(form: HTMLFormElement) {
+/** Turn the filled form into a plain message. `path` is the chosen product's own page. */
+function toMessage(form: HTMLFormElement, path?: string) {
   const data = new FormData(form);
   const value = (key: string) => String(data.get(key) ?? "").trim();
   const division = value("division") as DivisionId;
   const rows = [
     ["Division", division ? DIVISION_BY_ID[division].name : ""],
     ["Product or service", value("product")],
+    ["Page", path ? SITE_URL + path : ""],
     ["Name", value("name")],
     ["Company", value("company")],
     ["Phone", value("phone")],
@@ -50,25 +37,29 @@ function toMessage(form: HTMLFormElement) {
 }
 
 /**
- * The enquiry form. There is no mail service behind it yet, so it never claims
- * to have sent anything: with CONTACT.email set it opens the visitor's own
- * email app, ready to send; until then it copies the enquiry.
+ * The enquiry form. There is no mail service behind it, so it never claims to
+ * have sent anything: it opens the visitor's own email app, ready to send.
+ * The Contact page and the product pop-up share it; the pop-up (`popup`) also
+ * offers WhatsApp.
  */
 export default function ContactForm({
   division,
   onDivision,
   product,
   job,
+  popup = false,
+  path,
 }: {
   division: DivisionId | null;
   onDivision: (id: DivisionId) => void;
   product: string;
   job: string;
+  popup?: boolean;
+  /** The product's own page, when it has one. */
+  path?: string;
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<{ name?: string; reach?: string; email?: string }>({});
-  const [result, setResult] = useState<"" | "copied" | "opened" | "failed">("");
-  const [message, setMessage] = useState("");
+  const [opened, setOpened] = useState(false);
   const listId = useId();
   const jobId = useId();
   const names = [
@@ -78,7 +69,7 @@ export default function ContactForm({
     ]),
   ];
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -88,34 +79,27 @@ export default function ContactForm({
     else if (!field("email").validity.valid) found.email = "This email address looks incomplete.";
     setErrors(found);
     if (found.name || found.reach || found.email) {
-      setResult("");
+      setOpened(false);
       field(found.name ? "name" : found.reach ? "phone" : "email").focus();
       return;
     }
 
-    const text = toMessage(form);
-    setMessage(text);
-    if (CONTACT.email) {
-      window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Enquiry from the website")}&body=${encodeURIComponent(text)}`;
-      setResult("opened");
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setResult("copied");
-    } catch {
-      setResult("failed");
-    }
+    // The page only belongs in the message while the product is still the one it shows.
+    const chosen = field("product").value.trim();
+    const text = toMessage(form, chosen === product ? path : undefined);
+    const by = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (by?.value === "whatsapp") window.open(whatsappLink(text), "_blank", "noopener");
+    else window.location.href = mailLink(chosen ? `Enquiry: ${chosen}` : "Enquiry from the website", text);
+    setOpened(true);
   };
 
   return (
     <form
-      ref={formRef}
       noValidate
       onSubmit={submit}
       onInput={() => {
         // Any change makes the last result out of date.
-        setResult("");
+        setOpened(false);
         if (errors.name || errors.reach || errors.email) setErrors({});
       }}
       className="line-rise-soft"
@@ -129,7 +113,7 @@ export default function ContactForm({
             return (
               <label
                 key={d.id}
-                className="flex h-[68px] min-w-0 cursor-pointer items-center gap-3 rounded-lg px-4 text-[15px] font-medium leading-tight transition-colors duration-300 has-focus-visible:ring-2 has-focus-visible:ring-brand has-focus-visible:ring-offset-2 @min-[1200px]:h-[72px] @min-[1200px]:gap-4 @min-[1200px]:px-5 @min-[1200px]:text-base"
+                className="flex h-[68px] min-w-0 cursor-pointer items-center gap-3 rounded-lg px-4 text-[15px] max-[359px]:gap-2 max-[359px]:px-3 max-[359px]:text-[13px] font-medium leading-tight transition-colors duration-300 has-focus-visible:ring-2 has-focus-visible:ring-brand has-focus-visible:ring-offset-2 @min-[1200px]:h-[72px] @min-[1200px]:gap-4 @min-[1200px]:px-5 @min-[1200px]:text-base"
                 style={{ backgroundColor: on ? d.color : "#f0f2f4", color: on ? (d.light ? "#18220a" : "#ffffff") : undefined }}
               >
                 <input type="radio" name="division" value={d.id} checked={on} onChange={() => onDivision(d.id)} className="sr-only" />
@@ -166,34 +150,39 @@ export default function ContactForm({
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <p role="status" className="min-w-0 text-sm leading-relaxed text-slate-600">
-          {result === "copied" && "Copied. Nothing has been sent: paste it into an email or a message."}
-          {result === "opened" && "Your email app should now be open with everything filled in. Press send there."}
-          {result === "failed" && "Your browser blocked copying. Select the text below and copy it."}
-          {!result &&
-            (CONTACT.email
-              ? "Opens your email app with everything filled in. You can attach drawings or photos there."
-              : "Online sending isn’t switched on yet. This copies your enquiry, ready to paste.")}
-        </p>
-        <button
-          type="submit"
-          className={`group flex h-14 shrink-0 cursor-pointer items-center justify-between gap-6 rounded-full bg-brand pl-7 pr-2 text-base font-medium text-white transition-colors hover:bg-[#0a1230] ${FOCUS_RING}`}
-        >
-          {CONTACT.email ? "Send enquiry" : result === "copied" ? "Copied" : "Copy enquiry"}
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0a1230]" aria-hidden="true">
-            {CONTACT.email ? (
+      {popup ? (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-2.5">
+            <button type="submit" value="whatsapp" className={`${BUTTON} bg-[#25d366] hover:bg-[#1fbd5a]`}>
+              <WhatsAppMark />
+              WhatsApp
+            </button>
+            <button type="submit" value="mail" className={`${BUTTON} bg-brand text-white hover:bg-[#0a1230]`}>
+              <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Email
+            </button>
+          </div>
+          <p role="status" className="mt-3 text-center text-[13px] text-slate-600">
+            {opened ? "It should now be open with everything filled in. Press send there." : "Opens with everything filled in. Just press send."}
+          </p>
+        </>
+      ) : (
+        <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <p role="status" className="min-w-0 text-sm leading-relaxed text-slate-600">
+            {opened
+              ? "Your email app should now be open with everything filled in. Press send there."
+              : "Opens your email app with everything filled in. You can attach drawings or photos there."}
+          </p>
+          <button
+            type="submit"
+            className={`group flex h-14 shrink-0 cursor-pointer items-center justify-between gap-6 rounded-full bg-brand pl-7 pr-2 text-base font-medium text-white transition-colors hover:bg-[#0a1230] ${FOCUS_RING}`}
+          >
+            Send enquiry
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0a1230]" aria-hidden="true">
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            ) : result === "copied" ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
-          </span>
-        </button>
-      </div>
-      {result === "failed" && (
-        <textarea readOnly rows={7} value={message} aria-label="Your enquiry" onFocus={(e) => e.currentTarget.select()} className="mt-4 w-full rounded-lg bg-[#f0f2f4] p-4 text-sm" />
+            </span>
+          </button>
+        </div>
       )}
     </form>
   );

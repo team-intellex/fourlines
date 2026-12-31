@@ -8,6 +8,7 @@ import { DIVISION_CONTENT } from "@/lib/divisionContent";
 import { CATALOGUE } from "@/lib/catalogue";
 import { RANGE } from "@/lib/range";
 import CategoryItems from "@/components/products/CategoryList";
+import ProductLink from "@/components/product/ProductLink";
 import ProductPicture from "@/components/product/ProductPicture";
 import { FOCUS_RING, GUTTER, TITLE } from "@/components/home/motion";
 
@@ -214,9 +215,9 @@ export default function ProductCatalogue() {
               <ul className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
                 {cards.map((p) => (
                   <li key={p.name} className="min-w-0">
-                    <Link
-                      href={p.href}
-                      prefetch={false}
+                    <ProductLink
+                      division={d.id}
+                      card={p}
                       className={`group relative flex aspect-[4/3.6] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] ${FOCUS_RING}`}
                     >
                       {/* The site's tilted square, a quarter turn on hover. */}
@@ -233,7 +234,7 @@ export default function ProductCatalogue() {
                         className="transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                       />
                       <span className="relative truncate px-3 pb-3 text-xs font-medium sm:px-4 sm:pb-4 sm:text-sm">{p.name}</span>
-                    </Link>
+                    </ProductLink>
                   </li>
                 ))}
               </ul>
@@ -242,7 +243,7 @@ export default function ProductCatalogue() {
             {more.map((c) => (
               <div key={c.name} className="mt-6">
                 <h3 className="mb-3 font-tertiary text-base font-semibold">{c.name}</h3>
-                <CategoryItems division={d.id} items={c.items} />
+                <CategoryItems division={d.id} category={c.name} items={c.items} />
               </div>
             ))}
           </div>

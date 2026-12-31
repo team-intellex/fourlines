@@ -1,5 +1,4 @@
 import type { DivisionId } from "@/lib/divisions";
-import { contactPath } from "@/lib/contact";
 import { findProduct, productPath, type ProductPhoto } from "@/lib/products";
 
 /**
@@ -10,9 +9,8 @@ export interface CatalogueCard {
   name: string;
   /** One of the division's categories in range.ts, for the filter. */
   category: string;
-  href: string;
-  /** False: the card opens the contact form instead. */
-  hasPage: boolean;
+  /** Its own page; without one the card opens the enquiry form. */
+  path?: string;
   photo?: ProductPhoto;
   /** More words the search should find it by. */
   words: string;
@@ -23,7 +21,7 @@ export interface CatalogueCard {
 /** A product with its own page: name, picture and category come from products.ts. */
 const page = (slug: string) => ({ slug });
 
-/** A product with a photo but no page yet: its card opens the contact form with the name filled in. */
+/** A product with a photo but no page yet: its card opens the enquiry form with the product filled in. */
 const photo = (name: string, category: string, file: string, width: number, height: number, covers: string[] = []) => ({ name, category, file, width, height, covers });
 
 /** In the order they are shown. Give a product a page in products.ts, then swap its line here for `page(slug)`. */
@@ -81,14 +79,12 @@ const build = (division: DivisionId): CatalogueCard[] =>
     if ("slug" in c) {
       const p = findProduct(division, c.slug);
       if (!p) return [];
-      return [{ name: p.name, category: p.category, href: productPath(p), hasPage: true, photo: p.photos[0], words: [p.summary, ...p.options, ...p.specs.map((s) => s.value)].join(" "), covers: [] }];
+      return [{ name: p.name, category: p.category, path: productPath(p), photo: p.photos[0], words: [p.summary, ...p.options, ...p.specs.map((s) => s.value)].join(" "), covers: [] }];
     }
     return [
       {
         name: c.name,
         category: c.category,
-        href: contactPath({ division, product: c.name }),
-        hasPage: false,
         photo: { src: `/images/${c.file}.webp`, width: c.width, height: c.height, alt: c.name, cutout: true },
         words: "",
         covers: c.covers,

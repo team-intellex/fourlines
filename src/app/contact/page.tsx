@@ -32,10 +32,7 @@ export default async function ContactPage({ searchParams }: Props) {
       Object.values(RANGE).flat().flatMap((c) => c.items).find((i) => i.name === read("product"))?.name ??
       Object.values(CATALOGUE).flat().find((c) => c.name === read("product"))?.name ??
       "",
-    job: (["need", "quantity", "timing"] as const)
-      .filter((key) => read(key))
-      .map((key) => `${key[0].toUpperCase()}${key.slice(1)}: ${read(key)}`)
-      .join("\n"),
+    job: read("need") ? `Need: ${read("need")}` : "",
   };
 
   return (
