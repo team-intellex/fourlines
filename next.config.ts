@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // /admin is a short way to the editing page on Sanity's hosting.
   redirects: async () => [{ source: "/admin", destination: "https://fourlines.sanity.studio", permanent: false }, ...oldPages],
+  // The free vercel.app addresses stay out of search engines; the official domain is not touched.
+  headers: async () => [{ source: "/:path*", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] }],
   images: {
     // Pictures uploaded in Sanity.
     remotePatterns: [new URL("https://cdn.sanity.io/images/**")],
