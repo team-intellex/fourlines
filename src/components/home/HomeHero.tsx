@@ -1,18 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
-import { LIVE } from "@/lib/site";
 import { scrollToTarget } from "@/components/LenisProvider";
-import { GUTTER, HERO_TURN, rideScroll, useMotion } from "@/components/home/motion";
+import { GUTTER, rideScroll, useMotion } from "@/components/home/motion";
 
 /**
- * Full-screen background film. Put the file in public/ and its path here
- * (e.g. "/videos/hero.mp4"); until then test addresses show a play-button placeholder.
+ * The full-screen background film, in public/videos: a wide one, and a tall one
+ * for upright phones. Its first frame is a picture, shown until the film starts.
  */
-const HERO_VIDEO = "";
+const TALL = "(orientation: portrait)";
 
 const HEADLINE = [
   { text: "Engineered solutions for" },
@@ -21,13 +20,20 @@ const HEADLINE = [
 
 export default function HomeHero() {
   const ref = useRef<HTMLElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+
+  // Phones only start a film by themselves when it is surely muted.
+  useEffect(() => {
+    const video = film.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    video.muted = true;
+    video.play().catch(() => {});
+  }, []);
 
   useMotion(ref, (root) => {
     const q = gsap.utils.selector(root);
     const riding = rideScroll(root, [
-      [q("[data-shape]")[0], { transform: ["rotate(0deg) scale(1)", `rotate(${HERO_TURN.rotate}deg) scale(${HERO_TURN.scale})`] }],
       [q("[data-copy]")[0], { transform: ["translateY(0%)", "translateY(-45%)"], opacity: [1, 0] }],
-      [q("[data-play]")[0], { transform: ["translateY(0px)", "translateY(160px)"], opacity: [1, 0] }],
     ]);
     if (riding) return riding;
     gsap
@@ -35,9 +41,7 @@ export default function HomeHero() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
       })
-      .to(q("[data-shape]"), HERO_TURN, 0)
-      .to(q("[data-copy]"), { yPercent: -45, opacity: 0 }, 0)
-      .to(q("[data-play]"), { y: 160, opacity: 0 }, 0);
+      .to(q("[data-copy]"), { yPercent: -45, opacity: 0 }, 0);
   });
 
   return (
@@ -51,27 +55,17 @@ export default function HomeHero() {
         <rect data-hero-card="" width="100%" height="100%" fill="#050b1f" />
       </svg>
 
-      {HERO_VIDEO ? (
-        <video className="absolute inset-0 h-full w-full object-cover" src={HERO_VIDEO} autoPlay muted loop playsInline aria-hidden="true" />
-      ) : (
-        <div className="absolute inset-0 -rotate-[13deg]" aria-hidden="true">
-          <div
-            data-shape
-            className="absolute left-[45%] top-[6%] will-change-transform aspect-square w-[max(95cqw,95vh)] rounded-[15%]"
-            style={{ background: "linear-gradient(150deg, #1d3a78 0%, #14264f 42%, #0b1430 100%)" }}
-          />
-        </div>
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/60 to-transparent" aria-hidden="true" />
-
-      {!HERO_VIDEO && !LIVE && (
-        <div data-play className="absolute left-1/2 top-[30%] -translate-x-1/2 text-center lg:left-[79.5%] lg:top-[29%]">
-          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-white/50 lg:h-28 lg:w-28">
-            <Play className="ml-1 h-7 w-7 fill-white" strokeWidth={0} aria-hidden="true" />
-          </span>
-          <span className="mt-5 block whitespace-nowrap text-sm text-white/75">Your video plays full screen here</span>
-        </div>
-      )}
+      <picture>
+        <source media={TALL} srcSet="/videos/hero-mobile.webp" />
+        <img src="/videos/hero-desktop.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      </picture>
+      <video ref={film} className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" muted loop playsInline preload="auto" aria-hidden="true">
+        <source media={TALL} src="/videos/hero-mobile.mp4" type="video/mp4" />
+        <source src="/videos/hero-desktop.mp4" type="video/mp4" />
+      </video>
+      {/* Shade behind the header and the headline, so white text reads on every frame. */}
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#050b1f]/60 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-[#050b1f]/85 via-[#050b1f]/50 to-transparent" aria-hidden="true" />
 
       <div data-copy className={`absolute inset-x-0 bottom-28 lg:bottom-16 ${GUTTER}`}>
         <h1 className="font-display font-normal uppercase leading-[1.04] tracking-[-0.01em] text-[clamp(min(36px,9.2cqw),5.2cqw,90px)]">
