@@ -1,6 +1,6 @@
 import type { StructureResolver } from "sanity/structure";
 import { DIVISIONS } from "./divisions";
-import { BlogIcon, CategoryIcon, CertificateIcon, divisionIcon } from "./icons";
+import { BlogIcon, CategoryIcon, CertificateIcon, GalleryIcon, divisionIcon } from "./icons";
 
 const ORDER = [
   { field: "position", direction: "asc" as const },
@@ -28,6 +28,7 @@ export const structure: StructureResolver = (S) =>
       ),
       S.divider(),
       S.documentTypeListItem("post").title("Blog").icon(BlogIcon),
+      S.listItem().id("gallery").title("Gallery").icon(GalleryIcon).child(S.document().schemaType("gallery").documentId("gallery").title("Gallery")),
       S.documentTypeListItem("certificate").title("Certifications").icon(CertificateIcon),
       S.divider(),
       S.documentTypeListItem("category")

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import { bento } from "@/lib/bento";
-import { GALLERY, type GalleryPicture } from "@/lib/gallery";
+import type { GalleryPicture } from "@/lib/gallery";
 import PageTitle from "@/components/PageTitle";
 import { FOCUS_RING } from "@/components/home/motion";
 
@@ -18,17 +18,17 @@ const WINDOWS: Record<DivisionId, { src: string; position: string }> = {
 };
 
 const GROUPS = [...DIVISIONS.map((d) => ({ id: d.id, name: d.name, color: d.color })), { id: "company", name: "Factory & sites", color: "var(--color-brand)" }];
-const groupName = (p: GalleryPicture) => (p.group === "company" ? "Factory & sites" : DIVISION_BY_ID[p.group].name);
+const groupName = (p: GalleryPicture) => (p.group === "company" ? "Factory & sites" : p.group && DIVISION_BY_ID[p.group].name);
 const BUTTON = `flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#0a1230] transition-colors hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0f1a]`;
 
 /** All pictures in even rows, each in its own shape; phones get a bento grid. A click opens one large. */
-export default function GalleryGrid() {
+export default function GalleryGrid({ gallery }: { gallery: GalleryPicture[] }) {
   const [group, setGroup] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touch = useRef<number | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
-  const pictures = GALLERY.filter((p) => !group || p.group === group);
+  const pictures = gallery.filter((p) => !group || p.group === group);
   const cells = bento(pictures.length);
   const current = open === null ? null : pictures[open];
 
@@ -109,7 +109,7 @@ export default function GalleryGrid() {
             >
               {g && <span aria-hidden="true" className="h-1 w-4 rounded-full" style={{ backgroundColor: on ? "#ffffff" : g.color }} />}
               {g?.name ?? "All"}
-              <span className={on ? "text-white/80" : "text-slate-500"}>{g ? GALLERY.filter((p) => p.group === g.id).length : GALLERY.length}</span>
+              <span className={on ? "text-white/80" : "text-slate-500"}>{g ? gallery.filter((p) => p.group === g.id).length : gallery.length}</span>
             </button>
           );
         })}
@@ -120,7 +120,7 @@ export default function GalleryGrid() {
           const ratio = p.width / p.height;
           return (
             // Grows in step with its shape, so every picture in a row is equally tall.
-            <li key={p.src} className="min-w-0 max-sm:[grid-area:var(--cell)] sm:basis-[calc(var(--ratio)*200px)] lg:basis-[calc(var(--ratio)*290px)]" style={{ ["--ratio" as string]: ratio, ["--cell" as string]: cells[i].area, flexGrow: ratio * 10 }}>
+            <li key={p.id} className="min-w-0 max-sm:[grid-area:var(--cell)] sm:basis-[calc(var(--ratio)*200px)] lg:basis-[calc(var(--ratio)*290px)]" style={{ ["--ratio" as string]: ratio, ["--cell" as string]: cells[i].area, flexGrow: ratio * 10 }}>
               <button
                 type="button"
                 onClick={() => setOpen(i)}
@@ -144,6 +144,8 @@ export default function GalleryGrid() {
           );
         })}
       </ul>
+
+      {!pictures.length && <p className="mt-6 text-base text-slate-600">No pictures here yet.</p>}
 
       <dialog
         ref={dialogRef}
@@ -177,7 +179,7 @@ export default function GalleryGrid() {
               }}
             >
               {/* Never larger than the picture really is, so it stays sharp. */}
-              <Image key={current.src} src={current.src} alt={current.caption} fill sizes="100vw" className="division-in m-auto object-contain" style={{ maxWidth: current.width, maxHeight: current.height }} />
+              <Image key={current.id} src={current.src} alt={current.caption} fill sizes="100vw" className="division-in m-auto object-contain" style={{ maxWidth: current.width, maxHeight: current.height }} />
             </div>
             <div className="flex shrink-0 items-center justify-between gap-4">
               <p aria-live="polite" className="min-w-0 text-base lg:text-lg">

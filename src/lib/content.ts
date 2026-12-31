@@ -2,14 +2,15 @@ import "server-only";
 import { cache } from "react";
 import type { Certificate } from "@/lib/certifications";
 import type { Post } from "@/lib/blog";
+import type { GalleryPicture } from "@/lib/gallery";
 import type { DivisionId } from "@/lib/divisions";
 import type { Category, Product, ProductPhoto, SpecLabel } from "@/lib/products";
 import { SANITY_PROJECT, fromSanity } from "@/lib/sanity";
 import starter from "@/content/starter.json";
 
 /**
- * The one source of everything the client manages: products, blog posts and
- * certificates. It comes from Sanity; until a project is connected in sanity.ts
+ * The one source of everything the client manages: products, blog posts,
+ * Gallery pictures and certificates. It comes from Sanity; until a project is connected in sanity.ts
  * it is the starter content that goes into Sanity first, in the same shape.
  */
 
@@ -43,6 +44,8 @@ interface RawContent {
   categories: Category[];
   products: RawProduct[];
   posts: Post[];
+  /** Null until the Gallery is published for the first time. */
+  gallery: GalleryPicture[] | null;
   certificates: Certificate[];
 }
 
@@ -60,6 +63,7 @@ const QUERY = `{
     "image": image {${PHOTO}},
     "body": coalesce(body[] {..., _type == "image" => {${PHOTO}}}, [])
   },
+  "gallery": *[_id == "gallery"][0].pictures[defined(asset)] {${PHOTO}, "id": _key, "caption": coalesce(caption, "Four Lines Industries"), group},
   "certificates": *[_type == "certificate" && defined(name) && defined(file.asset)] | order(coalesce(position, 9999) asc, name asc) {
     "id": _id, name, "about": coalesce(about, ""), validUntil, note, "file": file.asset->url, "picture": picture.asset->url
   }
@@ -84,6 +88,7 @@ export const getContent = cache(async () => {
   const raw = SANITY_PROJECT ? await fromSanity<RawContent>(QUERY) : (starter as unknown as RawContent);
   return {
     ...raw,
+    gallery: raw.gallery ?? [],
     products: raw.products.map(toProduct),
     posts: raw.posts.map((p) => ({ ...p, image: { ...p.image, alt: p.image.alt || p.title } })),
   };

@@ -18,6 +18,12 @@ export const BlogIcon = () => (
   </svg>
 );
 
+export const GalleryIcon = () => (
+  <svg {...line}>
+    <path d="M4.5 6.5h16v12h-16zM4.5 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01" />
+  </svg>
+);
+
 export const CertificateIcon = () => (
   <svg {...line}>
     <path d="M12.5 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10M9.5 13.5l-1.5 7 4.5-2.5 4.5 2.5-1.5-7" />

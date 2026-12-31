@@ -3254,5 +3254,250 @@
    "picture": "/certificates/four-lines-ul-142.webp",
    "position": 60
   }
+ ],
+ "gallery": [
+  {
+   "id": "g0",
+   "src": "/images/products/fuel-tanker-desert.webp",
+   "width": 1600,
+   "height": 1067,
+   "cutout": false,
+   "caption": "Fuel tanker semi-trailer",
+   "group": "mobility"
+  },
+  {
+   "id": "g1",
+   "src": "/images/products/glass-rack-trailer.webp",
+   "width": 1600,
+   "height": 1067,
+   "cutout": false,
+   "caption": "A-frame trailer with JAC tractor",
+   "group": "mobility"
+  },
+  {
+   "id": "g2",
+   "src": "/images/gallery/al-ghail-factory.webp",
+   "width": 1440,
+   "height": 810,
+   "cutout": false,
+   "caption": "The Four Lines factory in Al Ghail from the air",
+   "group": "company"
+  },
+  {
+   "id": "g3",
+   "src": "/images/products/iso-tank-green.webp",
+   "width": 1024,
+   "height": 682,
+   "cutout": false,
+   "caption": "ISO tank at the Al Ghail yard",
+   "group": "storage"
+  },
+  {
+   "id": "g4",
+   "src": "/images/products/genset-enclosure-louvres.webp",
+   "width": 1247,
+   "height": 1349,
+   "cutout": false,
+   "caption": "Generator housing with stacked louvres",
+   "group": "enclosure"
+  },
+  {
+   "id": "g5",
+   "src": "/images/products/tipper-fleet.webp",
+   "width": 1600,
+   "height": 1200,
+   "cutout": false,
+   "caption": "Tipper fleet ready for delivery",
+   "group": "mobility"
+  },
+  {
+   "id": "g6",
+   "src": "/images/products/tanker-mountain-road.webp",
+   "width": 1600,
+   "height": 1066,
+   "cutout": false,
+   "caption": "Tanker on a mountain road",
+   "group": "mobility"
+  },
+  {
+   "id": "g7",
+   "src": "/images/products/glass-rack-fleet.webp",
+   "width": 1600,
+   "height": 1067,
+   "cutout": false,
+   "caption": "A-frame trailer batch",
+   "group": "mobility"
+  },
+  {
+   "id": "g8",
+   "src": "/images/products/genset-container.webp",
+   "width": 1024,
+   "height": 682,
+   "cutout": false,
+   "caption": "Generator container at the factory",
+   "group": "enclosure"
+  },
+  {
+   "id": "g9",
+   "src": "/images/gallery/tanker-white.webp",
+   "width": 1600,
+   "height": 1067,
+   "cutout": false,
+   "caption": "Tanker truck",
+   "group": "mobility"
+  },
+  {
+   "id": "g10",
+   "src": "/images/products/a-frame-trailer-rear.webp",
+   "width": 1600,
+   "height": 1066,
+   "cutout": false,
+   "caption": "A-frame trailer at the factory",
+   "group": "mobility"
+  },
+  {
+   "id": "g11",
+   "src": "/images/gallery/iso-tanks-orange.webp",
+   "width": 708,
+   "height": 615,
+   "cutout": true,
+   "caption": "ISO tanks ready for lease",
+   "group": "rental"
+  },
+  {
+   "id": "g12",
+   "src": "/images/gallery/iso-tank-platform.webp",
+   "width": 509,
+   "height": 491,
+   "cutout": true,
+   "caption": "Offshore tank with access platform",
+   "group": "storage"
+  },
+  {
+   "id": "g13",
+   "src": "/images/products/fuel-tankers-white.webp",
+   "width": 1200,
+   "height": 800,
+   "cutout": false,
+   "caption": "Fuel tankers",
+   "group": "rental"
+  },
+  {
+   "id": "g14",
+   "src": "/images/products/control-room-interior.webp",
+   "width": 545,
+   "height": 456,
+   "cutout": false,
+   "caption": "Control room fit-out",
+   "group": "enclosure"
+  },
+  {
+   "id": "g15",
+   "src": "/images/products/horizontal-storage-tanks.webp",
+   "width": 896,
+   "height": 504,
+   "cutout": false,
+   "caption": "Horizontal storage tanks",
+   "group": "storage"
+  },
+  {
+   "id": "g16",
+   "src": "/images/products/site-office-cabin.webp",
+   "width": 1600,
+   "height": 1066,
+   "cutout": false,
+   "caption": "Trailer-mounted site office",
+   "group": "rental"
+  },
+  {
+   "id": "g17",
+   "src": "/images/products/fuel-tanker-pump-rear.webp",
+   "width": 1600,
+   "height": 1066,
+   "cutout": false,
+   "caption": "Tanker semi-trailer from behind, with its pump",
+   "group": "mobility"
+  },
+  {
+   "id": "g18",
+   "src": "/images/products/mixing-tanks.webp",
+   "width": 1200,
+   "height": 800,
+   "cutout": false,
+   "caption": "Mixing tanks for oilfield service",
+   "group": "rental"
+  },
+  {
+   "id": "g19",
+   "src": "/images/products/tanker-workshop.webp",
+   "width": 1200,
+   "height": 800,
+   "cutout": false,
+   "caption": "Tanker in the workshop",
+   "group": "rental"
+  },
+  {
+   "id": "g20",
+   "src": "/images/products/glass-racks-rows.webp",
+   "width": 1600,
+   "height": 901,
+   "cutout": false,
+   "caption": "A-frame trailers in the yard",
+   "group": "mobility"
+  },
+  {
+   "id": "g21",
+   "src": "/images/products/portable-fuel-tank.webp",
+   "width": 680,
+   "height": 340,
+   "cutout": false,
+   "caption": "Portable fuel tank",
+   "group": "rental"
+  },
+  {
+   "id": "g22",
+   "src": "/images/products/factory-yard-flag.webp",
+   "width": 768,
+   "height": 432,
+   "cutout": false,
+   "caption": "Factory yard",
+   "group": "company"
+  },
+  {
+   "id": "g23",
+   "src": "/images/products/tanker-blue-stripe.webp",
+   "width": 768,
+   "height": 432,
+   "cutout": false,
+   "caption": "Tanker with blue livery",
+   "group": "mobility"
+  },
+  {
+   "id": "g24",
+   "src": "/images/products/tipper-body-red.webp",
+   "width": 558,
+   "height": 447,
+   "cutout": true,
+   "caption": "Red Four Lines body on a tractor unit",
+   "group": "mobility"
+  },
+  {
+   "id": "g25",
+   "src": "/images/gallery/port-aerial.webp",
+   "width": 1600,
+   "height": 899,
+   "cutout": false,
+   "caption": "Port and tank terminal from the air",
+   "group": "company"
+  },
+  {
+   "id": "g26",
+   "src": "/images/gallery/cement-bulk-carrier.webp",
+   "width": 1378,
+   "height": 701,
+   "cutout": false,
+   "caption": "Cement bulk carrier",
+   "group": "mobility"
+  }
  ]
 }
