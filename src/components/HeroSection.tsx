@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useCallback, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
@@ -161,6 +161,55 @@ function Wordmark({ onCard = false }: { onCard?: boolean }) {
   );
 }
 
+/**
+ * The division's name and line. On phones the card reaches under them, so there
+ * they lie below it, and the card carries a second copy in a colour that reads on it.
+ */
+function HeroText({
+  slide,
+  titleRef,
+  descRef,
+  onCard = false,
+}: {
+  slide: HeroSlide;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  descRef: RefObject<HTMLParagraphElement | null>;
+  onCard?: boolean;
+}) {
+  const Title = onCard ? "div" : "h1";
+  const titleInk = !onCard || slide.lightCard ? "text-[#0a0a0a]" : "text-white";
+  const lineInk = !onCard ? "text-gray-400" : slide.lightCard ? "text-[#0a0a0a]/75" : "text-white/90";
+  return (
+    <div
+      aria-hidden={onCard || undefined}
+      className={`absolute bottom-10 sm:bottom-14 lg:bottom-16 left-8 sm:left-14 lg:left-24 max-w-[360px] sm:max-w-md lg:max-w-[480px] ${
+        onCard ? "md:hidden" : "z-20 pointer-events-auto max-md:-z-10"
+      }`}
+    >
+      <Title
+        ref={titleRef as RefObject<HTMLHeadingElement & HTMLDivElement>}
+        aria-label={onCard ? undefined : slide.title}
+        className={`font-display text-[min(2.6rem,10.7cqw)] sm:text-6xl lg:text-7xl xl:text-[86px] font-normal uppercase tracking-[-0.01em] leading-none select-none drop-shadow-sm drawn:filter-none whitespace-nowrap ${titleInk}`}
+      >
+        {/* One span per character so the title can type itself in; keyed by
+            slide so a swap mounts fresh nodes that are hidden before paint. */}
+        {slide.title.split("").map((ch, i) => (
+          <span key={`${slide.id}-${i}`} data-title-char aria-hidden="true" className="inline-block">
+            {ch}
+          </span>
+        ))}
+      </Title>
+
+      <p
+        ref={descRef}
+        className={`font-tertiary text-xs sm:text-sm lg:text-base xl:text-[17px] font-semibold max-w-[min(270px,68cqw)] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none ${lineInk}`}
+      >
+        {slide.description}
+      </p>
+    </div>
+  );
+}
+
 function letterMask(name: "light" | "shade"): CSSProperties {
   const mask = `url(/images/wordmark-${name}.webp) 0 0 / 100% 100% no-repeat`;
   // The colours are set on the card, and change together with it.
@@ -172,7 +221,10 @@ const SHAPE_SIDE_FACTOR = 1.6; // card side = 1.6 × the larger viewport dimensi
 const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the side)
 // Where the card's top-left corner sits, as fractions of the hero's size.
 const SHAPE_CORNER_LANDSCAPE = { x: 0.47, y: 0.18 };
-const SHAPE_CORNER_PORTRAIT = { x: 0.5, y: 0.12 }; // phones/tablets: keep the bottom-left text column off the card
+const SHAPE_CORNER_PORTRAIT = { x: 0.5, y: 0.12 }; // tablets: keep the bottom-left text column off the card
+// Phones get a square of their own, which reaches higher and further left: its
+// tilt, its size, and its corner before the hero is tilted about its own centre.
+const PHONE = { below: 768, tilt: -13, side: 0.95, x: 0.45, y: 0.06 };
 
 // Phones and tablets get the card as one finished picture on a canvas, which
 // the phone's graphics chip turns by itself. Drawn as a page element it is over
@@ -257,6 +309,8 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const thumbBoxRefs = useRef(new Map<string, HTMLDivElement>());
   const titleRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
+  const cardTitleRef = useRef<HTMLHeadingElement>(null);
+  const cardDescRef = useRef<HTMLParagraphElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const transitioningRef = useRef(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -265,6 +319,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const shapeAngleRef = useRef(0);
   // Live angle/scale of the shape; the DOM transform is derived from these.
   const shapeStateRef = useRef({ angle: 0, scale: 1 });
+  const tiltRef = useRef(SHAPE_TILT_DEG);
   // Phones and tablets: the turning square, its picture, and the letters lying on it.
   const phoneTurnRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -284,7 +339,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       );
 
     const half = size / 2;
-    const rest = ((SHAPE_TILT_DEG + shapeStateRef.current.angle) * Math.PI) / 180;
+    const rest = ((tiltRef.current + shapeStateRef.current.angle) * Math.PI) / 180;
     ctx.setTransform(1, 0, 0, 1, half, half);
     ctx.clearRect(-half, -half, size, size);
     const r = (SHAPE_CORNER_RX / 1000) * size;
@@ -326,23 +381,31 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     const H = host.clientHeight;
     if (!W || !H) return;
     const { angle, scale } = shapeStateRef.current;
+    const phoneSize = W < PHONE.below;
+    const tilt = (tiltRef.current = phoneSize ? PHONE.tilt : SHAPE_TILT_DEG);
     const corner = W < H ? SHAPE_CORNER_PORTRAIT : SHAPE_CORNER_LANDSCAPE;
-    const side = SHAPE_SIDE_FACTOR * Math.max(W, H);
+    const side = (phoneSize ? PHONE.side : SHAPE_SIDE_FACTOR) * Math.max(W, H);
     const h = side / 2;
-    const t0 = (SHAPE_TILT_DEG * Math.PI) / 180;
+    const t0 = (tilt * Math.PI) / 180;
     // Centre such that the rotated (-h,-h) corner sits at the target point.
-    const cx = corner.x * W + h * (Math.cos(t0) - Math.sin(t0));
-    const cy = corner.y * H + h * (Math.sin(t0) + Math.cos(t0));
+    let cx = corner.x * W + h * (Math.cos(t0) - Math.sin(t0));
+    let cy = corner.y * H + h * (Math.sin(t0) + Math.cos(t0));
+    if (phoneSize) {
+      const dx = PHONE.x * W + h - W / 2;
+      const dy = PHONE.y * H + h - H / 2;
+      cx = W / 2 + dx * Math.cos(t0) - dy * Math.sin(t0);
+      cy = H / 2 + dx * Math.sin(t0) + dy * Math.cos(t0);
+    }
     card.style.left = `${cx - h}px`;
     card.style.top = `${cy - h}px`;
     card.style.width = `${side}px`;
     card.style.height = `${side}px`;
-    card.style.transform = `rotate(${SHAPE_TILT_DEG + angle}deg) scale(${scale})`;
+    card.style.transform = `rotate(${tilt + angle}deg) scale(${scale})`;
     // The letters on the card stand still, exactly over those on the page: their
     // box is the hero's, and it undoes the card's turn about the same centre.
     const letters = cardLettersRef.current;
     if (letters) {
-      letters.style.transform = `rotate(${-(SHAPE_TILT_DEG + angle)}deg) scale(${1 / scale})`;
+      letters.style.transform = `rotate(${-(tilt + angle)}deg) scale(${1 / scale})`;
       const hero = letters.firstElementChild as HTMLElement;
       hero.style.left = `${h - cx}px`;
       hero.style.top = `${h - cy}px`;
@@ -351,7 +414,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     }
     // The card turns, but its lighting must not: counter-rotate the gradients
     // about the card's centre so every resting state is lit identically.
-    const counter = `rotate(${-(SHAPE_TILT_DEG + angle)} 0.5 0.5)`;
+    const counter = `rotate(${-(tilt + angle)} 0.5 0.5)`;
     themeGradRef.current?.setAttribute("gradientTransform", counter);
     sheenGradRef.current?.setAttribute("gradientTransform", counter);
     const phone = phoneTurnRef.current;
@@ -361,7 +424,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       square.style.transform = card.style.transform;
       const still = phoneLettersRef.current;
       if (still) {
-        (still.parentElement as HTMLElement).style.transform = `rotate(${-(SHAPE_TILT_DEG + angle)}deg) scale(${1 / scale})`;
+        (still.parentElement as HTMLElement).style.transform = `rotate(${-(tilt + angle)}deg) scale(${1 / scale})`;
         Object.assign(still.style, { left: `${h - cx}px`, top: `${h - cy}px`, width: `${W}px`, height: `${H}px`, transformOrigin: `${cx}px ${cy}px` });
       }
       drawCard(side);
@@ -387,8 +450,8 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     return () => observer.disconnect();
   }, [applyShapeTransform]);
 
-  // Scrolling away turns and grows the card, exactly like the home hero's
-  // square. It drives variables read by the card's own `rotate`/`scale`
+  // Scrolling away turns and grows the card, as one steady
+  // movement. It drives variables read by the card's own `rotate`/`scale`
   // properties, so it adds to the division turn above instead of fighting it.
   useMotion(sectionRef, (root) => {
     const phone = phoneTurnRef.current;
@@ -434,10 +497,12 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
 
       const shapeEl = shapeContainerRef.current;
       const productEl = productContainerRef.current;
-      const titleEl = titleRef.current;
-      const descEl = descRef.current;
+      // The text and its copy on the phone card move as one.
+      const descEls = [descRef.current, cardDescRef.current].filter((el) => el !== null);
       const titleChars = () =>
-        titleEl ? Array.from(titleEl.querySelectorAll<HTMLElement>("[data-title-char]")) : [];
+        [titleRef.current, cardTitleRef.current]
+          .filter((el) => el !== null)
+          .map((el) => Array.from(el.querySelectorAll<HTMLElement>("[data-title-char]")));
       const stopLight = gradStopLightRef.current;
       const stopMid = gradStopMidRef.current;
       const stopDark = gradStopDarkRef.current;
@@ -646,28 +711,22 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       // ── Text: the old title's characters drop out one by one from the end, the
       //    copy swaps while hidden, then the new title types itself in over the
       //    arrived product (each character rises in); description follows.
-      const oldChars = titleChars();
-      if (oldChars.length) {
-        tl.to(
-          oldChars,
-          { opacity: 0, y: -14, duration: 0.22, stagger: { each: 0.02, from: "end" }, ease: "power2.in" },
-          0
-        );
+      for (const chars of titleChars()) {
+        tl.to(chars, { opacity: 0, y: -14, duration: 0.22, stagger: { each: 0.02, from: "end" }, ease: "power2.in" }, 0);
       }
-      if (descEl) tl.to(descEl, { opacity: 0, y: -10 * d, duration: 0.25, ease: "power2.in" }, 0);
+      tl.to(descEls, { opacity: 0, y: -10 * d, duration: 0.25, ease: "power2.in" }, 0);
       tl.call(
         () => {
           // Commit synchronously, then hide the new characters before this frame paints.
           flushSync(() => setTextIndex(nextIndex));
-          const chars = titleChars();
-          gsap.set(chars, { opacity: 0, y: 16 });
-          if (descEl) gsap.set(descEl, { opacity: 0, y: 12 });
+          gsap.set(descEls, { opacity: 0, y: 12 });
           const CHAR_IN = 0.3;
-          if (chars.length) {
+          for (const chars of titleChars()) {
+            gsap.set(chars, { opacity: 0, y: 16 });
             tl.to(chars, { opacity: 1, y: 0, duration: CHAR_IN, stagger: CHAR_EVERY, ease: "power3.out" }, TYPE_AT);
           }
-          const typeEnd = TYPE_AT + chars.length * CHAR_EVERY + CHAR_IN;
-          if (descEl) tl.to(descEl, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, typeEnd - 0.25);
+          const typeEnd = TYPE_AT + HERO_SLIDES[nextIndex].title.length * CHAR_EVERY + CHAR_IN;
+          tl.to(descEls, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, typeEnd - 0.25);
         },
         [],
         0.3
@@ -840,6 +899,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
               style={{ "--letter-light": initialSlide.letterLight, "--letter-shade": initialSlide.letterShade } as CSSProperties}
             >
               <Wordmark onCard />
+              <HeroText onCard slide={textSlide} titleRef={cardTitleRef} descRef={cardDescRef} />
             </div>
           </div>
         </div>
@@ -965,28 +1025,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
              - Positioned completely on the pure white side
              - Guaranteed generous white margin with no clipping
           ───────────────────────────────────────────────────────────── */}
-      <div className="absolute bottom-10 sm:bottom-14 lg:bottom-16 left-8 sm:left-14 lg:left-24 z-20 max-w-[360px] sm:max-w-md lg:max-w-[480px] pointer-events-auto">
-        <h1
-          ref={titleRef}
-          aria-label={textSlide.title}
-          className="font-display text-[min(2.6rem,10.7cqw)] sm:text-6xl lg:text-7xl xl:text-[86px] font-normal uppercase tracking-[-0.01em] text-[#0a0a0a] leading-none select-none drop-shadow-sm drawn:filter-none whitespace-nowrap"
-        >
-          {/* One span per character so the title can type itself in; keyed by
-              slide so a swap mounts fresh nodes that are hidden before paint. */}
-          {textSlide.title.split("").map((ch, i) => (
-            <span key={`${textSlide.id}-${i}`} data-title-char aria-hidden="true" className="inline-block">
-              {ch}
-            </span>
-          ))}
-        </h1>
-
-        <p
-          ref={descRef}
-          className="font-tertiary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[min(270px,68cqw)] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
-        >
-          {textSlide.description}
-        </p>
-      </div>
+      <HeroText slide={textSlide} titleRef={titleRef} descRef={descRef} />
 
       {/* ─────────────────────────────────────────────────────────────
           6. BOTTOM-RIGHT THUMBNAIL RING (the 3 inactive divisions)
@@ -1003,7 +1042,10 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
               onClick={() => pickSlide(qIdx)}
               disabled={isTransitioning}
               aria-label={`Switch to ${otherSlide.divisionName} division`}
-              className="flex flex-col items-center p-1.5 cursor-pointer group max-lg:flex-1 max-lg:min-w-0 max-lg:p-1"
+              className={`flex flex-col items-center p-1.5 cursor-pointer group max-lg:min-w-0 max-lg:p-1 ${
+                // Phones: the last one is wider, which keeps the middle one's name off the card.
+                slot === 2 ? "max-lg:flex-1 max-sm:flex-[1.35]" : "max-lg:flex-1"
+              }`}
             >
               <div
                 ref={(el) => {

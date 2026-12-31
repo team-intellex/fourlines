@@ -39,6 +39,25 @@ const EDGE_CLEARANCE = 20;
 /** Points sampled across each navbar item to judge how much of it is over the hero card. */
 const SAMPLES = 9;
 
+/** The hero card's outline on screen, as a clip for `el`: what of `el` lies on the card. */
+function cardClip(card: SVGGeometryElement, el: Element) {
+  const toScreen = card.getScreenCTM();
+  if (!toScreen) return "";
+  const { left, top } = el.getBoundingClientRect();
+  const side = Number(card.getAttribute("width"));
+  const r = Number(card.getAttribute("rx"));
+  const points: string[] = [];
+  // Each rounded corner in eight steps, clockwise from the top right.
+  [[side - r, r], [side - r, side - r], [r, side - r], [r, r]].forEach(([cx, cy], corner) => {
+    for (let i = 0; i <= 8; i++) {
+      const a = ((corner - 1 + i / 8) * Math.PI) / 2;
+      const p = new DOMPoint(cx + r * Math.cos(a), cy + r * Math.sin(a)).matrixTransform(toScreen);
+      points.push(`${(p.x - left).toFixed(1)}px ${(p.y - top).toFixed(1)}px`);
+    }
+  });
+  return `polygon(${points.join(",")})`;
+}
+
 /** One gap for the whole bar: between neighbouring links, and between the
  *  links and the logo. Every space is the same whatever the label widths. It
  *  grows with the bar (about 120px at 1440px), and --nudge is the small change
@@ -101,6 +120,7 @@ export default function Navbar({ pages }: { pages: typeof MORE_PAGES }) {
 
   const navRef = useRef<HTMLElement>(null);
   const contactRef = useRef<HTMLAnchorElement>(null);
+  const logoOnCardRef = useRef<HTMLSpanElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const placeContactRef = useRef<() => void>(() => {});
@@ -184,10 +204,17 @@ export default function Navbar({ pages }: { pages: typeof MORE_PAGES }) {
         }
         el.toggleAttribute("data-on-card", inside / SAMPLES >= 0.6);
       });
+      // Phones: the card's edge runs through the logo's words, which turn white right at it.
+      const words = logoOnCardRef.current;
+      if (words) words.style.clipPath = (card?.dataset.heroCard === "sized" && inverse && cardClip(card, words)) || "inset(100%)";
       frame = requestAnimationFrame(tick);
     };
     tick();
-    return () => cancelAnimationFrame(frame);
+    const words = logoOnCardRef.current;
+    return () => {
+      cancelAnimationFrame(frame);
+      if (words) words.style.clipPath = "inset(100%)";
+    };
   }, [onDarkCard, glass, pathname]);
 
   // CONTACT sits where the hero card's edge crosses the bar on some screen
@@ -469,8 +496,11 @@ export default function Navbar({ pages }: { pages: typeof MORE_PAGES }) {
               <span className="relative h-7 lg:h-8 aspect-[376/279] shrink-0">
                 <Image src="/fourline_emblem.png" alt="" fill sizes="56px" className="object-contain transition-[filter] duration-300 group-data-on-card:brightness-0 group-data-on-card:invert" priority />
               </span>
-              <span className="font-handel text-lg lg:text-xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-300 text-logo group-data-on-card:text-white">
+              <span className="relative font-handel text-lg lg:text-xl leading-none tracking-[-0.01em] uppercase whitespace-nowrap transition-colors duration-300 text-logo group-data-on-card:text-white">
                 Four Lines
+                <span ref={logoOnCardRef} aria-hidden="true" className="absolute inset-0 text-white md:hidden" style={{ clipPath: "inset(100%)" }}>
+                  Four Lines
+                </span>
               </span>
             </SiteLink>
 
