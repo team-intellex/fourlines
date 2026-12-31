@@ -1,4 +1,4 @@
-import { defineArrayMember, defineField, defineType, type ImageValue } from "sanity";
+import { defineArrayMember, defineField, defineType, type FieldProps, type ImageValue } from "sanity";
 import { DIVISIONS, divisionName } from "../divisions";
 import { GalleryIcon } from "../icons";
 import PictureUpload from "../PictureUpload";
@@ -13,14 +13,15 @@ export default defineType({
   title: "Gallery",
   type: "document",
   icon: GalleryIcon,
+  __experimental_formPreviewTitle: false,
   fields: [
     defineField({
       name: "pictures",
       title: "Pictures",
       type: "array",
-      description: "These are the pictures on the Gallery page. New ones are added at the end, best about 1600 pixels wide.",
       options: { layout: "grid", collapseItemsAfter: false },
-      components: { input: PictureUpload },
+      // PictureUpload shows the heading and the help itself.
+      components: { input: PictureUpload, field: (props: FieldProps) => props.children },
       of: [
         defineArrayMember({
           type: "image",

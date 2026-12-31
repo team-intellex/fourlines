@@ -1,4 +1,4 @@
-import { Button, Stack, Text } from "@sanity/ui";
+import { Button, Heading, Stack, Text } from "@sanity/ui";
 import { useEffect, useRef } from "react";
 import { useSource, type ArrayOfObjectsInputProps, type ObjectSchemaType } from "sanity";
 
@@ -31,12 +31,18 @@ export default function PictureUpload(props: ArrayOfObjectsInputProps) {
 
   return (
     <Stack gap={2}>
-      {/* The Gallery is long: its button and the next step stay in sight at the top. */}
-      {isGallery && count > 0 && (
-        <div style={{ ...bar, top: 0 }}>
+      {/* The Gallery is long: its heading stays in place and only the pictures scroll. */}
+      {isGallery && (
+        <div style={{ ...bar, top: 0, gap: 16, marginTop: -33, paddingBlock: "24px 16px" }}>
+          <Heading as="h1" size={3}>
+            Gallery
+          </Heading>
+          <Text size={1} muted>
+            The pictures visitors see on the Gallery page of the website.
+          </Text>
           {add}
-          <Text size={1} muted={!unnamed} weight={unnamed ? "semibold" : "regular"} align="center">
-            {unnamed ? "Click each yellow picture to give it a name. Then press Publish." : "Click a picture to rename it. Drag its corner dots to move it. Press … to remove it."}
+          <Text size={1} muted={!unnamed} weight={unnamed ? "semibold" : "regular"}>
+            {unnamed ? "The new pictures are yellow. Click each one to give it a name, then press Publish." : "Click a picture to rename it, drag its dots to move it, or press … to remove it."}
           </Text>
         </div>
       )}
