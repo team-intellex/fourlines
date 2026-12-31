@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { oldPages } from "./old-pages";
 
 const OFFICIAL = "https://www.fourlinesuae.com";
 // The address this build is for: NEXT_PUBLIC_SITE_URL if set, otherwise the
@@ -16,6 +17,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST || ".next",
   // Keeps the small "N" badge off the preview.
   devIndicators: false,
+  // /admin is a short way to the editing page on Sanity's hosting.
+  redirects: async () => [{ source: "/admin", destination: "https://fourlines.sanity.studio", permanent: false }, ...oldPages],
   images: {
     // Pictures uploaded in Sanity.
     remotePatterns: [new URL("https://cdn.sanity.io/images/**")],
