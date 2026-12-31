@@ -4,7 +4,8 @@ import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Navbar from "@/components/Navbar";
 import JsonLd from "@/components/JsonLd";
-import { POSTS } from "@/lib/blog";
+import ProductNamesProvider from "@/components/contact/ProductNames";
+import { getContent, productNames } from "@/lib/content";
 import { MORE_PAGES } from "@/lib/pages";
 import { ORGANIZATION, SITE_URL } from "@/lib/seo";
 
@@ -55,19 +56,20 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { posts } = await getContent();
   return (
     <html lang="en" className={`${inter.variable} ${handel.variable} antialiased`}>
       <body className="min-h-screen flex flex-col bg-black text-white selection:bg-brand/30 font-tertiary">
         <JsonLd data={ORGANIZATION} />
         <LenisProvider>
-          <Navbar pages={MORE_PAGES.filter((p) => p.href !== "/blog" || POSTS.length > 0)} />
+          <Navbar pages={MORE_PAGES.filter((p) => p.href !== "/blog" || posts.length > 0)} />
           <main data-page="" className="@container w-full min-w-0 flex-grow">
-            {children}
+            <ProductNamesProvider names={await productNames()}>{children}</ProductNamesProvider>
           </main>
         </LenisProvider>
       </body>

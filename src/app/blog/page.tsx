@@ -4,7 +4,8 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import PostList from "@/components/blog/PostList";
 import { GUTTER } from "@/components/home/styles";
-import { POSTS, postPath } from "@/lib/blog";
+import { postPath, toSummary } from "@/lib/blog";
+import { getContent } from "@/lib/content";
 import { DIVISIONS } from "@/lib/divisions";
 import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 
@@ -14,12 +15,13 @@ export const metadata: Metadata = pageMeta({
   path: "/blog",
 });
 
-export default function BlogPage() {
-  if (!POSTS.length) notFound();
+export default async function BlogPage() {
+  const { posts } = await getContent();
+  if (!posts.length) notFound();
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "Blog", path: "/blog" }])} />
-      <JsonLd data={pageData("CollectionPage", "Blog", "/blog", POSTS.map((p) => ({ name: p.title, path: postPath(p) })))} />
+      <JsonLd data={pageData("CollectionPage", "Blog", "/blog", posts.map((p) => ({ name: p.title, path: postPath(p) })))} />
       <header className={`pb-5 pt-24 sm:pt-28 lg:pb-9 lg:pt-[clamp(116px,9cqw,160px)] ${GUTTER}`}>
         <div className="flex items-center gap-[0.3em] font-display text-[clamp(56px,8.2cqw,150px)] leading-none">
           <h1 className="font-normal uppercase tracking-[-0.01em]">Blog</h1>
@@ -33,7 +35,7 @@ export default function BlogPage() {
         <p className="mt-4 text-pretty text-base leading-relaxed text-slate-600 lg:text-lg">Guides and stories on trailers, tanks and enclosures, from the team that builds them.</p>
       </header>
       <section aria-label="Articles" className={`pb-20 lg:pb-[110px] ${GUTTER}`}>
-        <PostList posts={POSTS} />
+        <PostList posts={posts.map(toSummary)} />
       </section>
       <Footer />
     </div>

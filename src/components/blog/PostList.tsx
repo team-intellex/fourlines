@@ -3,15 +3,15 @@
 import { useState } from "react";
 import PostCard, { BOX, QuoteBox } from "@/components/blog/PostCard";
 import { FOCUS_RING } from "@/components/home/styles";
-import { categoryOf, type Post } from "@/lib/blog";
+import { categoryOf, type PostSummary } from "@/lib/blog";
 
 /**
  * The articles two in a row, and the topics beside them (above them on phones).
  * With an odd number the newest one leads across the full width, so every row
  * is full however many the CMS holds.
  */
-export default function PostList({ posts }: { posts: Post[] }) {
-  const [category, setCategory] = useState<Post["category"] | null>(null);
+export default function PostList({ posts }: { posts: PostSummary[] }) {
+  const [category, setCategory] = useState<PostSummary["category"] | null>(null);
   const topics = [...new Map(posts.map((p) => [p.category, categoryOf(p)]))];
   const shown = posts.filter((p) => !category || p.category === category);
   const lead = shown.length % 2 ? shown[0] : null;

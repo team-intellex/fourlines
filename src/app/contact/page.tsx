@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ContactDirect from "@/components/contact/ContactDirect";
 import ContactHero from "@/components/contact/ContactHero";
-import { CATALOGUE } from "@/lib/catalogue";
 import { isDivisionId } from "@/lib/divisions";
-import { findProduct } from "@/lib/products";
-import { RANGE } from "@/lib/range";
+import { getContent } from "@/lib/content";
 import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 
@@ -21,17 +19,15 @@ export default async function ContactPage({ searchParams }: Props) {
   const query = await searchParams;
   const read = (key: string) => {
     const value = query[key];
-    return typeof value === "string" ? value.slice(0, 60) : "";
+    return typeof value === "string" ? value.slice(0, 100) : "";
   };
   const division = read("division");
+  const asked = read("product");
+  const { products } = await getContent();
   const start = {
     division: isDivisionId(division) ? division : null,
-    // A product page by its slug, or any name in the client's list or on All Products.
-    product:
-      findProduct(division, read("product"))?.name ??
-      Object.values(RANGE).flat().flatMap((c) => c.items).find((i) => i.name === read("product"))?.name ??
-      Object.values(CATALOGUE).flat().find((c) => c.name === read("product"))?.name ??
-      "",
+    // Only products the site knows, by the last part of their address or by any of their names.
+    product: products.some((p) => p.name === asked || p.otherNames.includes(asked)) ? asked : (products.find((p) => p.division === division && p.slug === asked)?.name ?? ""),
     job: read("need") ? `Need: ${read("need")}` : "",
   };
 

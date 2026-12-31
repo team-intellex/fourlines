@@ -5,20 +5,19 @@ import Link from "next/link";
 import { ArrowRight, Check, Search, SlidersHorizontal, X } from "lucide-react";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
-import { CATALOGUE } from "@/lib/catalogue";
-import { RANGE } from "@/lib/range";
+import { hasCard, type Category, type ProductCard } from "@/lib/products";
 import CategoryItems from "@/components/products/CategoryList";
 import ProductLink from "@/components/product/ProductLink";
 import ProductPicture from "@/components/product/ProductPicture";
 import { FOCUS_RING, GUTTER, TITLE } from "@/components/home/motion";
 
-const total = (id: DivisionId) => CATALOGUE[id].length;
-
 /**
  * Every product as a picture grid, by division. Ticking a category or searching
- * also lists the product names in range.ts that have no picture yet.
+ * also lists the product names that have no picture yet.
  */
-export default function ProductCatalogue() {
+export default function ProductCatalogue({ products, categories }: { products: ProductCard[]; categories: Category[] }) {
+  const total = (id: DivisionId) => products.filter((p) => p.division === id && hasCard(p)).length;
+  const inDivision = (id: DivisionId) => categories.filter((c) => c.division === id);
   const listTop = useRef<HTMLDivElement>(null);
   const [division, setDivision] = useState<DivisionId | null>(null);
   /** Chosen categories, as "division/category" because some names repeat. None means all. */
@@ -50,15 +49,14 @@ export default function ProductCatalogue() {
   const asked = words.length > 0 || picked.length > 0;
   const groups = DIVISIONS.filter((d) => !division || d.id === division)
     .map((d) => {
-      const covered = CATALOGUE[d.id].flatMap((c) => c.covers);
+      const own = products.filter((p) => p.division === d.id && chosen(d.id, p.category) && match(p.name, d.name, p.category, p.words));
       return {
         d,
-        cards: CATALOGUE[d.id].filter((c) => chosen(d.id, c.category) && match(c.name, d.name, c.category, c.words)),
+        cards: own.filter(hasCard),
         more: !asked
           ? []
-          : RANGE[d.id]
-              .filter((c) => chosen(d.id, c.name))
-              .map((c) => ({ name: c.name, items: c.items.filter((i) => !i.page && !covered.includes(i.name) && match(i.name, d.name, c.name)) }))
+          : inDivision(d.id)
+              .map((c) => ({ name: c.name, items: own.filter((p) => p.category === c.name && !hasCard(p)) }))
               .filter((c) => c.items.length > 0),
       };
     })
@@ -133,7 +131,7 @@ export default function ProductCatalogue() {
                   {d.name}
                 </h2>
                 <ul className="mt-2">
-                  {RANGE[d.id].map((c) => {
+                  {inDivision(d.id).map((c) => {
                     const on = picked.includes(`${d.id}/${c.name}`);
                     return (
                       <li key={c.name}>
@@ -168,7 +166,7 @@ export default function ProductCatalogue() {
       {/* The chosen division's categories, or whatever is ticked. */}
       {!open && (division || picked.length > 0) && (
         <div role="group" aria-label="Filter by category" className="division-in -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          {DIVISIONS.flatMap((d) => RANGE[d.id].map(({ name }) => ({ d, name, on: picked.includes(`${d.id}/${name}`) })))
+          {DIVISIONS.flatMap((d) => inDivision(d.id).map(({ name }) => ({ d, name, on: picked.includes(`${d.id}/${name}`) })))
             .filter((c) => (division ? c.d.id === division : c.on))
             .map(({ d, name, on }) => (
               <button
@@ -214,9 +212,8 @@ export default function ProductCatalogue() {
             {cards.length > 0 && (
               <ul className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
                 {cards.map((p) => (
-                  <li key={p.name} className="min-w-0">
+                  <li key={p.id} className="min-w-0">
                     <ProductLink
-                      division={d.id}
                       card={p}
                       className={`group relative flex aspect-[4/3.6] flex-col justify-end overflow-hidden rounded-[4px] bg-[#f2f2f3] ${FOCUS_RING}`}
                     >
@@ -243,7 +240,7 @@ export default function ProductCatalogue() {
             {more.map((c) => (
               <div key={c.name} className="mt-6">
                 <h3 className="mb-3 font-tertiary text-base font-semibold">{c.name}</h3>
-                <CategoryItems division={d.id} category={c.name} items={c.items} />
+                <CategoryItems items={c.items} />
               </div>
             ))}
           </div>

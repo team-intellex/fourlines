@@ -1,28 +1,22 @@
-/**
- * The certificates on the Certifications page, in the order they are shown. To
- * add or replace one, save its PDF and a picture of its first page (1000 x 1414)
- * under /public/certificates with the same name and change its line here.
- *
- * These six come from the client's old website. The ISO, OHSAS and DNV ones have
- * run out and the UL pages are from 2018, so `note` always says the date.
- */
+import { longDate } from "@/lib/blog";
+
+/** A certificate on the Certifications page. The certificates themselves come from content.ts. */
 export interface Certificate {
+  id: string;
   name: string;
-  /** File name in /public/certificates, without .pdf or .webp. */
-  file: string;
   /** What the document covers, for the picture's description. */
   about: string;
-  note: string;
+  /** Year-month-day. */
+  validUntil: string | null;
+  note: string | null;
+  /** The PDF. */
+  file: string;
+  /** Its first page, 1000 x 1414. */
+  picture: string | null;
 }
 
-export const CERTIFICATES: Certificate[] = [
-  { name: "DNV 2.7-1", file: "four-lines-dnv-2-7-1", about: "Type approval for a 20 ft offshore tank container", note: "Valid until 23 November 2021" },
-  { name: "ISO 9001:2015", file: "four-lines-iso-9001-2015", about: "Quality management", note: "Valid until 24 September 2020" },
-  { name: "ISO 14001:2015", file: "four-lines-iso-14001-2015", about: "Environmental management", note: "Valid until 24 September 2020" },
-  { name: "OHSAS 18001:2007", file: "four-lines-ohsas-18001-2007", about: "Occupational health and safety", note: "Valid until 24 September 2020" },
-  { name: "UL 58", file: "four-lines-ul-58", about: "Underground tanks for flammable liquids", note: "UL listing, printed in 2018" },
-  { name: "UL 142", file: "four-lines-ul-142", about: "Aboveground tanks for flammable liquids", note: "UL listing, printed in 2018" },
-];
+/** The line under the name. */
+export const certificateNote = (c: Certificate) => c.note || (c.validUntil ? `Valid until ${longDate(c.validUntil)}` : "");
 
 /** UL asks for this line beside pages copied from its directory. */
 export const UL_NOTICE = "UL pages reprinted from the Online Certifications Directory with permission from UL. © 2018 UL LLC";

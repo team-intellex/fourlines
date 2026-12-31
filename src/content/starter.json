@@ -1,0 +1,3258 @@
+{
+ "categories": [
+  {
+   "id": "category-mobility-semi-trailer",
+   "division": "mobility",
+   "name": "Semi Trailer",
+   "text": "Tankers, flatbeds, lowbeds, tippers and special trailers for tractor units.",
+   "position": 10
+  },
+  {
+   "id": "category-mobility-drawbar-trailer",
+   "division": "mobility",
+   "name": "Drawbar Trailer",
+   "text": "Towed trailers and tankers for rigid trucks.",
+   "position": 20
+  },
+  {
+   "id": "category-mobility-vehicle-mounted-body",
+   "division": "mobility",
+   "name": "Vehicle Mounted Body",
+   "text": "Tipper, cargo and tanker bodies built onto your chassis.",
+   "position": 30
+  },
+  {
+   "id": "category-mobility-mobile-units",
+   "division": "mobility",
+   "name": "Mobile Units",
+   "text": "Workshops, offices, bowsers and camper vans on wheels.",
+   "position": 40
+  },
+  {
+   "id": "category-mobility-armored-and-specialty-vehicles",
+   "division": "mobility",
+   "name": "Armored & Specialty Vehicles",
+   "text": "Protected, emergency, airport and special purpose vehicles.",
+   "position": 50
+  },
+  {
+   "id": "category-storage-storage-tanks",
+   "division": "storage",
+   "name": "Storage Tanks",
+   "text": "Above-ground, underground, vertical and rectangular tanks.",
+   "position": 10
+  },
+  {
+   "id": "category-storage-process-tanks",
+   "division": "storage",
+   "name": "Process Tanks",
+   "text": "Mixing, heating, cooling and oilfield process tanks.",
+   "position": 20
+  },
+  {
+   "id": "category-storage-iso-tanks",
+   "division": "storage",
+   "name": "ISO Tanks",
+   "text": "UN portable tanks in ISO frames, T1 to T75.",
+   "position": 30
+  },
+  {
+   "id": "category-storage-pressure-vessels",
+   "division": "storage",
+   "name": "Pressure Vessels",
+   "text": "Air receivers, surge vessels and expansion tanks.",
+   "position": 40
+  },
+  {
+   "id": "category-storage-silos-and-hoppers",
+   "division": "storage",
+   "name": "Silos & Hoppers",
+   "text": "Silos for cement and dry bulk.",
+   "position": 50
+  },
+  {
+   "id": "category-enclosure-enclosures-and-shelters",
+   "division": "enclosure",
+   "name": "Enclosures & Shelters",
+   "text": "E-houses, power shelters, control rooms and cabins.",
+   "position": 10
+  },
+  {
+   "id": "category-enclosure-electrical-and-control-systems",
+   "division": "enclosure",
+   "name": "Electrical & Control Systems",
+   "text": "Control and instrumentation panels.",
+   "position": 20
+  },
+  {
+   "id": "category-enclosure-integrated-skid-systems",
+   "division": "enclosure",
+   "name": "Integrated Skid Systems",
+   "text": "Pump, filtration, dosing, compressor and generator skids.",
+   "position": 30
+  },
+  {
+   "id": "category-enclosure-modular-skids-and-remote-stations",
+   "division": "enclosure",
+   "name": "Modular Skids & Remote Stations",
+   "text": "Modular skids and remote filling stations.",
+   "position": 40
+  },
+  {
+   "id": "category-enclosure-structural-and-fabricated-systems",
+   "division": "enclosure",
+   "name": "Structural & Fabricated Systems",
+   "text": "Frames, platforms, walkways, canopies and cable trays.",
+   "position": 50
+  },
+  {
+   "id": "category-rental-storage-tanks-rental-fleet",
+   "division": "rental",
+   "name": "Storage Tanks (Rental Fleet)",
+   "text": "Fuel and water tanks on hire.",
+   "position": 10
+  },
+  {
+   "id": "category-rental-iso-tanks-rental-fleet",
+   "division": "rental",
+   "name": "ISO Tanks (Rental Fleet)",
+   "text": "ISO tanks on lease.",
+   "position": 20
+  },
+  {
+   "id": "category-rental-field-and-site-services",
+   "division": "rental",
+   "name": "Field & Site Services",
+   "text": "Testing, installation, mobilization and site work.",
+   "position": 30
+  },
+  {
+   "id": "category-rental-general-equipment",
+   "division": "rental",
+   "name": "General Equipment",
+   "text": "Equipment for hire.",
+   "position": 40
+  },
+  {
+   "id": "category-rental-service-contracts",
+   "division": "rental",
+   "name": "Service Contracts",
+   "text": "Maintenance contracts, overhauls and operators.",
+   "position": 50
+  }
+ ],
+ "products": [
+  {
+   "id": "product-mobility-helipad-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Helipad Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/helipad-trailer.webp",
+     "width": 979,
+     "height": 382,
+     "alt": "Helipad Trailer",
+     "cutout": true
+    }
+   ],
+   "position": 10
+  },
+  {
+   "id": "product-mobility-low-bed-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Low Bed Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [
+    "Lowbed"
+   ],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/low-bed-trailer.webp",
+     "width": 806,
+     "height": 255,
+     "alt": "Low Bed Trailer",
+     "cutout": true
+    }
+   ],
+   "position": 20
+  },
+  {
+   "id": "product-mobility-cement-bulk-carriers",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Cement Bulk Carriers",
+   "slug": "cement-bulk-carriers",
+   "summary": "Pneumatic bulk carrier trailers for cement and dry powders, with tri-axle running gear.",
+   "otherNames": [
+    "Cement Bulk Carrier"
+   ],
+   "specs": {
+    "type": "Bulk carrier semi-trailer",
+    "application": "Cement, fly ash, dry powders",
+    "build": "Tri-axle, pneumatic discharge",
+    "standards": "Built to client specification",
+    "finish": "Custom colours and branding",
+    "delivery": "Single units or fleets"
+   },
+   "options": [
+    "V-shape tank",
+    "W-shape tank"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/cement-bulker-blue-cutout.webp",
+     "width": 1453,
+     "height": 506,
+     "alt": "Blue Four Lines cement bulk carrier, design picture",
+     "cutout": true
+    }
+   ],
+   "position": 30
+  },
+  {
+   "id": "product-mobility-tipper-truck-bodies",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Tipper & Truck Bodies",
+   "slug": "tipper-truck-bodies",
+   "summary": "Heavy-duty tipper bodies and truck bodies for quarry, construction and bulk haulage.",
+   "otherNames": [
+    "Tipper Body"
+   ],
+   "specs": {
+    "type": "Tipper, box and skip bodies",
+    "application": "Quarry, aggregate, construction",
+    "build": "Mounted on the chassis you choose",
+    "standards": "Built to client specification",
+    "finish": "Custom colours and branding",
+    "delivery": "Single units or fleets"
+   },
+   "options": [
+    "Tipper body",
+    "Box body",
+    "Skip body"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/tipper-trucks-cutout.webp",
+     "width": 2239,
+     "height": 1169,
+     "alt": "Fleet of six Four Lines tipper trucks with bodies raised",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/tipper-fleet.webp",
+     "width": 1600,
+     "height": 1200,
+     "alt": "Six Four Lines tipper trucks lined up with bodies raised",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tipper-trucks-jac.webp",
+     "width": 640,
+     "height": 426,
+     "alt": "Tipper trucks with a raised body outside the factory",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tipper-body-red.webp",
+     "width": 558,
+     "height": 447,
+     "alt": "Red Four Lines high-sided body on a trailer",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/factory-yard-flag.webp",
+     "width": 768,
+     "height": 432,
+     "alt": "Red high-sided trailer leaving the Four Lines yard",
+     "cutout": false
+    }
+   ],
+   "position": 40
+  },
+  {
+   "id": "product-mobility-a-frame-trailers",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "A-Frame Trailers",
+   "slug": "a-frame-trailers",
+   "summary": "A-frame rack trailers for flat and fragile loads, built in batches at our Al Ghail factory.",
+   "otherNames": [
+    "A-Frame Trailer"
+   ],
+   "specs": {
+    "type": "A-frame rack semi-trailer",
+    "application": "Flat, upright and fragile loads",
+    "build": "Steel A-frame with tie-down points",
+    "standards": "Built to client specification",
+    "finish": "Painted to order",
+    "delivery": "Batch production"
+   },
+   "options": [
+    "Single A-frame",
+    "Double A-frame"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/a-frame-trailers-cutout.webp",
+     "width": 2210,
+     "height": 698,
+     "alt": "White Four Lines A-frame trailers",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/a-frame-trailer-rear.webp",
+     "width": 1600,
+     "height": 1066,
+     "alt": "White Four Lines A-frame trailer from behind at the factory",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/glass-rack-trailer.webp",
+     "width": 1600,
+     "height": 1067,
+     "alt": "A-frame trailer behind a tractor unit",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/glass-rack-fleet.webp",
+     "width": 1600,
+     "height": 1067,
+     "alt": "Batch of white Four Lines A-frame trailers",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/glass-racks-rows.webp",
+     "width": 1600,
+     "height": 901,
+     "alt": "Rows of A-frame trailers from above",
+     "cutout": false
+    }
+   ],
+   "position": 50
+  },
+  {
+   "id": "product-mobility-frac-tank",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Frac Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [
+    "Frac Tank Trailer"
+   ],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/frac-tank-red.webp",
+     "width": 1000,
+     "height": 608,
+     "alt": "Frac Tank",
+     "cutout": true
+    }
+   ],
+   "position": 60
+  },
+  {
+   "id": "product-mobility-armored-vehicles",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Armored Vehicles",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/armored-vehicle.webp",
+     "width": 912,
+     "height": 651,
+     "alt": "Armored Vehicles",
+     "cutout": true
+    }
+   ],
+   "position": 70
+  },
+  {
+   "id": "product-mobility-special-trailers",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Special Trailers",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/special-trailer.webp",
+     "width": 493,
+     "height": 300,
+     "alt": "Special Trailers",
+     "cutout": true
+    }
+   ],
+   "position": 80
+  },
+  {
+   "id": "product-mobility-fuel-water-tankers",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Fuel & Water Tankers",
+   "slug": "fuel-water-tankers",
+   "summary": "Semi-trailer and truck-mounted tankers for fuel, water and liquid products, built for long hauls on GCC roads.",
+   "otherNames": [
+    "Water Tanker",
+    "Fuel Tanker"
+   ],
+   "specs": {
+    "type": "Semi-trailer or truck-mounted",
+    "application": "Fuel, water, liquid chemicals",
+    "build": "Single or multi-compartment",
+    "materials": "Carbon steel, stainless 304 or 316L, aluminium",
+    "capacity": "Under 2,500 L to over 250,000 L",
+    "standards": "Built to client specification",
+    "finish": "Custom livery and branding",
+    "delivery": "Single units or fleets"
+   },
+   "options": [
+    "Semi-trailer",
+    "Truck-mounted",
+    "Multi-compartment"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/white-tanker-cutout.webp",
+     "width": 2188,
+     "height": 1214,
+     "alt": "White tanker semi-trailer behind a tractor unit",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/fuel-tanker-desert.webp",
+     "width": 1600,
+     "height": 1067,
+     "alt": "Yellow fuel tanker semi-trailer",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/fuel-tanker-pump-rear.webp",
+     "width": 1600,
+     "height": 1066,
+     "alt": "Yellow tanker semi-trailer from behind, with its pump",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/fuel-tankers-white.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "White fuel tankers seen from behind in the yard",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tanker-mountain-road.webp",
+     "width": 1600,
+     "height": 1066,
+     "alt": "Tanker on a mountain road",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tanker-blue-stripe.webp",
+     "width": 768,
+     "height": 432,
+     "alt": "White tanker truck with a blue stripe at the factory",
+     "cutout": false
+    }
+   ],
+   "position": 90
+  },
+  {
+   "id": "product-mobility-oilfield-trailers",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Oilfield Trailers",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/oilfield-trailer.webp",
+     "width": 760,
+     "height": 399,
+     "alt": "Oilfield Trailers",
+     "cutout": true
+    }
+   ],
+   "position": 100
+  },
+  {
+   "id": "product-mobility-trailer-with-porta-cabin",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Trailer with Porta Cabin",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/porta-cabin-trailer.webp",
+     "width": 905,
+     "height": 509,
+     "alt": "Trailer with Porta Cabin",
+     "cutout": true
+    }
+   ],
+   "position": 110
+  },
+  {
+   "id": "product-mobility-fuel-tanker-systems",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Fuel Tanker Systems",
+   "slug": null,
+   "summary": null,
+   "otherNames": [
+    "Fuel Tanker Body"
+   ],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/products/tanker-rear-cutout.webp",
+     "width": 1556,
+     "height": 1429,
+     "alt": "Fuel Tanker Systems",
+     "cutout": true
+    }
+   ],
+   "position": 120
+  },
+  {
+   "id": "product-mobility-caravans",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Caravans",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/products/office-cabin-cutout.webp",
+     "width": 1564,
+     "height": 934,
+     "alt": "Caravans",
+     "cutout": true
+    }
+   ],
+   "position": 130
+  },
+  {
+   "id": "product-mobility-flatbed-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Flatbed Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [
+    "Flatbed"
+   ],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/flatbed-trailer.webp",
+     "width": 1000,
+     "height": 480,
+     "alt": "Flatbed Trailer",
+     "cutout": true
+    }
+   ],
+   "position": 140
+  },
+  {
+   "id": "product-mobility-extendable-flatbed",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Extendable Flatbed",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 150
+  },
+  {
+   "id": "product-mobility-curtain-side-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Curtain Side Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 160
+  },
+  {
+   "id": "product-mobility-tipping-semi-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Tipping Semi Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 170
+  },
+  {
+   "id": "product-mobility-front-loading-low-bed",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Front Loading Low Bed",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 180
+  },
+  {
+   "id": "product-mobility-step-deck-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Step Deck Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 190
+  },
+  {
+   "id": "product-mobility-skeleton-trailer",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Skeleton Trailer",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 200
+  },
+  {
+   "id": "product-mobility-block-carrier",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Block Carrier",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 210
+  },
+  {
+   "id": "product-mobility-car-carrier",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Car Carrier",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 220
+  },
+  {
+   "id": "product-mobility-bitumen-tanker",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Bitumen Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 230
+  },
+  {
+   "id": "product-mobility-sewage-tanker",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Sewage Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 240
+  },
+  {
+   "id": "product-mobility-vacuum-tanker",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Vacuum Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 250
+  },
+  {
+   "id": "product-mobility-chemical-tanker",
+   "division": "mobility",
+   "category": "Semi Trailer",
+   "name": "Chemical Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 260
+  },
+  {
+   "id": "product-mobility-water-tanker",
+   "division": "mobility",
+   "category": "Drawbar Trailer",
+   "name": "Water Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 270
+  },
+  {
+   "id": "product-mobility-fuel-tanker",
+   "division": "mobility",
+   "category": "Drawbar Trailer",
+   "name": "Fuel Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 280
+  },
+  {
+   "id": "product-mobility-bitumen-tanker-2",
+   "division": "mobility",
+   "category": "Drawbar Trailer",
+   "name": "Bitumen Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 290
+  },
+  {
+   "id": "product-mobility-gas-tanker",
+   "division": "mobility",
+   "category": "Drawbar Trailer",
+   "name": "Gas Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 300
+  },
+  {
+   "id": "product-mobility-sewage-tanker-2",
+   "division": "mobility",
+   "category": "Drawbar Trailer",
+   "name": "Sewage Tanker",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 310
+  },
+  {
+   "id": "product-mobility-pickup-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Pickup Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 320
+  },
+  {
+   "id": "product-mobility-cargo-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Cargo Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 330
+  },
+  {
+   "id": "product-mobility-flat-bed-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Flat Bed Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 340
+  },
+  {
+   "id": "product-mobility-curtain-side-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Curtain Side Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 350
+  },
+  {
+   "id": "product-mobility-reefer-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Reefer Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 360
+  },
+  {
+   "id": "product-mobility-utility-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Utility Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 370
+  },
+  {
+   "id": "product-mobility-water-tanker-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Water Tanker Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 380
+  },
+  {
+   "id": "product-mobility-chemical-tanker-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Chemical Tanker Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 390
+  },
+  {
+   "id": "product-mobility-bitumen-tanker-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Bitumen Tanker Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 400
+  },
+  {
+   "id": "product-mobility-vacuum-tanker-body",
+   "division": "mobility",
+   "category": "Vehicle Mounted Body",
+   "name": "Vacuum Tanker Body",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 410
+  },
+  {
+   "id": "product-mobility-mobile-workshop",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Mobile Workshop",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 420
+  },
+  {
+   "id": "product-mobility-mobile-office",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Mobile Office",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 430
+  },
+  {
+   "id": "product-mobility-mobile-fuel-bowser",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Mobile Fuel Bowser",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 440
+  },
+  {
+   "id": "product-mobility-mobile-lubrication-unit",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Mobile Lubrication Unit",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 450
+  },
+  {
+   "id": "product-mobility-camper-van",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Camper Van",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 460
+  },
+  {
+   "id": "product-mobility-mobile-generator-skid",
+   "division": "mobility",
+   "category": "Mobile Units",
+   "name": "Mobile Generator Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 470
+  },
+  {
+   "id": "product-mobility-armored-personnel-carrier",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Armored Personnel Carrier",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 480
+  },
+  {
+   "id": "product-mobility-riot-control-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Riot Control Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 490
+  },
+  {
+   "id": "product-mobility-secure-cash-carrier",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Secure Cash Carrier",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 500
+  },
+  {
+   "id": "product-mobility-surveillance-command-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Surveillance / Command Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 510
+  },
+  {
+   "id": "product-mobility-ambulance",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Ambulance",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 520
+  },
+  {
+   "id": "product-mobility-fire-fighting-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Fire Fighting Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 530
+  },
+  {
+   "id": "product-mobility-airport-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Airport Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 540
+  },
+  {
+   "id": "product-mobility-catering-van",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Catering Van",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 550
+  },
+  {
+   "id": "product-mobility-cargo-van",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Cargo Van",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 560
+  },
+  {
+   "id": "product-mobility-mortar-launcher-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Mortar Launcher Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 570
+  },
+  {
+   "id": "product-mobility-hostage-rescue-vehicle",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Hostage Rescue Vehicle",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 580
+  },
+  {
+   "id": "product-mobility-mobile-command-unit",
+   "division": "mobility",
+   "category": "Armored & Specialty Vehicles",
+   "name": "Mobile Command Unit",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 590
+  },
+  {
+   "id": "product-storage-iso-tanks",
+   "division": "storage",
+   "category": "ISO Tanks",
+   "name": "ISO Tanks",
+   "slug": "iso-tanks",
+   "summary": "ISO tank containers and offshore tank units in standard frames, for transport and on-site storage.",
+   "otherNames": [
+    "ISO Tank Type T1 to T23"
+   ],
+   "specs": {
+    "type": "ISO and offshore tank units",
+    "application": "Fuel, chemicals, offshore service",
+    "build": "Framed tank, access platform option",
+    "tankTypes": "UN portable tanks, T1 to T23",
+    "standards": "ISO, DNV 2.7-1, IMDG",
+    "finish": "Coated to client colours",
+    "delivery": "Also available to lease"
+   },
+   "options": [
+    "Standard frame",
+    "With access platform",
+    "Offshore (DNV)"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/green-iso-tank-cutout.webp",
+     "width": 1219,
+     "height": 748,
+     "alt": "Green Four Lines ISO tank container",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/iso-tank-green.webp",
+     "width": 1024,
+     "height": 682,
+     "alt": "Green Four Lines ISO tank in the yard",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/offshore-acid-tank-cutout.webp",
+     "width": 856,
+     "height": 845,
+     "alt": "Offshore tank in a steel frame with an access platform",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/iso-tanks-orange.webp",
+     "width": 708,
+     "height": 615,
+     "alt": "ISO tanks in orange frames",
+     "cutout": false
+    }
+   ],
+   "position": 10
+  },
+  {
+   "id": "product-storage-diesel-storage-tanks",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Diesel Storage Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/diesel-storage-tank.webp",
+     "width": 1000,
+     "height": 531,
+     "alt": "Diesel Storage Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 20
+  },
+  {
+   "id": "product-storage-ul-tanks",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "UL Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/ul-tank.webp",
+     "width": 630,
+     "height": 563,
+     "alt": "UL Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 30
+  },
+  {
+   "id": "product-storage-dnv-type-tanks",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "DNV Type Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/products/offshore-acid-tank-cutout.webp",
+     "width": 856,
+     "height": 845,
+     "alt": "DNV Type Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 40
+  },
+  {
+   "id": "product-storage-containerised-fuel-storage",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Containerised Fuel Storage",
+   "slug": "containerised-fuel-storage",
+   "summary": "Containerised fuel storage and dispensing systems that ship as a unit and connect on site.",
+   "otherNames": [
+    "Rectangular Tank"
+   ],
+   "specs": {
+    "type": "Tank in container frame",
+    "application": "Site fuel storage and dispensing",
+    "build": "Integrated dispensing kit",
+    "materials": "Carbon steel, stainless 304 or 316L, aluminium",
+    "capacity": "Under 2,500 L to over 250,000 L",
+    "standards": "UL 142",
+    "finish": "Branded white finish",
+    "delivery": "Ships as one unit"
+   },
+   "options": [
+    "Single tank",
+    "Twin tank",
+    "With remote fill"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/containerised-fuel-storage-cutout.webp",
+     "width": 2186,
+     "height": 1067,
+     "alt": "White Four Lines containerised fuel storage unit with two tanks, design picture",
+     "cutout": true
+    }
+   ],
+   "position": 50
+  },
+  {
+   "id": "product-storage-storage-tanks",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Storage Tanks",
+   "slug": "storage-tanks",
+   "summary": "Above-ground and underground steel tanks for fuel and process liquids, from compact units to large-capacity storage.",
+   "otherNames": [
+    "Above Ground Cylindrical Horizontal Tank",
+    "Under Ground Cylindrical Horizontal Tank"
+   ],
+   "specs": {
+    "type": "Horizontal, vertical, underground",
+    "application": "Fuel, water, process liquids",
+    "build": "Steel, single or double wall",
+    "materials": "Carbon steel, stainless 304 or 316L, aluminium",
+    "capacity": "Under 2,500 L to over 250,000 L",
+    "standards": "UL 142, UL 58, ASME",
+    "finish": "Coated to client colours",
+    "delivery": "Dismantlable options"
+   },
+   "options": [
+    "Above ground",
+    "Underground",
+    "Portable"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/jet-fuel-storage-tanks-cutout.webp",
+     "width": 1651,
+     "height": 728,
+     "alt": "Row of horizontal steel fuel storage tanks",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/horizontal-storage-tanks.webp",
+     "width": 896,
+     "height": 504,
+     "alt": "Horizontal jet fuel storage tanks",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/portable-fuel-tank.webp",
+     "width": 680,
+     "height": 340,
+     "alt": "Red portable diesel tank",
+     "cutout": false
+    }
+   ],
+   "position": 60
+  },
+  {
+   "id": "product-storage-glycol-tanks",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "Glycol Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/glycol-tanks.webp",
+     "width": 1000,
+     "height": 601,
+     "alt": "Glycol Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 70
+  },
+  {
+   "id": "product-storage-mixing-acid-tanks",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "Mixing & Acid Tanks",
+   "slug": "mixing-acid-tanks",
+   "summary": "Acid storage and mixing tanks and mud recirculation tanks for oilfield service.",
+   "otherNames": [
+    "Mixing & Agitation Tank",
+    "Mud Recirculation Tank"
+   ],
+   "specs": {
+    "type": "Acid, mixing, mud recirculation",
+    "application": "Oilfield and process service",
+    "build": "Skid-mounted with lifting points",
+    "materials": "Carbon steel, stainless 304 or 316L, aluminium",
+    "capacity": "Under 2,500 L to over 250,000 L",
+    "standards": "Built to client specification",
+    "finish": "Colour coded by duty",
+    "delivery": "Also available to lease"
+   },
+   "options": [
+    "Acid storage",
+    "Mixing",
+    "Mud recirculation"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/blue-mud-tanks-cutout.webp",
+     "width": 1593,
+     "height": 1248,
+     "alt": "Blue mud recirculation tanks",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/mixing-tanks.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "Yellow and blue framed glycol and chemical tanks",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/mud-recirculation-tanks.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "Blue mud recirculation tanks at the Four Lines factory",
+     "cutout": false
+    }
+   ],
+   "position": 80
+  },
+  {
+   "id": "product-storage-special-tanks",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Special Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/large-storage-tank.webp",
+     "width": 793,
+     "height": 459,
+     "alt": "Special Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 90
+  },
+  {
+   "id": "product-storage-iso-tank-trailers",
+   "division": "storage",
+   "category": "ISO Tanks",
+   "name": "ISO Tank Trailers",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/iso-tank-trailer.webp",
+     "width": 1000,
+     "height": 377,
+     "alt": "ISO Tank Trailers",
+     "cutout": true
+    }
+   ],
+   "position": 100
+  },
+  {
+   "id": "product-storage-vertical-cylindrical-tank",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Vertical Cylindrical Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 110
+  },
+  {
+   "id": "product-storage-elevated-tank",
+   "division": "storage",
+   "category": "Storage Tanks",
+   "name": "Elevated Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 120
+  },
+  {
+   "id": "product-storage-jacketed-heating-tank",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "Jacketed Heating Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 130
+  },
+  {
+   "id": "product-storage-cooling-tank",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "Cooling Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 140
+  },
+  {
+   "id": "product-storage-cip-tank",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "CIP Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 150
+  },
+  {
+   "id": "product-storage-chemical-neutralization-tank",
+   "division": "storage",
+   "category": "Process Tanks",
+   "name": "Chemical Neutralization Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 160
+  },
+  {
+   "id": "product-storage-iso-tank-type-t50",
+   "division": "storage",
+   "category": "ISO Tanks",
+   "name": "ISO Tank Type T50",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 170
+  },
+  {
+   "id": "product-storage-iso-tank-type-t75",
+   "division": "storage",
+   "category": "ISO Tanks",
+   "name": "ISO Tank Type T75",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 180
+  },
+  {
+   "id": "product-storage-air-receiver",
+   "division": "storage",
+   "category": "Pressure Vessels",
+   "name": "Air Receiver",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 190
+  },
+  {
+   "id": "product-storage-surge-vessel",
+   "division": "storage",
+   "category": "Pressure Vessels",
+   "name": "Surge Vessel",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 200
+  },
+  {
+   "id": "product-storage-expansion-tank",
+   "division": "storage",
+   "category": "Pressure Vessels",
+   "name": "Expansion Tank",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 210
+  },
+  {
+   "id": "product-storage-ammonia-receiver",
+   "division": "storage",
+   "category": "Pressure Vessels",
+   "name": "Ammonia Receiver",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 220
+  },
+  {
+   "id": "product-storage-silo",
+   "division": "storage",
+   "category": "Silos & Hoppers",
+   "name": "Silo",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 230
+  },
+  {
+   "id": "product-enclosure-generator-housings",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "Generator Housings",
+   "slug": "generator-housings",
+   "summary": "Acoustic and weatherproof containerised housings for generators and power equipment.",
+   "otherNames": [],
+   "specs": {
+    "type": "Containerised housing",
+    "application": "Gensets, power packs, compressors",
+    "build": "Container frame, louvres, access doors",
+    "standards": "CSC, DNV",
+    "finish": "Designed for GCC heat and dust",
+    "delivery": "Turnkey"
+   },
+   "options": [
+    "Standard",
+    "Acoustic",
+    "Stacked louvres"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/generator-container-cutout.webp",
+     "width": 1619,
+     "height": 845,
+     "alt": "Containerised generator housing with louvres and access doors",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/genset-container.webp",
+     "width": 1024,
+     "height": 682,
+     "alt": "Generator container at the Four Lines factory",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/genset-enclosure-louvres.webp",
+     "width": 1247,
+     "height": 1349,
+     "alt": "Generator housing with stacked louvres",
+     "cutout": false
+    }
+   ],
+   "position": 10
+  },
+  {
+   "id": "product-enclosure-power-units",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "Power Units",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/power-unit.webp",
+     "width": 706,
+     "height": 800,
+     "alt": "Power Units",
+     "cutout": true
+    }
+   ],
+   "position": 20
+  },
+  {
+   "id": "product-enclosure-porta-cabins",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "Porta Cabins",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/porta-cabins.webp",
+     "width": 944,
+     "height": 395,
+     "alt": "Porta Cabins",
+     "cutout": true
+    }
+   ],
+   "position": 30
+  },
+  {
+   "id": "product-enclosure-modular-units",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "Modular Units",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/modular-unit.webp",
+     "width": 816,
+     "height": 800,
+     "alt": "Modular Units",
+     "cutout": true
+    }
+   ],
+   "position": 40
+  },
+  {
+   "id": "product-enclosure-structures",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Structures",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/steel-structure.webp",
+     "width": 1000,
+     "height": 683,
+     "alt": "Structures",
+     "cutout": true
+    }
+   ],
+   "position": 50
+  },
+  {
+   "id": "product-enclosure-skip-bins",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Skip Bins",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/skip-bins.webp",
+     "width": 968,
+     "height": 508,
+     "alt": "Skip Bins",
+     "cutout": true
+    }
+   ],
+   "position": 60
+  },
+  {
+   "id": "product-enclosure-e-houses-power-shelters",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "E-Houses & Power Shelters",
+   "slug": "e-houses-power-shelters",
+   "summary": "Prefabricated electrical houses, control rooms and power shelters delivered fitted out and ready to connect.",
+   "otherNames": [
+    "E-House",
+    "Power Shelter",
+    "Control Room"
+   ],
+   "specs": {
+    "type": "E-houses, control rooms",
+    "application": "Power, substations, process plants",
+    "build": "HVAC, lighting, cable trays",
+    "standards": "DNV, CSC, EX rated options",
+    "finish": "Fitted out to your layout",
+    "delivery": "Turnkey"
+   },
+   "options": [
+    "E-house",
+    "Control room",
+    "Technical room"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/acoustic-louvre-unit-cutout.webp",
+     "width": 2251,
+     "height": 2569,
+     "alt": "Power shelter with stacked louvres",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/control-room-interior.webp",
+     "width": 545,
+     "height": 456,
+     "alt": "Inside a fitted-out Four Lines control room",
+     "cutout": false
+    }
+   ],
+   "position": 70
+  },
+  {
+   "id": "product-enclosure-site-offices-porta-cabins",
+   "division": "enclosure",
+   "category": "Enclosures & Shelters",
+   "name": "Site Offices & Porta Cabins",
+   "slug": "site-offices-porta-cabins",
+   "summary": "Site offices, porta cabins and instrument cabins, skid or trailer mounted.",
+   "otherNames": [
+    "Instrument Cabin",
+    "Porta Cabin",
+    "Site Office"
+   ],
+   "specs": {
+    "type": "Offices, porta and instrument cabins",
+    "application": "Construction and oilfield sites",
+    "build": "Air conditioning, electrics, furniture",
+    "standards": "Built to client specification",
+    "finish": "Branded to order",
+    "delivery": "Also available to hire"
+   },
+   "options": [
+    "Skid mounted",
+    "Trailer mounted"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/mobile-office-cabin-cutout.webp",
+     "width": 1532,
+     "height": 1020,
+     "alt": "Trailer-mounted white site office cabin",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/site-office-cabin.webp",
+     "width": 1600,
+     "height": 1066,
+     "alt": "Trailer-mounted site office at the factory",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/porta-cabin.webp",
+     "width": 507,
+     "height": 366,
+     "alt": "Porta cabin shells being built",
+     "cutout": false
+    }
+   ],
+   "position": 80
+  },
+  {
+   "id": "product-enclosure-control-panel",
+   "division": "enclosure",
+   "category": "Electrical & Control Systems",
+   "name": "Control Panel",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 90
+  },
+  {
+   "id": "product-enclosure-instrumentation-panel",
+   "division": "enclosure",
+   "category": "Electrical & Control Systems",
+   "name": "Instrumentation Panel",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 100
+  },
+  {
+   "id": "product-enclosure-pump-skid",
+   "division": "enclosure",
+   "category": "Integrated Skid Systems",
+   "name": "Pump Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 110
+  },
+  {
+   "id": "product-enclosure-filtration-skid",
+   "division": "enclosure",
+   "category": "Integrated Skid Systems",
+   "name": "Filtration Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 120
+  },
+  {
+   "id": "product-enclosure-dosing-metering-skid",
+   "division": "enclosure",
+   "category": "Integrated Skid Systems",
+   "name": "Dosing / Metering Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 130
+  },
+  {
+   "id": "product-enclosure-compressor-skid",
+   "division": "enclosure",
+   "category": "Integrated Skid Systems",
+   "name": "Compressor Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 140
+  },
+  {
+   "id": "product-enclosure-generator-skid",
+   "division": "enclosure",
+   "category": "Integrated Skid Systems",
+   "name": "Generator Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 150
+  },
+  {
+   "id": "product-enclosure-pump-skid-2",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Pump Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 160
+  },
+  {
+   "id": "product-enclosure-filtration-skid-2",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Filtration Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 170
+  },
+  {
+   "id": "product-enclosure-dosing-metering-skid-2",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Dosing / Metering Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 180
+  },
+  {
+   "id": "product-enclosure-compressor-skid-2",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Compressor Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 190
+  },
+  {
+   "id": "product-enclosure-generator-skid-2",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Generator Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 200
+  },
+  {
+   "id": "product-enclosure-chemical-injection-skid",
+   "division": "enclosure",
+   "category": "Modular Skids & Remote Stations",
+   "name": "Chemical Injection Skid",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 210
+  },
+  {
+   "id": "product-enclosure-steel-frame-and-platform",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Steel Frame & Platform",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 220
+  },
+  {
+   "id": "product-enclosure-walkway-and-staircase",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Walkway & Staircase",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 230
+  },
+  {
+   "id": "product-enclosure-canopy-and-support-frame",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Canopy & Support Frame",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 240
+  },
+  {
+   "id": "product-enclosure-cable-tray-and-conduit",
+   "division": "enclosure",
+   "category": "Structural & Fabricated Systems",
+   "name": "Cable Tray & Conduit",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 250
+  },
+  {
+   "id": "product-rental-trailers",
+   "division": "rental",
+   "category": "General Equipment",
+   "name": "Trailers",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/low-bed-hire.webp",
+     "width": 893,
+     "height": 364,
+     "alt": "Trailers",
+     "cutout": true
+    }
+   ],
+   "position": 10
+  },
+  {
+   "id": "product-rental-iso-frac-tank-leasing",
+   "division": "rental",
+   "category": "ISO Tanks (Rental Fleet)",
+   "name": "ISO & Frac Tank Leasing",
+   "slug": "iso-frac-tank-leasing",
+   "summary": "ISO tanks, frac tanks and mixing tanks on lease for oilfield and industrial sites.",
+   "otherNames": [
+    "ISO Tank Type T50"
+   ],
+   "specs": {
+    "type": "ISO, frac and mixing tanks",
+    "application": "Oilfield and industrial sites",
+    "build": "Inspected and serviced",
+    "standards": "ISO, DNV",
+    "finish": "Flexible lease periods",
+    "delivery": "Delivered to site"
+   },
+   "options": [
+    "ISO tank",
+    "Frac tank",
+    "Mixing tank"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/iso-tank-for-hire-cutout.webp",
+     "width": 1161,
+     "height": 869,
+     "alt": "Green ISO tank container for lease",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/frac-tank-trailer-cutout.webp",
+     "width": 1543,
+     "height": 592,
+     "alt": "Red Four Lines frac tank on a tractor unit",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/frac-tank-road.webp",
+     "width": 1800,
+     "height": 1200,
+     "alt": "Red Four Lines frac tank on the road",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/iso-tanks-orange.webp",
+     "width": 708,
+     "height": 615,
+     "alt": "ISO tanks in orange frames",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/mixing-tanks.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "Yellow and blue framed glycol and chemical tanks",
+     "cutout": false
+    }
+   ],
+   "position": 20
+  },
+  {
+   "id": "product-rental-tankers",
+   "division": "rental",
+   "category": "General Equipment",
+   "name": "Tankers",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/blue-tanker.webp",
+     "width": 874,
+     "height": 800,
+     "alt": "Tankers",
+     "cutout": true
+    }
+   ],
+   "position": 30
+  },
+  {
+   "id": "product-rental-tanker-trailer-hire",
+   "division": "rental",
+   "category": "Field & Site Services",
+   "name": "Tanker & Trailer Hire",
+   "slug": "tanker-trailer-hire",
+   "summary": "Tankers and trailers on hire for projects and peak demand, backed by our own workshop.",
+   "otherNames": [],
+   "specs": {
+    "type": "Tankers, trailers, bulk carriers",
+    "application": "Projects and peak demand",
+    "build": "Maintained in our workshop",
+    "standards": "Inspected before every hire",
+    "finish": "Field maintenance included",
+    "delivery": "Rapid, across the UAE"
+   },
+   "options": [
+    "Short term",
+    "Long term"
+   ],
+   "photos": [
+    {
+     "src": "/images/products/diesel-tanker-rear-cutout.webp",
+     "width": 1947,
+     "height": 1807,
+     "alt": "White Four Lines diesel tanker truck for hire",
+     "cutout": true
+    },
+    {
+     "src": "/images/products/fuel-tankers-white.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "White fuel tankers ready in the yard",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tanker-workshop.webp",
+     "width": 1200,
+     "height": 800,
+     "alt": "Tanker in the Four Lines workshop",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tanker-blue-stripe.webp",
+     "width": 768,
+     "height": 432,
+     "alt": "White tanker truck with a blue stripe at the factory",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/tanker-trailer-blue.webp",
+     "width": 1210,
+     "height": 681,
+     "alt": "Blue tanker trailer in the yard",
+     "cutout": false
+    },
+    {
+     "src": "/images/products/lowbed-trailer.webp",
+     "width": 544,
+     "height": 306,
+     "alt": "Four Lines lowbed trailer seen from behind",
+     "cutout": false
+    }
+   ],
+   "position": 40
+  },
+  {
+   "id": "product-rental-offshore-equipment",
+   "division": "rental",
+   "category": "General Equipment",
+   "name": "Offshore Equipment",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/range/offshore-baskets.webp",
+     "width": 1000,
+     "height": 557,
+     "alt": "Offshore Equipment",
+     "cutout": true
+    }
+   ],
+   "position": 50
+  },
+  {
+   "id": "product-rental-frac-tanks",
+   "division": "rental",
+   "category": "Storage Tanks (Rental Fleet)",
+   "name": "Frac Tanks",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [
+    {
+     "src": "/images/products/frac-tank-trailer-cutout.webp",
+     "width": 1543,
+     "height": 592,
+     "alt": "Frac Tanks",
+     "cutout": true
+    }
+   ],
+   "position": 60
+  },
+  {
+   "id": "product-rental-fuel-tank-rental",
+   "division": "rental",
+   "category": "Storage Tanks (Rental Fleet)",
+   "name": "Fuel Tank (Rental)",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 70
+  },
+  {
+   "id": "product-rental-water-tank-rental",
+   "division": "rental",
+   "category": "Storage Tanks (Rental Fleet)",
+   "name": "Water Tank (Rental)",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 80
+  },
+  {
+   "id": "product-rental-pressure-testing-and-certification",
+   "division": "rental",
+   "category": "Field & Site Services",
+   "name": "Pressure Testing & Certification",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 90
+  },
+  {
+   "id": "product-rental-installation-and-commissioning",
+   "division": "rental",
+   "category": "Field & Site Services",
+   "name": "Installation & Commissioning",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 100
+  },
+  {
+   "id": "product-rental-equipment-mobilization",
+   "division": "rental",
+   "category": "Field & Site Services",
+   "name": "Equipment Mobilization",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 110
+  },
+  {
+   "id": "product-rental-site-modification",
+   "division": "rental",
+   "category": "Field & Site Services",
+   "name": "Site Modification",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 120
+  },
+  {
+   "id": "product-rental-rotary-arm",
+   "division": "rental",
+   "category": "General Equipment",
+   "name": "Rotary Arm",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 130
+  },
+  {
+   "id": "product-rental-annual-maintenance-contract",
+   "division": "rental",
+   "category": "Service Contracts",
+   "name": "Annual Maintenance Contract",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 140
+  },
+  {
+   "id": "product-rental-turnkey-overhaul-package",
+   "division": "rental",
+   "category": "Service Contracts",
+   "name": "Turnkey Overhaul Package",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 150
+  },
+  {
+   "id": "product-rental-operator-supply-and-training",
+   "division": "rental",
+   "category": "Service Contracts",
+   "name": "Operator Supply & Training",
+   "slug": null,
+   "summary": null,
+   "otherNames": [],
+   "specs": {},
+   "options": [],
+   "photos": [],
+   "position": 160
+  }
+ ],
+ "posts": [
+  {
+   "id": "post-above-ground-or-underground-fuel-tank",
+   "slug": "above-ground-or-underground-fuel-tank",
+   "title": "Above ground or underground: choosing a fuel storage tank",
+   "summary": "Both keep fuel safe on site, but they differ in space, inspection and the standard they are built to. Here is how to decide.",
+   "date": "2026-12-21",
+   "category": "storage",
+   "image": {
+    "src": "/images/products/horizontal-storage-tanks.webp",
+    "alt": "Horizontal jet fuel storage tanks"
+   },
+   "body": [
+    {
+     "_type": "block",
+     "_key": "k0001",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0002",
+       "text": "The first question about a fuel tank is often its size. The second should be where it will stand. A tank above the ground and a tank below it can hold the same fuel, yet they ask different things of your site.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0003",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0004",
+       "text": "When above ground makes sense",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0005",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0006",
+       "text": "An above-ground tank can be inspected by walking around it. It goes in faster because there is little digging, and it can be moved if the site changes. It does take up space, and it needs protection from traffic.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0007",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0008",
+       "text": "Temporary or changing sites",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0009",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000a",
+       "text": "Ground that is hard to dig",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000b",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000c",
+       "text": "Teams that want easy inspection",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000d",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000e",
+       "text": "When underground makes sense",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000f",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000g",
+       "text": "An underground tank leaves the yard free and keeps fuel out of the sun. The price is a bigger installation job, and a tank wall that nobody can see. That is why leak protection matters more here.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000h",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000i",
+       "text": "The standard follows the location",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000j",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000k",
+       "text": "UL 142 covers steel tanks for flammable liquids above the ground. UL 58 covers steel tanks below it. Ask for the right one in your enquiry, because a tank built for one place is not approved for the other.",
+       "marks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "post-what-dnv-2-7-1-means-for-offshore-tanks",
+   "slug": "what-dnv-2-7-1-means-for-offshore-tanks",
+   "title": "What DNV 2.7-1 means for an offshore tank",
+   "summary": "A tank that travels to a platform is lifted from a moving ship. This standard is about surviving that lift, again and again.",
+   "date": "2026-12-14",
+   "category": "storage",
+   "image": {
+    "src": "/images/products/iso-tank-green.webp",
+    "alt": "Green Four Lines ISO tank in the yard"
+   },
+   "body": [
+    {
+     "_type": "block",
+     "_key": "k000l",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000m",
+       "text": "On land, a tank container is lifted by a steady crane from steady ground. At sea, the ship moves, the load swings, and the container can land hard. DNV 2.7-1 was written for that situation.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000n",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000o",
+       "text": "What it looks at",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000p",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000q",
+       "text": "The standard covers the container's life from drawing to retirement.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000r",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000s",
+       "text": "The strength of the frame and lifting points",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000t",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000u",
+       "text": "The steel and the welding",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000v",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000w",
+       "text": "Testing before first use",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000x",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k000y",
+       "text": "Marking and regular inspection",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k000z",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0010",
+       "text": "Do you need it?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0011",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0012",
+       "text": "If your tank will be lifted to or from a ship or platform in open sea, ask for it. If it only travels by road, rail or container ship, a standard ISO tank may be all you need.",
+       "marks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "post-buy-or-hire-equipment",
+   "slug": "buy-or-hire-equipment",
+   "title": "Buy or hire? Five questions to ask first",
+   "summary": "Hiring a tank or tanker can cost less than owning one, or more. These five questions usually settle it.",
+   "date": "2026-12-07",
+   "category": "rental",
+   "image": {
+    "src": "/images/products/tanker-workshop.webp",
+    "alt": "Tanker in the Four Lines workshop"
+   },
+   "body": [
+    {
+     "_type": "block",
+     "_key": "k0013",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0014",
+       "text": "There is no general answer to whether hiring is cheaper than buying. It depends on how you work. Go through these questions with the people who will use the equipment.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0015",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0016",
+       "text": "How many months a year will it work?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0017",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0018",
+       "text": "Does the job have an end date?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0019",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001a",
+       "text": "Who will service it, and where?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001b",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001c",
+       "text": "How soon do you need it on site?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001d",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001e",
+       "text": "Will the next job need the same machine?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001f",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001g",
+       "text": "Reading the answers",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001h",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001i",
+       "text": "Short jobs, a fixed end date and an urgent start all point to hiring. Steady work all year, with your own workshop close by, points to buying. If you are in between, start with a hire and decide once you know how much it is used.",
+       "marks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "post-what-to-send-for-a-trailer-quote",
+   "slug": "what-to-send-for-a-trailer-quote",
+   "title": "What to send us when you ask for a trailer quote",
+   "summary": "Six details that save a round of emails and get you a price that matches the job.",
+   "date": "2026-11-30",
+   "category": "mobility",
+   "image": {
+    "src": "/images/products/glass-rack-trailer.webp",
+    "alt": "A-frame trailer with its tractor unit"
+   },
+   "body": [
+    {
+     "_type": "block",
+     "_key": "k001j",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001k",
+       "text": "A trailer is built around its load. The more we know about the load and the route, the closer the first quote will be.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001l",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001m",
+       "text": "The six details",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001n",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001o",
+       "text": "What you will carry, and its weight",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001p",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001q",
+       "text": "The size of the largest piece",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001r",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001s",
+       "text": "How it is loaded and unloaded",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001t",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001u",
+       "text": "The tractor unit it will be pulled by",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001v",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001w",
+       "text": "The countries it will drive in",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001x",
+     "style": "normal",
+     "listItem": "bullet",
+     "level": 1,
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k001y",
+       "text": "How many units, and by when",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k001z",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0020",
+       "text": "Nothing on file yet?",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0021",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0022",
+       "text": "A photo of the trailer you use now is a good start. Tell us what works and what gets in the way, and we can ask about the rest.",
+       "marks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "post-planning-a-generator-enclosure",
+   "slug": "planning-a-generator-enclosure",
+   "title": "Planning a generator enclosure: noise, air and access",
+   "summary": "An enclosure has to keep sound in and let air through. Getting both right starts before the steel is cut.",
+   "date": "2026-11-23",
+   "category": "enclosure",
+   "image": {
+    "src": "/images/products/genset-container.webp",
+    "alt": "Generator container at the factory"
+   },
+   "body": [
+    {
+     "_type": "block",
+     "_key": "k0023",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0024",
+       "text": "A generator needs a lot of air, and air needs openings. Sound leaves through the same openings. Every enclosure is a balance between the two.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0025",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0026",
+       "text": "Noise",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0027",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k0028",
+       "text": "Start with the limit at the nearest neighbour, not at the machine. Distance does part of the work, and it decides how much the walls and louvres have to do.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k0029",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k002a",
+       "text": "Air",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k002b",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k002c",
+       "text": "In Gulf summers the air is hot before it reaches the engine. Larger louvres and a clear path through the enclosure help the machine keep its output.",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k002d",
+     "style": "h2",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k002e",
+       "text": "Access",
+       "marks": []
+      }
+     ]
+    },
+    {
+     "_type": "block",
+     "_key": "k002f",
+     "style": "normal",
+     "markDefs": [],
+     "children": [
+      {
+       "_type": "span",
+       "_key": "k002g",
+       "text": "Think about the person who will change the filters. Doors in the right place cost little on a drawing and a great deal later.",
+       "marks": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "certificates": [
+  {
+   "id": "certificate-dnv-2-7-1",
+   "name": "DNV 2.7-1",
+   "about": "Type approval for a 20 ft offshore tank container",
+   "validUntil": "2021-11-23",
+   "note": null,
+   "file": "/certificates/four-lines-dnv-2-7-1.pdf",
+   "picture": "/certificates/four-lines-dnv-2-7-1.webp",
+   "position": 10
+  },
+  {
+   "id": "certificate-iso-9001-2015",
+   "name": "ISO 9001:2015",
+   "about": "Quality management",
+   "validUntil": "2020-09-24",
+   "note": null,
+   "file": "/certificates/four-lines-iso-9001-2015.pdf",
+   "picture": "/certificates/four-lines-iso-9001-2015.webp",
+   "position": 20
+  },
+  {
+   "id": "certificate-iso-14001-2015",
+   "name": "ISO 14001:2015",
+   "about": "Environmental management",
+   "validUntil": "2020-09-24",
+   "note": null,
+   "file": "/certificates/four-lines-iso-14001-2015.pdf",
+   "picture": "/certificates/four-lines-iso-14001-2015.webp",
+   "position": 30
+  },
+  {
+   "id": "certificate-ohsas-18001-2007",
+   "name": "OHSAS 18001:2007",
+   "about": "Occupational health and safety",
+   "validUntil": "2020-09-24",
+   "note": null,
+   "file": "/certificates/four-lines-ohsas-18001-2007.pdf",
+   "picture": "/certificates/four-lines-ohsas-18001-2007.webp",
+   "position": 40
+  },
+  {
+   "id": "certificate-ul-58",
+   "name": "UL 58",
+   "about": "Underground tanks for flammable liquids",
+   "validUntil": null,
+   "note": "UL listing, printed in 2018",
+   "file": "/certificates/four-lines-ul-58.pdf",
+   "picture": "/certificates/four-lines-ul-58.webp",
+   "position": 50
+  },
+  {
+   "id": "certificate-ul-142",
+   "name": "UL 142",
+   "about": "Aboveground tanks for flammable liquids",
+   "validUntil": null,
+   "note": "UL listing, printed in 2018",
+   "file": "/certificates/four-lines-ul-142.pdf",
+   "picture": "/certificates/four-lines-ul-142.webp",
+   "position": 60
+  }
+ ]
+}

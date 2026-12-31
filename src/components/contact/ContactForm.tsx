@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { use, useId, useState, type FormEvent } from "react";
 import { ArrowRight, Mail } from "lucide-react";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
-import { PRODUCTS, productsIn } from "@/lib/products";
-import { RANGE } from "@/lib/range";
+import { ProductNames } from "@/components/contact/ProductNames";
 import { mailLink, whatsappLink } from "@/lib/contact";
 import { SITE_URL } from "@/lib/site";
 import Field, { FIELD, LABEL } from "@/components/contact/Field";
@@ -62,12 +61,8 @@ export default function ContactForm({
   const [opened, setOpened] = useState(false);
   const listId = useId();
   const jobId = useId();
-  const names = [
-    ...new Set([
-      ...(division ? productsIn(division) : PRODUCTS).map((p) => p.name),
-      ...(division ? RANGE[division] : Object.values(RANGE).flat()).flatMap((c) => c.items.map((i) => i.name)),
-    ]),
-  ];
+  const byDivision = use(ProductNames);
+  const names = division ? byDivision[division] : [...new Set(Object.values(byDivision).flat())];
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -5,7 +5,8 @@ import DivisionSections from "@/components/division/DivisionSections";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbs, fitDescription, pageData, pageMeta } from "@/lib/seo";
-import { PRODUCTS, productPath } from "@/lib/products";
+import { getContent } from "@/lib/content";
+import { hasCard, hasPage, toCard } from "@/lib/products";
 import { DIVISIONS, DIVISION_BY_ID, divisionTitle, isDivisionId } from "@/lib/divisions";
 
 type Props = { params: Promise<{ division: string }> };
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DivisionPage({ params }: Props) {
   const { division } = await params;
   if (!isDivisionId(division)) notFound();
+  const { products } = await getContent();
   return (
     <>
       <JsonLd data={breadcrumbs([{ name: DIVISION_BY_ID[division].name, path: `/divisions/${division}` }])} />
@@ -38,11 +40,11 @@ export default async function DivisionPage({ params }: Props) {
           "CollectionPage",
           DIVISION_BY_ID[division].name,
           `/divisions/${division}`,
-          PRODUCTS.filter((p) => p.division === division).map((p) => ({ name: p.name, path: productPath(p) }))
+          products.filter(hasPage).filter((p) => p.division === division)
         )}
       />
       <HeroSection initialDivision={division} />
-      <DivisionSections initialDivision={division} />
+      <DivisionSections initialDivision={division} products={products.filter(hasCard).map(toCard)} />
       <Footer />
     </>
   );

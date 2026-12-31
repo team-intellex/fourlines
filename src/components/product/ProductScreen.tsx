@@ -23,9 +23,8 @@ import {
 } from "lucide-react";
 import { DIVISION_BY_ID } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
-import { productPath, productsIn, type Product, type ProductPhoto, type SpecLabel } from "@/lib/products";
+import type { ProductCard, ProductPage, ProductPhoto, SpecLabel } from "@/lib/products";
 import EnquiryLink from "@/components/contact/EnquiryLink";
-import ProductPath from "@/components/product/ProductPath";
 import ProductPicture, { PhotoPlaceholder } from "@/components/product/ProductPicture";
 
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand";
@@ -110,15 +109,14 @@ function Slide({ photo, first }: { photo: ProductPhoto; first: boolean }) {
  * Product page as one full screen: the product large in the middle, small
  * cards of facts around it, the division's products along the foot. Every part
  * comes from the product's data and leaves its place to the others when that
- * data is missing. Desktop sizes are "smallest + growth * --k", from 570px to
+ * data is missing. `path` is the bar that says where the visitor is. Desktop sizes are "smallest + growth * --k", from 570px to
  * 900px high; phones stack the same parts.
  */
-export default function ProductScreen({ product }: { product: Product }) {
+export default function ProductScreen({ product, siblings, path }: { product: ProductPage; siblings: (ProductCard & { path: string })[]; path: ReactNode }) {
   const d = DIVISION_BY_ID[product.division];
   const { photos, options } = product;
-  const siblings = productsIn(product.division);
-  const index = siblings.findIndex((p) => p.slug === product.slug);
-  const near = (by: number) => productPath(siblings[(index + by + siblings.length) % siblings.length]);
+  const index = siblings.findIndex((p) => p.id === product.id);
+  const near = (by: number) => siblings[(index + by + siblings.length) % siblings.length].path;
   const pick = (labels: SpecLabel[]) => labels.flatMap((l) => product.specs.filter((s) => s.label === l));
   const specification = pick(SPECIFICATION);
   const materials = pick(["Materials"])[0]?.value.split(",");
@@ -148,7 +146,7 @@ export default function ProductScreen({ product }: { product: Product }) {
         background: `radial-gradient(60% 70% at 50% 42%, #fff, transparent 75%), radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, ${d.color} 20%, white), transparent), radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, ${d.color} 24%, white), transparent), color-mix(in srgb, ${d.color} 9%, #f3f5f8)`,
       }}
     >
-      <ProductPath product={product} />
+      {path}
 
       <div className="relative flex min-h-0 flex-1 flex-col gap-5 lg:grid lg:grid-cols-[var(--l)_minmax(0,1fr)_var(--r)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-[calc(6px+6*var(--k))]">
         {/* ── Name ── */}
@@ -287,9 +285,9 @@ export default function ProductScreen({ product }: { product: Product }) {
           {siblings.map((p, i) => {
             const on = i === index;
             return (
-              <li key={p.slug} className="min-w-0">
+              <li key={p.id} className="min-w-0">
                 <Link
-                  href={productPath(p)}
+                  href={p.path}
                   aria-current={on ? "page" : undefined}
                   className={`group relative flex h-32 overflow-hidden rounded-[22px] p-4 transition-colors lg:h-[calc(66px+62*var(--k))] lg:p-[calc(8px+8*var(--k))] ${FOCUS} ${on ? "bg-white ring-2 ring-(--ink)" : "bg-white/60 ring-1 ring-white hover:bg-white"}`}
                 >
@@ -303,7 +301,7 @@ export default function ProductScreen({ product }: { product: Product }) {
                   </span>
                   <span aria-hidden="true" className="absolute right-[5%] top-1/2 aspect-square h-[92%] -translate-y-1/2 rounded-full bg-(--soft)" />
                   <span className="absolute inset-y-[9%] right-[3%] w-[47%]">
-                    <ProductPicture photo={p.photos[0]} alt="" sizes="(max-width: 1023px) 40vw, 200px" cutout="inset-0" full="inset-0 rounded-[14px]" className="transition-transform duration-500 ease-out group-hover:scale-105" />
+                    <ProductPicture photo={p.photo} alt="" sizes="(max-width: 1023px) 40vw, 200px" cutout="inset-0" full="inset-0 rounded-[14px]" className="transition-transform duration-500 ease-out group-hover:scale-105" />
                   </span>
                 </Link>
               </li>
@@ -325,7 +323,7 @@ export default function ProductScreen({ product }: { product: Product }) {
 
       {/* Desktop: top right. Phones: stays at the foot of the screen. */}
       <EnquiryLink
-        product={{ division: product.division, name: product.name, category: product.category, photo: photos[0], path: productPath(product) }}
+        product={{ division: product.division, name: product.name, category: product.category, photo: photos[0], path: product.path }}
         className={`sticky bottom-4 z-20 flex h-14 items-center justify-between gap-6 rounded-full bg-(--accent) px-6 text-[15px] font-medium text-(--on-accent) shadow-[0_12px_30px_rgba(20,30,60,0.25)] transition-[filter] hover:brightness-125 lg:absolute lg:bottom-auto lg:right-8 lg:top-[calc(74px+10*var(--k))] lg:h-[calc(40px+12*var(--k))] lg:shadow-none ${FOCUS}`}
       >
         Request a quote

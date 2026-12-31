@@ -5,21 +5,20 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import PostBody, { anchor } from "@/components/blog/PostBody";
 import PostCard, { PostFacts, BOX, QuoteBox } from "@/components/blog/PostCard";
 import { FOCUS_RING, GUTTER } from "@/components/home/styles";
-import { POSTS, categoryOf, postPath, relatedPosts } from "@/lib/blog";
-import { SITE_URL, breadcrumbs, pageMeta } from "@/lib/seo";
+import { categoryOf, plainText, postPath, relatedPosts, toSummary } from "@/lib/blog";
+import { getContent } from "@/lib/content";
+import { SITE_URL, absolute, breadcrumbs, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const generateStaticParams = () => POSTS.map(({ slug }) => ({ slug }));
-
-/** A heading's address within the page. */
-const anchor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const generateStaticParams = async () => (await getContent()).posts.map(({ slug }) => ({ slug }));
 
 const find = async (params: Props["params"]) => {
   const { slug } = await params;
-  return POSTS.find((p) => p.slug === slug);
+  return (await getContent()).posts.find((p) => p.slug === slug);
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const post = await find(params);
   if (!post) notFound();
-  const related = relatedPosts(post);
-  const headings = post.body.flatMap((part) => part.heading ?? []);
+  const related = relatedPosts(post, (await getContent()).posts);
+  const headings = post.body.filter((b) => b._type === "block" && b.style === "h2").map(plainText);
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "Blog", path: "/blog" }, { name: post.title, path: postPath(post) }])} />
@@ -43,7 +42,7 @@ export default async function PostPage({ params }: Props) {
           description: post.summary,
           datePublished: post.date,
           url: `${SITE_URL}${postPath(post)}`,
-          image: `${SITE_URL}${post.image.src}`,
+          image: absolute(post.image.src),
           articleSection: categoryOf(post).name,
           author: { "@id": `${SITE_URL}/#organization` },
           publisher: { "@id": `${SITE_URL}/#organization` },
@@ -63,38 +62,15 @@ export default async function PostPage({ params }: Props) {
             <p className="mt-5 text-pretty text-lg leading-relaxed text-slate-600 lg:text-xl">{post.summary}</p>
           </header>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
-            <PostFacts post={post} />
+            <PostFacts post={toSummary(post)} />
           </div>
           <div className="relative mt-6 aspect-[3/2] overflow-hidden rounded-[12px] bg-[#f2f2f3] sm:aspect-[2/1]">
             <Image src={post.image.src} alt={post.image.alt} fill priority sizes="(max-width: 1180px) 92vw, 1120px" className="object-cover" />
           </div>
 
           <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[minmax(0,700px)_280px] lg:justify-between">
-            <div className="min-w-0 space-y-10 text-[17px] leading-[1.75] text-slate-700 lg:text-lg">
-              {post.body.map((part, i) => (
-                <section key={i} className="space-y-5">
-                  {part.heading && (
-                    <h2 id={anchor(part.heading)} className="scroll-mt-6 text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#0a1230] lg:text-[28px]">
-                      {part.heading}
-                    </h2>
-                  )}
-                  {part.text?.map((t) => <p key={t}>{t}</p>)}
-                  {part.list && (
-                    <ul className="list-disc space-y-2 pl-5 marker:text-brand">
-                      {part.list.map((item) => (
-                        <li key={item} className="pl-2">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {part.image && (
-                    <div className="relative aspect-[3/2] overflow-hidden rounded-[8px] bg-[#f2f2f3]">
-                      <Image src={part.image.src} alt={part.image.alt} fill sizes="(max-width: 740px) 92vw, 700px" className="object-cover" />
-                    </div>
-                  )}
-                </section>
-              ))}
+            <div className="min-w-0 text-[17px] leading-[1.75] text-slate-700 lg:text-lg">
+              <PostBody body={post.body} />
             </div>
             <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
               {headings.length > 1 && (
@@ -125,7 +101,7 @@ export default async function PostPage({ params }: Props) {
             <ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:mt-9 lg:grid-cols-3">
               {related.map((p) => (
                 <li key={p.slug} className="min-w-0 sm:max-lg:last:hidden">
-                  <PostCard post={p} heading="h3" />
+                  <PostCard post={toSummary(p)} heading="h3" />
                 </li>
               ))}
             </ul>

@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   // Keeps the small "N" badge off the preview.
   devIndicators: false,
   images: {
+    // Pictures uploaded in Sanity.
+    remotePatterns: [new URL("https://cdn.sanity.io/images/**")],
     // AVIF first: about a third smaller than WebP for these machine photos.
     formats: ["image/avif", "image/webp"],
     // Sharper than the default 75, still small in AVIF.

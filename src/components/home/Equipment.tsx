@@ -6,20 +6,31 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { DIVISION_BY_ID } from "@/lib/divisions";
-import { findProduct, productPath, type Product } from "@/lib/products";
+import type { ProductCard } from "@/lib/products";
 import { FOCUS_RING, GUTTER, WordFill, useMotion } from "@/components/home/motion";
 
-const pick = (division: string, slug: string) => findProduct(division, slug) as Product;
-
-const FEATURED = pick("mobility", "fuel-water-tankers");
+/** The products shown here, by division and the last part of their address. */
+const FEATURED = ["mobility", "fuel-water-tankers"];
 const CARDS = [
-  { product: pick("storage", "iso-tanks"), tag: "Storage" },
-  { product: pick("enclosure", "generator-housings"), tag: "Enclosure" },
-  { product: pick("rental", "iso-frac-tank-leasing"), tag: "Rental" },
-  { product: pick("mobility", "tipper-truck-bodies"), tag: "Mobility" },
+  ["storage", "iso-tanks"],
+  ["enclosure", "generator-housings"],
+  ["rental", "iso-frac-tank-leasing"],
+  ["mobility", "tipper-truck-bodies"],
 ];
 
-export default function Equipment() {
+/** The chosen product or, if it is no longer on the site, another of its division that isn't shown yet. */
+function choose(products: ProductCard[]) {
+  const shown = new Set<string>();
+  return [FEATURED, ...CARDS].flatMap(([division, slug]) => {
+    const own = products.filter((p) => p.division === division && p.photo && !shown.has(p.id));
+    const product = own.find((p) => p.path?.endsWith(`/${slug}`)) ?? own.find((p) => ![FEATURED, ...CARDS].some(([, s]) => p.path?.endsWith(`/${s}`)));
+    if (product) shown.add(product.id);
+    return product ?? [];
+  });
+}
+
+export default function Equipment({ products }: { products: ProductCard[] }) {
+  const [featured, ...cards] = choose(products);
   const ref = useRef<HTMLElement>(null);
 
   useMotion(ref, (root) => {
@@ -38,6 +49,7 @@ export default function Equipment() {
     });
   });
 
+  if (!featured) return null;
   return (
     <section ref={ref} id="products" className={`bg-white py-24 lg:py-[130px] ${GUTTER}`}>
       <div className="flex flex-wrap items-end justify-between gap-8">
@@ -53,7 +65,7 @@ export default function Equipment() {
 
       <div className="mt-12 grid grid-cols-2 gap-2 @min-[1000px]:grid-cols-4 @min-[1000px]:grid-rows-2">
         <Link
-          href={productPath(FEATURED)}
+          href={featured.path!}
           data-feature
           className={`group relative col-span-2 aspect-square overflow-hidden sm:aspect-[4/3] rounded-lg bg-[#f0f1f3] @min-[1000px]:row-span-2 ${FOCUS_RING}`}
         >
@@ -64,15 +76,15 @@ export default function Equipment() {
           />
           <span data-feature-machine className="absolute inset-x-[3%] top-[4%] block h-[74%]">
             <Image
-              src={FEATURED.photos[0].src}
-              alt={FEATURED.photos[0].alt}
+              src={featured.photo!.src}
+              alt={featured.photo!.alt}
               fill
               sizes="(max-width: 1023px) 100vw, 50vw"
               className="object-contain drop-shadow-[0_24px_24px_rgba(10,18,48,0.3)] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
           </span>
           <span className="absolute bottom-6 left-6 @min-[1000px]:bottom-8 @min-[1000px]:left-8">
-            <span className="block font-display text-lg uppercase tracking-[-0.01em] @min-[1000px]:text-[22px] @min-[1240px]:text-[26px]">{FEATURED.name}</span>
+            <span className="block font-display text-lg uppercase tracking-[-0.01em] @min-[1000px]:text-[22px] @min-[1240px]:text-[26px]">{featured.name}</span>
             <span className="mt-1 block text-sm text-slate-500 @min-[1000px]:text-base">Mobility</span>
           </span>
           <span className="absolute bottom-6 right-6 flex h-12 w-12 items-center justify-center rounded-full bg-white transition-transform duration-300 group-hover:rotate-45 @min-[1000px]:bottom-7 @min-[1000px]:right-7 @min-[1000px]:h-14 @min-[1000px]:w-14">
@@ -80,12 +92,12 @@ export default function Equipment() {
           </span>
         </Link>
 
-        {CARDS.map(({ product, tag }) => {
+        {cards.map((product) => {
           const d = DIVISION_BY_ID[product.division];
           return (
             <Link
-              key={productPath(product)}
-              href={productPath(product)}
+              key={product.id}
+              href={product.path!}
               data-card
               className={`group relative flex aspect-[4/3] min-w-0 flex-col overflow-hidden rounded-lg bg-[#f0f1f3] @min-[1000px]:aspect-auto ${FOCUS_RING}`}
               style={{ ["--ink" as string]: d.light ? "#18220a" : "#ffffff" }}
@@ -98,7 +110,7 @@ export default function Equipment() {
               />
               <span data-card-image className="absolute inset-x-[14%] bottom-[28%] top-[9%] block">
                 <Image
-                  src={product.photos[0].src}
+                  src={product.photo!.src}
                   alt=""
                   fill
                   sizes="(max-width: 1023px) 45vw, 22vw"
@@ -109,7 +121,7 @@ export default function Equipment() {
                 <span className="min-w-0 truncate font-medium @min-[1000px]:text-base">{product.name}</span>
                 <span className="hidden shrink-0 items-center gap-2 opacity-70 sm:flex">
                   <span className="h-1 w-4 rounded-full" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                  {tag}
+                  {d.shortName.charAt(0) + d.shortName.slice(1).toLowerCase()}
                 </span>
               </span>
             </Link>

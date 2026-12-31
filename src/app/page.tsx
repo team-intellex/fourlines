@@ -7,6 +7,8 @@ import BlueprintToBuilt from "@/components/home/BlueprintToBuilt";
 import StartJob from "@/components/home/StartJob";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import { getContent } from "@/lib/content";
+import { hasPage, toCard } from "@/lib/products";
 import { WEBSITE, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -16,13 +18,14 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
-export default function Home() {
+export default async function Home() {
+  const products = (await getContent()).products.filter(hasPage).map(toCard);
   return (
     <div data-brand-cursor="" className="bg-white text-[#0a1230]">
       <JsonLd data={WEBSITE} />
       <HomeHero />
       <DivisionLines />
-      <Equipment />
+      <Equipment products={products} />
       <BlueprintToBuilt />
       <Quarry />
       <StartJob />

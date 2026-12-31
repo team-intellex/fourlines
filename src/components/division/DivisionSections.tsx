@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DIVISION_EVENT, divisionTitle, isDivisionId, type DivisionId } from "@/lib/divisions";
+import type { ProductCard } from "@/lib/products";
 import DivisionIntro from "@/components/division/DivisionIntro";
 import DivisionSolutions from "@/components/division/DivisionSolutions";
 import DivisionsPanel from "@/components/division/DivisionsPanel";
@@ -14,7 +15,7 @@ import DivisionsPanel from "@/components/division/DivisionsPanel";
  * Every division uses the same designed sections (first built for Mobility),
  * filled from DIVISION_CONTENT.
  */
-export default function DivisionSections({ initialDivision = "mobility" }: { initialDivision?: DivisionId }) {
+export default function DivisionSections({ initialDivision = "mobility", products }: { initialDivision?: DivisionId; products: ProductCard[] }) {
   const [division, setDivision] = useState<DivisionId>(initialDivision);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export default function DivisionSections({ initialDivision = "mobility" }: { ini
       {/* keyed so a division change remounts and fades the new sections in */}
       <div key={division} className="division-in">
         <DivisionIntro division={division} />
-        <DivisionSolutions division={division} />
+        <DivisionSolutions division={division} items={products.filter((p) => p.division === division)} />
       </div>
       <DivisionsPanel key={`panel-${division}`} current={division} />
     </>

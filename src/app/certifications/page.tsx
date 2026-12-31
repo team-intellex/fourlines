@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, Download, FileText } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import PageTitle from "@/components/PageTitle";
 import { DISPLAY, FOCUS_RING, GUTTER } from "@/components/home/styles";
-import { CERTIFICATES, POLICIES, UL_NOTICE } from "@/lib/certifications";
+import { POLICIES, UL_NOTICE, certificateNote } from "@/lib/certifications";
 import { contactPath } from "@/lib/contact";
+import { getContent } from "@/lib/content";
 import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -19,7 +20,8 @@ export const metadata: Metadata = pageMeta({
 
 const ARROW = "h-4 w-4 transition-transform duration-300 group-hover:rotate-45";
 
-export default function CertificationsPage() {
+export default async function CertificationsPage() {
+  const { certificates } = await getContent();
   return (
     <div className="bg-white text-[#0a1230]">
       <JsonLd data={breadcrumbs([{ name: "Certifications", path: "/certifications" }])} />
@@ -31,21 +33,27 @@ export default function CertificationsPage() {
         </PageTitle>
 
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-6">
-          {CERTIFICATES.map((c, i) => (
-            <li key={c.file} className="flex min-w-0 flex-col items-center rounded-[14px] border border-slate-200 bg-white px-6 pb-8 pt-8 text-center transition-shadow duration-300 hover:shadow-[0_18px_44px_-20px_rgba(10,18,48,0.28)] lg:pt-10">
-              <a href={`/certificates/${c.file}.pdf`} target="_blank" rel="noopener" aria-label={`Open the ${c.name} certificate`} className={`relative block aspect-[1000/1414] w-full max-w-[270px] overflow-hidden border border-slate-200 ${FOCUS_RING}`}>
-                <Image src={`/certificates/${c.file}.webp`} alt={`${c.name} certificate of Four Lines Industries: ${c.about}`} fill priority={i < 3} sizes="270px" className="object-cover" />
+          {certificates.map((c, i) => (
+            <li key={c.id} className="flex min-w-0 flex-col items-center rounded-[14px] border border-slate-200 bg-white px-6 pb-8 pt-8 text-center transition-shadow duration-300 hover:shadow-[0_18px_44px_-20px_rgba(10,18,48,0.28)] lg:pt-10">
+              <a href={c.file} target="_blank" rel="noopener" aria-label={`Open the ${c.name} certificate`} className={`relative block aspect-[1000/1414] w-full max-w-[270px] overflow-hidden border border-slate-200 ${FOCUS_RING}`}>
+                {c.picture ? (
+                  <Image src={c.picture} alt={`${c.name} certificate of Four Lines Industries${c.about && `: ${c.about}`}`} fill priority={i < 3} sizes="270px" className="object-cover object-top" />
+                ) : (
+                  <span className="flex h-full items-center justify-center bg-[#f1f2f4]">
+                    <FileText className="h-12 w-12 text-slate-400" strokeWidth={1.25} aria-hidden="true" />
+                  </span>
+                )}
               </a>
               <h2 className="mt-7 text-2xl font-semibold tracking-[-0.03em]">{c.name}</h2>
-              <p className="mt-1.5 text-[15px] text-slate-600">{c.note}</p>
-              <a href={`/certificates/${c.file}.pdf`} download aria-label={`Download the ${c.name} certificate`} className={`mt-5 inline-flex h-12 items-center gap-2.5 rounded-full bg-[#0a1230] px-6 text-[15px] font-semibold text-white transition-colors duration-300 hover:bg-brand ${FOCUS_RING}`}>
+              <p className="mt-1.5 text-[15px] text-slate-600">{certificateNote(c)}</p>
+              <a href={c.file} download aria-label={`Download the ${c.name} certificate`} className={`mt-5 inline-flex h-12 items-center gap-2.5 rounded-full bg-[#0a1230] px-6 text-[15px] font-semibold text-white transition-colors duration-300 hover:bg-brand ${FOCUS_RING}`}>
                 <Download className="h-[18px] w-[18px]" aria-hidden="true" />
                 Download
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-slate-500">{UL_NOTICE}</p>
+        {certificates.some((c) => c.name.startsWith("UL")) && <p className="mt-6 text-sm text-slate-500">{UL_NOTICE}</p>}
       </section>
 
       <section className={`bg-[#f1f2f4] py-20 lg:py-[120px] ${GUTTER}`}>

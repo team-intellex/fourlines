@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { DivisionId } from "@/lib/divisions";
 import { DIVISION_CONTENT } from "@/lib/divisionContent";
-import { CATALOGUE } from "@/lib/catalogue";
+import type { ProductCard } from "@/lib/products";
 import ProductLink from "@/components/product/ProductLink";
 import ProductPicture from "@/components/product/ProductPicture";
 
@@ -25,15 +25,15 @@ function rows(count: number): number[] {
 const SPAN: Record<number, string> = { 1: "lg:col-span-12", 2: "lg:col-span-6", 3: "lg:col-span-4", 4: "lg:col-span-3" };
 
 /** "Our wide range of solutions": every product of the division, from the same list as All Products. */
-export default function DivisionSolutions({ division }: { division: DivisionId }) {
+export default function DivisionSolutions({ division, items }: { division: DivisionId; items: ProductCard[] }) {
   const { theme, solutions } = DIVISION_CONTENT[division];
-  const items = CATALOGUE[division];
   const spans = rows(items.length).flatMap((n) => Array<string>(n).fill(SPAN[n]));
   const titleId = `${division}-solutions-title`;
   // One card is always highlighted, as in the design: the last one hovered or
   // focused (the second card to begin with).
   const [active, setActive] = useState(1);
 
+  if (!items.length) return null;
   return (
     <section id="products" aria-labelledby={titleId} className="bg-white text-slate-900">
       {/* Heading and grid share one left edge (~33px from the page edge at
@@ -60,9 +60,8 @@ export default function DivisionSolutions({ division }: { division: DivisionId }
         {/* Only full rows on desktop; on phones an odd first card takes the whole width. */}
         <ul className="mt-7 grid grid-cols-2 gap-1.5 lg:grid-cols-12">
           {items.map((p, i) => (
-            <li key={p.name} className={`min-w-0 division-in ${items.length % 2 && i === 0 ? "col-span-2" : ""} ${spans[i]}`}>
+            <li key={p.id} className={`min-w-0 division-in ${items.length % 2 && i === 0 ? "col-span-2" : ""} ${spans[i]}`}>
               <ProductLink
-                division={division}
                 card={p}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}

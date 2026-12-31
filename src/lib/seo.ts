@@ -13,6 +13,9 @@ const DESCRIPTION_MAX = 160;
 export const fitDescription = (...sentences: string[]) =>
   sentences.reduce((text, s) => (`${text} ${s}`.length <= DESCRIPTION_MAX ? `${text} ${s}` : text));
 
+/** Pictures from Sanity already have a full address, the site's own do not. */
+export const absolute = (src: string) => new URL(src, SITE_URL).href;
+
 const SHARE_IMAGE = { url: "/opengraph-image.png", alt: SITE_NAME };
 
 /**
