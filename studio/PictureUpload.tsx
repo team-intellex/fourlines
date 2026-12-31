@@ -42,7 +42,7 @@ export default function PictureUpload(props: ArrayOfObjectsInputProps) {
           </Text>
           {add}
           <Text size={1} muted={!unnamed} weight={unnamed ? "semibold" : "regular"}>
-            {unnamed ? "Click the yellow pictures to name them, then press Publish." : "Click to rename · Drag ⠿ to move · Press ••• to remove"}
+            {unnamed ? "Click the yellow pictures to name them, then press Publish." : "Click a picture to rename it · Drag its dots “⠿” to change its position · Press “•••” to remove it"}
           </Text>
         </div>
       )}
