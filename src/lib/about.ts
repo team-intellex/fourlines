@@ -19,7 +19,7 @@ export const ABOUT = {
     "Design, fabrication, rental and field service sit under one roof, so the people who draw your equipment work beside the people who build it and keep it running.",
   ],
   photos: [
-    { src: "/images/rental/frac-tank.jpg", alt: "Red Four Lines frac tank on the road through the mountains", caption: "A frac tank on its way to site" },
+    { src: "/images/about/a-frame-trailer-road.webp", alt: "White Four Lines A-frame trailer behind a JAC tractor unit at the roadside", caption: "An A-frame trailer with its tractor unit" },
     { src: "/images/mobility/lowbeds.jpg", alt: "Row of new trailer chassis outside the Four Lines factory", caption: "Our yard in Al Ghail Industrial Zone, UAE" },
   ],
   facts: [
@@ -40,8 +40,8 @@ export const ABOUT = {
 
 /** The machine that stands for each division in the About page's list. */
 export const ABOUT_MACHINES: Record<DivisionId, { src: string; alt: string }> = {
-  mobility: { src: "/images/products/tipper-trucks-cutout.webp", alt: "Fleet of Four Lines tipper trucks with bodies raised" },
-  storage: { src: "/images/products/iso-tank-for-hire-cutout.webp", alt: "Green Four Lines ISO tank in its steel frame" },
-  enclosure: { src: "/images/products/acoustic-louvre-unit-cutout.webp", alt: "Four Lines acoustic generator enclosure" },
-  rental: { src: "/images/products/diesel-tanker-rear-cutout.webp", alt: "White Four Lines diesel tanker truck for hire" },
+  mobility: { src: "/images/range/armored-vehicle.webp", alt: "Orange six-wheel specialty truck with a crane" },
+  storage: { src: "/images/products/blue-mud-tanks-cutout.webp", alt: "Pair of blue mud recirculation tanks" },
+  enclosure: { src: "/images/about/generator-housing-cutout.webp", alt: "Grey generator housing with louvres and an access door" },
+  rental: { src: "/images/range/low-bed-hire.webp", alt: "White Four Lines low bed trailer for hire" },
 };

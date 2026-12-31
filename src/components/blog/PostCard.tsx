@@ -81,5 +81,3 @@ export function QuoteBox({ division = null }: { division?: DivisionId | null }) 
     </div>
   );
 }
-
-export const SampleNote = ({ children }: { children: string }) => <p className="w-fit rounded-[6px] bg-[#f1f2f4] px-3 py-1.5 text-[13px] text-slate-600">{children}</p>;

@@ -85,8 +85,8 @@ export const DIVISIONS: Division[] = [
     tagline: "Store. Process. Perform.",
     menuDescription: "Custom tanks, fuel stations & skids",
     description: "Engineered storage and process solutions for a safer, more efficient tomorrow.",
-    image: "/images/products/iso-tank-for-hire-cutout.webp",
-    imageAlt: "Green Four Lines ISO tank in its steel frame",
+    image: "/images/products/containerised-fuel-storage-cutout.webp",
+    imageAlt: "White Four Lines fuel storage unit with two tanks",
     stats: [
       { value: "50+", label: "Tank types" },
       { label: "Global standards" },
@@ -117,8 +117,8 @@ export const DIVISIONS: Division[] = [
     tagline: "We shield what powers progress.",
     menuDescription: "Acoustic modular generator enclosures",
     description: "Protecting technology, power, and people through smart enclosure solutions.",
-    image: "/images/products/acoustic-louvre-unit-cutout.webp",
-    imageAlt: "Four Lines acoustic generator enclosure",
+    image: "/images/products/mobile-office-cabin-cutout.webp",
+    imageAlt: "White trailer-mounted site office cabin",
     stats: [
       { value: "12", label: "Product lines" },
       { label: "Extreme climates" },

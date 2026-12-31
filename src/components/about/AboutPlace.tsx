@@ -7,7 +7,7 @@ import { ABOUT } from "@/lib/about";
 import { DISPLAY, GUTTER, useMotion, useReveal } from "@/components/home/motion";
 
 const FRAMES = [
-  { box: "col-span-7 lg:col-span-8", ratio: "h-[54cqw] lg:h-[44cqw]", sizes: "(max-width: 1023px) 90vw, 62vw", at: "object-[86%_75%] lg:object-[70%_75%]" },
+  { box: "col-span-7 lg:col-span-8", ratio: "h-[54cqw] lg:h-[44cqw]", sizes: "(max-width: 1023px) 90vw, 62vw", at: "object-[73%_75%] lg:object-[70%_75%]" },
   { box: "col-span-5 lg:col-span-4", ratio: "h-[39cqw] lg:h-[32cqw]", sizes: "(max-width: 1023px) 70vw, 45vw", at: "object-[100%_50%]" },
 ];
 

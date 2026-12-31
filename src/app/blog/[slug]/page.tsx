@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import PostCard, { PostFacts, BOX, QuoteBox, SampleNote } from "@/components/blog/PostCard";
+import PostCard, { PostFacts, BOX, QuoteBox } from "@/components/blog/PostCard";
 import { FOCUS_RING, GUTTER } from "@/components/home/styles";
 import { POSTS, categoryOf, postPath, relatedPosts } from "@/lib/blog";
 import { SITE_URL, breadcrumbs, pageMeta } from "@/lib/seo";
@@ -24,7 +24,7 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await find(params);
-  return post ? pageMeta({ title: post.title, description: post.summary, path: postPath(post), index: !post.sample }) : {};
+  return post ? pageMeta({ title: post.title, description: post.summary, path: postPath(post) }) : {};
 }
 
 export default async function PostPage({ params }: Props) {
@@ -64,7 +64,6 @@ export default async function PostPage({ params }: Props) {
           </header>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
             <PostFacts post={post} />
-            {post.sample && <SampleNote>Sample article, not listed on Google</SampleNote>}
           </div>
           <div className="relative mt-6 aspect-[3/2] overflow-hidden rounded-[12px] bg-[#f2f2f3] sm:aspect-[2/1]">
             <Image src={post.image.src} alt={post.image.alt} fill priority sizes="(max-width: 1180px) 92vw, 1120px" className="object-cover" />

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { CONTACT_MACHINES } from "@/lib/contact";
 import { DIVISIONS, DIVISION_BY_ID, type DivisionId } from "@/lib/divisions";
 import ContactForm from "@/components/contact/ContactForm";
 import { GUTTER, TITLE, HERO_TURN, rideScroll, useMotion } from "@/components/home/motion";
@@ -158,7 +159,7 @@ export default function ContactHero({ start }: { start: ContactStart }) {
             style={{ rotate: `${turns * -90}deg`, transformOrigin: "var(--centre)" }}
           >
             {riding.map(({ id, at }) => {
-              const x = DIVISION_BY_ID[id];
+              const x = CONTACT_MACHINES[id];
               const on = upright({ id, at });
               return (
                 <div
@@ -169,8 +170,8 @@ export default function ContactHero({ start }: { start: ContactStart }) {
                   style={{ rotate: `${at * 90}deg`, transformOrigin: "var(--centre)", opacity: on ? 1 : 0 }}
                 >
                   <Image
-                    src={x.image}
-                    alt={on ? x.imageAlt : ""}
+                    src={x.src}
+                    alt={on ? x.alt : ""}
                     fill
                     priority={at === 0 && !division}
                     loading={at === 0 && !division ? undefined : "eager"}
@@ -184,7 +185,7 @@ export default function ContactHero({ start }: { start: ContactStart }) {
           {/* The other machines, fetched ahead so a pick never waits for its picture. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0">
             {DIVISIONS.map((x) => (
-              <Image key={x.id} src={x.image} alt="" fill sizes="(max-width: 959px) 88vw, 41vw" className="object-contain" />
+              <Image key={x.id} src={CONTACT_MACHINES[x.id].src} alt="" fill sizes="(max-width: 959px) 88vw, 41vw" className="object-contain" />
             ))}
           </div>
         </div>

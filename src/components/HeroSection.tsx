@@ -57,9 +57,9 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#f4ff9a",
     letterShade: "#8da400",
     mainProduct: {
-      image: "/images/products/iso-tank-for-hire-cutout.webp",
-      alt: "Green Four Lines ISO tank in its steel frame",
-      name: "ISO Tanks",
+      image: "/images/products/containerised-fuel-storage-cutout.webp",
+      alt: "White Four Lines fuel storage unit with two tanks",
+      name: "Containerised Fuel Storage",
     },
   },
   {
@@ -73,9 +73,9 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#3fc46a",
     letterShade: "#04461a",
     mainProduct: {
-      image: "/images/products/acoustic-louvre-unit-cutout.webp",
-      alt: "Four Lines acoustic modular power generator enclosure",
-      name: "Modular Acoustic Enclosures",
+      image: "/images/products/mobile-office-cabin-cutout.webp",
+      alt: "White trailer-mounted site office cabin",
+      name: "Site Office Cabin",
     },
   },
   {
@@ -194,9 +194,9 @@ function ringSteps(from: number, to: number) {
 function stageScaleClass(id: string) {
   switch (id) {
     case "storage":
-      return "lg:scale-[1.18]";
+      return "lg:scale-[0.92]";
     case "enclosure":
-      return "";
+      return "lg:scale-[0.9]";
     case "rental":
       return "lg:scale-[1.16]";
     default:

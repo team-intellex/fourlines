@@ -17,16 +17,15 @@ const SHARE_IMAGE = { url: "/opengraph-image.png", alt: SITE_NAME };
 
 /**
  * Everything search engines and link previews need for one page. `path` is its
- * one official address; `index: false` keeps a page that isn't real yet out of search results.
- * A test address is kept out of them as a whole.
+ * one official address. A test address is kept out of search results as a whole.
  */
-export function pageMeta({ title, description, path, index = true }: { title: string; description: string; path: string; index?: boolean }): Metadata {
+export function pageMeta({ title, description, path }: { title: string; description: string; path: string }): Metadata {
   const long = `${title} | Four Lines Industries`;
   const full = path === "/" ? title : long.length <= TITLE_MAX ? long : `${title} | Four Lines`;
   return {
     title: { absolute: full },
     description,
-    ...((!index || !LIVE) && { robots: { index: false } }),
+    ...(!LIVE && { robots: { index: false } }),
     alternates: { canonical: path },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "en", title: full, description, url: path, images: [SHARE_IMAGE] },
     twitter: { card: "summary_large_image", title: full, description, images: [SHARE_IMAGE] },

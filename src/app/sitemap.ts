@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { REAL_POSTS, postPath } from "@/lib/blog";
+import { POSTS, postPath } from "@/lib/blog";
 import { DIVISIONS } from "@/lib/divisions";
 import { PRODUCTS, productPath } from "@/lib/products";
 import { GALLERY } from "@/lib/gallery";
@@ -12,7 +12,7 @@ const IMAGES: Record<string, string[]> = {
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", ...DIVISIONS.map((d) => `/divisions/${d.id}`), "/products", ...PRODUCTS.map(productPath), "/gallery", "/certifications", "/policies", ...(REAL_POSTS.length ? ["/blog", ...REAL_POSTS.map(postPath)] : []), "/about", "/contact"].map((path) => {
+  return ["", ...DIVISIONS.map((d) => `/divisions/${d.id}`), "/products", ...PRODUCTS.map(productPath), "/gallery", "/certifications", "/policies", ...(POSTS.length ? ["/blog", ...POSTS.map(postPath)] : []), "/about", "/contact"].map((path) => {
     const images = IMAGES[path];
     return { url: `${SITE_URL}${path}`, ...(images?.length && { images: images.map((src) => `${SITE_URL}${src}`) }) };
   });

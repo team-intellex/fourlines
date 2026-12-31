@@ -1,14 +1,9 @@
-import { LIVE } from "@/lib/site";
 import type { DivisionId } from "@/lib/divisions";
 import { DIVISION_BY_ID } from "@/lib/divisions";
 
 /**
  * Blog posts. Each is plain data, so posts can later come from a CMS such as
- * Sanity in the same shape.
- *
- * `sample: true` marks a post that shows the design until the client's own
- * articles arrive: the page says so, and it stays out of search results and the
- * sitemap. While every post is a sample, so does the blog page itself.
+ * Sanity in the same shape. With no posts at all, the blog page and its links go.
  */
 export interface Post {
   slug: string;
@@ -22,7 +17,6 @@ export interface Post {
   image: { src: string; alt: string };
   /** In order: parts of the article, each with an optional heading, picture and list. */
   body: { heading?: string; text?: string[]; list?: string[]; image?: { src: string; alt: string } }[];
-  sample?: boolean;
 }
 
 const ALL: Post[] = [
@@ -33,7 +27,6 @@ const ALL: Post[] = [
     date: "2026-12-21",
     category: "storage",
     image: { src: "/images/products/horizontal-storage-tanks.webp", alt: "Horizontal jet fuel storage tanks" },
-    sample: true,
     body: [
       { text: ["The first question about a fuel tank is often its size. The second should be where it will stand. A tank above the ground and a tank below it can hold the same fuel, yet they ask different things of your site."] },
       { heading: "When above ground makes sense", text: ["An above-ground tank can be inspected by walking around it. It goes in faster because there is little digging, and it can be moved if the site changes. It does take up space, and it needs protection from traffic."], list: ["Temporary or changing sites", "Ground that is hard to dig", "Teams that want easy inspection"] },
@@ -48,7 +41,6 @@ const ALL: Post[] = [
     date: "2026-12-14",
     category: "storage",
     image: { src: "/images/products/iso-tank-green.webp", alt: "Green Four Lines ISO tank in the yard" },
-    sample: true,
     body: [
       { text: ["On land, a tank container is lifted by a steady crane from steady ground. At sea, the ship moves, the load swings, and the container can land hard. DNV 2.7-1 was written for that situation."] },
       { heading: "What it looks at", text: ["The standard covers the container's life from drawing to retirement."], list: ["The strength of the frame and lifting points", "The steel and the welding", "Testing before first use", "Marking and regular inspection"] },
@@ -62,7 +54,6 @@ const ALL: Post[] = [
     date: "2026-12-07",
     category: "rental",
     image: { src: "/images/products/tanker-workshop.webp", alt: "Tanker in the Four Lines workshop" },
-    sample: true,
     body: [
       { text: ["There is no general answer to whether hiring is cheaper than buying. It depends on how you work. Go through these questions with the people who will use the equipment."] },
       { list: ["How many months a year will it work?", "Does the job have an end date?", "Who will service it, and where?", "How soon do you need it on site?", "Will the next job need the same machine?"] },
@@ -76,7 +67,6 @@ const ALL: Post[] = [
     date: "2026-11-30",
     category: "mobility",
     image: { src: "/images/products/glass-rack-trailer.webp", alt: "A-frame trailer with its tractor unit" },
-    sample: true,
     body: [
       { text: ["A trailer is built around its load. The more we know about the load and the route, the closer the first quote will be."] },
       { heading: "The six details", list: ["What you will carry, and its weight", "The size of the largest piece", "How it is loaded and unloaded", "The tractor unit it will be pulled by", "The countries it will drive in", "How many units, and by when"] },
@@ -90,7 +80,6 @@ const ALL: Post[] = [
     date: "2026-11-23",
     category: "enclosure",
     image: { src: "/images/products/genset-container.webp", alt: "Generator container at the factory" },
-    sample: true,
     body: [
       { text: ["A generator needs a lot of air, and air needs openings. Sound leaves through the same openings. Every enclosure is a balance between the two."] },
       { heading: "Noise", text: ["Start with the limit at the nearest neighbour, not at the machine. Distance does part of the work, and it decides how much the walls and louvres have to do."] },
@@ -100,10 +89,8 @@ const ALL: Post[] = [
   },
 ];
 
-/** Newest first. The samples never reach the client's own domain. */
-export const POSTS = ALL.filter((p) => !LIVE || !p.sample).sort((a, b) => b.date.localeCompare(a.date));
-/** The client's own articles: these are what search engines may list. */
-export const REAL_POSTS = POSTS.filter((p) => !p.sample);
+/** Newest first. */
+export const POSTS = ALL.toSorted((a, b) => b.date.localeCompare(a.date));
 
 export const postPath = (post: Post) => `/blog/${post.slug}`;
 
