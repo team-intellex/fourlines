@@ -65,8 +65,8 @@ export const PRODUCTS: Product[] = [
     options: ["Semi-trailer", "Truck-mounted", "Multi-compartment"],
     photos: [
       photo("white-tanker-cutout", 2188, 1214, "White tanker semi-trailer behind a tractor unit"),
-      photo("fuel-tanker-yellow", 1600, 1067, "Yellow fuel tanker semi-trailer"),
-      photo("tanker-yellow-rear", 1600, 1066, "Yellow tanker semi-trailer from behind, with its pump"),
+      photo("fuel-tanker-desert", 1600, 1067, "Yellow fuel tanker semi-trailer"),
+      photo("fuel-tanker-pump-rear", 1600, 1066, "Yellow tanker semi-trailer from behind, with its pump"),
       photo("fuel-tankers-white", 1200, 800, "White fuel tankers seen from behind in the yard"),
       photo("tanker-mountain-road", 1600, 1066, "Tanker on a mountain road"),
       photo("tanker-blue-stripe", 768, 432, "White tanker truck with a blue stripe at the factory"),

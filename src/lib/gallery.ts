@@ -16,7 +16,7 @@ export interface GalleryPicture {
 
 /** Every picture in the client's product file, with its captions. Photos first, then design images. */
 export const GALLERY: GalleryPicture[] = [
-  { src: "/images/products/fuel-tanker-yellow.webp", width: 1600, height: 1067, caption: "Fuel tanker semi-trailer", group: "mobility" },
+  { src: "/images/products/fuel-tanker-desert.webp", width: 1600, height: 1067, caption: "Fuel tanker semi-trailer", group: "mobility" },
   { src: "/images/products/glass-rack-trailer.webp", width: 1600, height: 1067, caption: "A-frame trailer with JAC tractor", group: "mobility" },
   { src: "/images/gallery/al-ghail-factory.webp", width: 1440, height: 810, caption: "The Four Lines factory in Al Ghail from the air", group: "company" },
   { src: "/images/products/iso-tank-green.webp", width: 1024, height: 682, caption: "ISO tank at the Al Ghail yard", group: "storage" },
@@ -33,7 +33,7 @@ export const GALLERY: GalleryPicture[] = [
   { src: "/images/products/control-room-interior.webp", width: 545, height: 456, caption: "Control room fit-out", group: "enclosure" },
   { src: "/images/products/horizontal-storage-tanks.webp", width: 896, height: 504, caption: "Horizontal storage tanks", group: "storage" },
   { src: "/images/products/site-office-cabin.webp", width: 1600, height: 1066, caption: "Trailer-mounted site office", group: "rental" },
-  { src: "/images/products/tanker-yellow-rear.webp", width: 1600, height: 1066, caption: "Tanker semi-trailer from behind, with its pump", group: "mobility" },
+  { src: "/images/products/fuel-tanker-pump-rear.webp", width: 1600, height: 1066, caption: "Tanker semi-trailer from behind, with its pump", group: "mobility" },
   { src: "/images/products/mixing-tanks.webp", width: 1200, height: 800, caption: "Mixing tanks for oilfield service", group: "rental" },
   { src: "/images/products/tanker-workshop.webp", width: 1200, height: 800, caption: "Tanker in the workshop", group: "rental" },
   { src: "/images/products/glass-racks-rows.webp", width: 1600, height: 901, caption: "A-frame trailers in the yard", group: "mobility" },

@@ -31,6 +31,12 @@ const InstagramIcon = () => (
   </svg>
 );
 
+const FacebookIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14A28.4 28.4 0 0 0 14.64 2C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4z" />
+  </svg>
+);
+
 const YouTubeIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
     <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
@@ -40,6 +46,7 @@ const YouTubeIcon = () => (
 const SOCIALS = [
   { icon: LinkedInIcon, label: "LinkedIn", href: "https://www.linkedin.com/company/four-lines-industries-l-l-c/" },
   { icon: InstagramIcon, label: "Instagram", href: "https://www.instagram.com/fourlinesindustriesllc/" },
+  { icon: FacebookIcon, label: "Facebook", href: "https://www.facebook.com/fourlinesuae" },
   { icon: YouTubeIcon, label: "YouTube", href: "https://www.youtube.com/channel/UCJaBcT-Q6bpj5Hdlk9DX0sw" },
 ];
 

@@ -40,7 +40,7 @@ export const whatsappLink = (text: string) => `https://wa.me/${CONTACT.whatsapp}
 
 /** The machine each division shows on the Contact page's square. Different from the home page's. */
 export const CONTACT_MACHINES: Record<DivisionId, { src: string; alt: string }> = {
-  mobility: { src: "/images/contact/yellow-tanker-cutout.webp", alt: "Yellow tanker semi-trailer behind its tractor unit" },
+  mobility: { src: "/images/contact/fuel-tanker-cutout.webp", alt: "Yellow tanker semi-trailer behind its tractor unit" },
   storage: { src: "/images/products/iso-tank-for-hire-cutout.webp", alt: "Green Four Lines ISO tank in its steel frame" },
   enclosure: { src: "/images/products/acoustic-louvre-unit-cutout.webp", alt: "Four Lines acoustic generator enclosure" },
   rental: { src: "/images/products/jet-fuel-storage-tanks-cutout.webp", alt: "Row of horizontal steel fuel storage tanks" },
