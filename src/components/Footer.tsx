@@ -68,7 +68,9 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="relative w-full overflow-hidden text-slate-900" style={{ background: FOOTER_BG, ...pageAccent(pathname) }}>
+    <footer className="relative w-full overflow-hidden bg-white text-slate-900" style={pageAccent(pathname)}>
+      {/* The grey part, cut flat at the foot of the giant word, with both bottom corners rounded. */}
+      <div className="overflow-hidden rounded-b-[clamp(28px,5.5vw,88px)]" style={{ background: FOOTER_BG }}>
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-11 pt-12 lg:pt-[30px] grid grid-cols-2 lg:grid-cols-[minmax(0,36fr)_minmax(0,18fr)_minmax(0,27fr)_minmax(0,20fr)] gap-x-6 gap-y-10 lg:gap-0">
         <div className="min-w-0 col-span-2 max-sm:[container-type:inline-size] lg:col-span-1">
           {/* The header's logo, a little larger; on phones it fills the width. */}
@@ -154,11 +156,10 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Giant wordmark, fitted edge to edge; its foot is cut flat and the two
-          outer bottom corners are rounded, as in the design. */}
+      {/* Giant wordmark, fitted edge to edge; its foot is cut flat. */}
       <div
         ref={wordRef}
-        className="relative mt-12 lg:mt-[92px] overflow-hidden rounded-b-[1.25rem] sm:rounded-b-[2rem] lg:rounded-b-[2.75rem]"
+        className="relative mt-12 lg:mt-[92px] overflow-hidden"
         aria-hidden="true"
       >
         <svg viewBox="0 0 1000 112" className="block w-full h-auto" preserveAspectRatio="none">
@@ -173,6 +174,7 @@ export default function Footer() {
             FOUR LINES
           </text>
         </svg>
+      </div>
       </div>
 
       <div className="relative bg-white">

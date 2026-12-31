@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useCallback, type CSSProperties, type Ref } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
@@ -136,16 +136,17 @@ const PAGE_BG = "linear-gradient(180deg, #eaeff4 0%, #eaeff4 58%, #ffffff 96%)";
  * Pictures drawn from the site's font (160px of light around a 2613 x 352 word
  * at 400px type), so every browser shows them alike. --type is the type size.
  */
-function Wordmark({ onCard = false }: { onCard?: boolean }) {
+function Wordmark({ onCard = false, boxRef }: { onCard?: boolean; boxRef?: Ref<HTMLDivElement> }) {
   const layers: CSSProperties[] = onCard
     ? [letterMask("shade"), letterMask("light")]
     : [{ background: "url(/images/wordmark-page.webp) 0 0 / 100% 100%" }];
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22vh] lg:pt-[17vh]"
+      className="absolute inset-0 flex items-start justify-center pointer-events-none select-none pt-[22svh] lg:pt-[17svh]"
     >
       <div
+        ref={boxRef}
         className="relative shrink-0 [--type:14cqw] md:[--type:12cqw] lg:[--type:14.47cqw]"
         style={{
           width: "calc(var(--type) * 7.3325)",
@@ -174,6 +175,31 @@ const SHAPE_CORNER_RX = 150; // corner radius in a 0–1000 viewBox (15% of the 
 const SHAPE_CORNER_LANDSCAPE = { x: 0.47, y: 0.18 };
 const SHAPE_CORNER_PORTRAIT = { x: 0.5, y: 0.12 }; // phones/tablets: keep the bottom-left text column off the card
 
+// Phones and tablets get the card drawn on a canvas the size of the hero. As a
+// page element it is over 4000 pixels wide on a phone, and Safari repaints
+// something that big in pieces while it turns, which flickers.
+const DRAWN = "(max-width: 1023px), (pointer: coarse)";
+
+interface CardLook {
+  stops: string[];
+  shade: string;
+  light: string;
+}
+
+/** One letter picture filled with one colour, at the size it is drawn. */
+function tinted(img: HTMLImageElement, colour: string, w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext("2d");
+  if (!ctx) return c;
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
 // Thumbnail row for a given active slide: the next three in ring order.
 function ringAfter(index: number) {
   return Array.from({ length: SLIDE_COUNT - 1 }, (_, k) => (index + k + 1) % SLIDE_COUNT);
@@ -189,11 +215,11 @@ function ringSteps(from: number, to: number) {
 function stageScaleClass(id: string) {
   switch (id) {
     case "storage":
-      return "scale-[1.12] sm:scale-[1.18]";
+      return "lg:scale-[1.18]";
     case "enclosure":
-      return "scale-[1.25] sm:scale-[1.35]";
+      return "";
     case "rental":
-      return "scale-[1.1] sm:scale-[1.16]";
+      return "lg:scale-[1.16]";
     default:
       return "scale-100";
   }
@@ -252,7 +278,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const thumbBoxRefs = useRef(new Map<string, HTMLDivElement>());
   const titleRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
-  const touchStartX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const transitioningRef = useRef(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   // Cumulative target angle of the coloured shape. Absolute targets mean an
@@ -260,6 +286,111 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   const shapeAngleRef = useRef(0);
   // Live angle/scale of the shape; the DOM transform is derived from these.
   const shapeStateRef = useRef({ angle: 0, scale: 1 });
+  // The extra turn and growth from scrolling the hero away.
+  const scrollTurnRef = useRef({ turn: 0, grow: 1 });
+  // Phones and tablets: the drawn card and what it needs.
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wordRef = useRef<HTMLDivElement>(null);
+  const placeRef = useRef({ W: 0, H: 0, cx: 0, cy: 0, side: 0 });
+  const lookRef = useRef<CardLook | null>(null);
+  const letterImages = useRef<{ shade?: HTMLImageElement; light?: HTMLImageElement }>({});
+  const letterCache = useRef(new Map<string, { key: string; picture: HTMLCanvasElement }>());
+
+  /** Draws the card and the letters on it, exactly as the page elements show them on desktop. */
+  const drawCard = useCallback(() => {
+    const canvas = canvasRef.current;
+    const { W, H, cx, cy, side } = placeRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || !W || !window.matchMedia(DRAWN).matches) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round(W * dpr);
+    const h = Math.round(H * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    // The colours only change while the hero moves to another division.
+    if (!lookRef.current || transitioningRef.current) {
+      const stop = (el: SVGStopElement | null) => (el ? getComputedStyle(el).stopColor : "#000");
+      const letters = cardLettersRef.current;
+      const tone = letters ? getComputedStyle(letters) : null;
+      lookRef.current = {
+        stops: [stop(gradStopLightRef.current), stop(gradStopMidRef.current), stop(gradStopDarkRef.current)],
+        shade: tone?.getPropertyValue("--letter-shade").trim() || "#000",
+        light: tone?.getPropertyValue("--letter-light").trim() || "#fff",
+      };
+    }
+    const look = lookRef.current;
+
+    const rad = Math.PI / 180;
+    const { angle, scale } = shapeStateRef.current;
+    const { turn, grow } = scrollTurnRef.current;
+    const half = side / 2;
+    const rest = (SHAPE_TILT_DEG + angle) * rad;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, w, h);
+    ctx.setTransform(dpr, 0, 0, dpr, cx * dpr, cy * dpr);
+    ctx.rotate(turn * rad + rest);
+    ctx.scale(grow * scale, grow * scale);
+
+    const r = (SHAPE_CORNER_RX / 1000) * side;
+    ctx.beginPath();
+    ctx.moveTo(-half + r, -half);
+    ctx.arcTo(half, -half, half, half, r);
+    ctx.arcTo(half, half, -half, half, r);
+    ctx.arcTo(-half, half, -half, -half, r);
+    ctx.arcTo(-half, -half, half, -half, r);
+    ctx.closePath();
+
+    // The lighting does not turn with the division, only the card does.
+    const line = (x: number, y: number) => {
+      const px = x * Math.cos(rest) + y * Math.sin(rest);
+      const py = -x * Math.sin(rest) + y * Math.cos(rest);
+      return ctx.createLinearGradient(-px, -py, px, py);
+    };
+    const theme = line(half, half);
+    look.stops.forEach((colour, i) => theme.addColorStop(i / 2, colour));
+    ctx.fillStyle = theme;
+    ctx.fill();
+    const sheen = line(half * 0.8, half);
+    sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.01)");
+    sheen.addColorStop(1, "rgba(0,0,0,0.18)");
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    // The raised letters stand still, and show only where the card is.
+    const word = wordRef.current;
+    if (!word) return;
+    const box = [word.offsetLeft * dpr, word.offsetTop * dpr, word.offsetWidth * dpr, word.offsetHeight * dpr] as const;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-atop";
+    for (const name of ["shade", "light"] as const) {
+      const img = letterImages.current[name];
+      if (!img) continue;
+      const key = `${look[name]} ${box[2]} ${box[3]}`;
+      let entry = letterCache.current.get(name);
+      if (entry?.key !== key) {
+        entry = { key, picture: tinted(img, look[name], box[2], box[3]) };
+        letterCache.current.set(name, entry);
+      }
+      ctx.drawImage(entry.picture, ...box);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!window.matchMedia(DRAWN).matches) return;
+    for (const name of ["shade", "light"] as const) {
+      const img = new window.Image();
+      img.onload = () => {
+        letterImages.current[name] = img;
+        drawCard();
+      };
+      img.src = `/images/wordmark-${name}.webp`;
+    }
+  }, [drawCard]);
 
   // Lays the card out from the hero's current size and applies its rotation.
   // The card is a square of side S placed so that, at the resting tilt, its
@@ -302,7 +433,9 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
     const counter = `rotate(${-(SHAPE_TILT_DEG + angle)} 0.5 0.5)`;
     themeGradRef.current?.setAttribute("gradientTransform", counter);
     sheenGradRef.current?.setAttribute("gradientTransform", counter);
-  }, []);
+    placeRef.current = { W, H, cx, cy, side };
+    drawCard();
+  }, [drawCard]);
 
   // Lay the card out on mount and whenever the viewport changes.
   // Tell the navbar which division is on stage so its label can follow.
@@ -327,13 +460,20 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
   // square. It drives variables read by the card's own `rotate`/`scale`
   // properties, so it adds to the division turn above instead of fighting it.
   useMotion(sectionRef, (root) => {
+    const state = scrollTurnRef.current;
     gsap.fromTo(
-      shapeCardRef.current,
-      { "--turn": 0, "--grow": 1 },
+      state,
+      { turn: 0, grow: 1 },
       {
-        "--turn": HERO_TURN.rotate,
-        "--grow": HERO_TURN.scale,
+        turn: HERO_TURN.rotate,
+        grow: HERO_TURN.scale,
         ease: "none",
+        onUpdate: () => {
+          const card = shapeCardRef.current;
+          card?.style.setProperty("--turn", `${state.turn}`);
+          card?.style.setProperty("--grow", `${state.grow}`);
+          drawCard();
+        },
         scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
       }
     );
@@ -687,21 +827,25 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
 
   // Mobile Touch Swipe
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) {
+    const start = touchStart.current;
+    if (!start) return;
+    const diff = start.x - e.changedTouches[0].clientX;
+    // Sideways only: scrolling the page with a slanting thumb must not change the division.
+    if (Math.abs(diff) > 50 && Math.abs(diff) > 1.5 * Math.abs(start.y - e.changedTouches[0].clientY)) {
       if (diff > 0) nextSlide();
       else prevSlide();
     }
-    touchStartX.current = null;
+    touchStart.current = null;
   };
 
   // Interactive subtle cursor tilt on the product stage
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Phones send a mouse move after every tap, which would leave the product tilted.
+    if (!window.matchMedia("(hover: hover)").matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const xPercent = (e.clientX - rect.left) / rect.width - 0.5;
     const yPercent = (e.clientY - rect.top) / rect.height - 0.5;
@@ -741,10 +885,11 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="@container relative w-full h-screen max-h-[100dvh] min-h-[640px] overflow-hidden select-none isolate"
+      className="@container relative w-full h-svh min-h-[600px] lg:min-h-[640px] overflow-hidden select-none isolate"
       style={{ background: PAGE_BG }}
     >
-      <Wordmark />
+      <Wordmark boxRef={wordRef} />
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full will-change-transform drawn:block" />
 
       {/* ─────────────────────────────────────────────────────────────
           1. EXACT FULL ORGANIC ROUNDED PEBBLE SHAPE (User Reference Spec)
@@ -763,7 +908,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
         {/* The card: positioned and rotated by applyShapeTransform. */}
         <div
           ref={shapeCardRef}
-          className="absolute will-change-transform"
+          className="absolute will-change-transform drawn:invisible drawn:will-change-auto"
           style={{ transformOrigin: "50% 50%", rotate: "calc(var(--turn, 0) * 1deg)", scale: "var(--grow, 1)" }}
         >
           {/* No drop shadow: the card sits flat on the page (design request). */}
@@ -818,12 +963,12 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
           ───────────────────────────────────────────────────────────── */}
       <div
         ref={stageLayerRef}
-        className="absolute inset-0 flex items-center justify-center pointer-events-none pt-4 pb-44 sm:pb-56 lg:pb-8"
+        className="absolute inset-x-0 bottom-[262px] top-[84px] flex items-center justify-center pointer-events-none sm:bottom-[320px] sm:top-24 lg:inset-0 lg:pb-8 lg:pt-4"
         style={{ zIndex: 10 }}
       >
         <div
           ref={productContainerRef}
-          className="relative w-[86cqw] max-w-[940px] h-[44vh] sm:h-[42vh] lg:h-[54vh] max-h-[540px] transform-gpu will-change-transform"
+          className="relative w-[86cqw] max-w-[940px] h-full lg:h-[54svh] max-h-[540px] transform-gpu will-change-transform"
           style={{ perspective: 1200, transformStyle: "preserve-3d" }}
         >
           <div ref={stageFlipRef} className="relative w-full h-full will-change-transform">
@@ -840,13 +985,19 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
                   className={`absolute inset-0 ${stageScaleClass(slide.id)}`}
                   style={{ opacity: isActive ? 1 : 0 }}
                 >
+                  {/* Phones and tablets: a plain soft shade instead of a shadow filter, which
+                      Safari redraws on every step of a scroll. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-[6%] inset-y-[12%] hidden translate-y-[8%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.26),rgba(0,0,0,0.12)_55%,transparent)] drawn:block"
+                  />
                   <Image
                     src={slide.mainProduct.image}
                     alt={isActive ? slide.mainProduct.name : ""}
                     fill
                     priority={sIdx === initialIndex}
                     sizes={PRODUCT_SIZES}
-                    className="object-contain object-center drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)]"
+                    className="object-contain object-center drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)] drawn:filter-none"
                   />
                 </div>
               );
@@ -864,7 +1015,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
         <h1
           ref={titleRef}
           aria-label={textSlide.title}
-          className="font-display text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[86px] font-normal uppercase tracking-[-0.01em] text-[#0a0a0a] leading-none select-none drop-shadow-sm whitespace-nowrap"
+          className="font-display text-[min(2.6rem,10.7cqw)] sm:text-6xl lg:text-7xl xl:text-[86px] font-normal uppercase tracking-[-0.01em] text-[#0a0a0a] leading-none select-none drop-shadow-sm drawn:filter-none whitespace-nowrap"
         >
           {/* One span per character so the title can type itself in; keyed by
               slide so a swap mounts fresh nodes that are hidden before paint. */}
@@ -877,7 +1028,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
 
         <p
           ref={descRef}
-          className="font-tertiary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[270px] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
+          className="font-tertiary text-xs sm:text-sm lg:text-base xl:text-[17px] text-gray-400 font-semibold max-w-[min(270px,68cqw)] sm:max-w-sm lg:max-w-[440px] mt-3 leading-snug select-none"
         >
           {textSlide.description}
         </p>
@@ -890,7 +1041,7 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
                CSS transitions of its own; hover effects stay on the button and img
           ───────────────────────────────────────────────────────────── */}
       <div className="absolute z-20 flex items-end pointer-events-auto bottom-40 right-4 gap-5 sm:bottom-52 sm:right-8 lg:bottom-16 lg:right-[6cqw] lg:gap-[1.6cqw] max-lg:gap-0 max-lg:w-[min(100%_-_2rem,420px)]">
-        {queue.map((qIdx) => {
+        {queue.map((qIdx, slot) => {
           const otherSlide = HERO_SLIDES[qIdx];
           return (
             <button
@@ -912,15 +1063,18 @@ export default function HeroSection({ initialDivision = "mobility" }: { initialD
                   alt={otherSlide.mainProduct.name}
                   fill
                   sizes={PRODUCT_SIZES}
-                  className="object-contain object-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110 group-active:scale-95"
+                  className="object-contain object-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)] drawn:filter-none transition-transform duration-300 group-hover:scale-110 group-active:scale-95"
                 />
               </div>
               <span
                 data-thumb-label
                 className={`font-tertiary text-[11px] lg:text-[clamp(11px,0.95cqw,14px)] font-bold uppercase tracking-wider mt-2 text-center truncate max-w-[120px] xl:max-w-[150px] max-lg:max-w-full opacity-90 group-hover:opacity-100 max-lg:opacity-100 transition-colors duration-500 ${
+                  // On phones only the last one lies on the coloured card.
+                  slot < 2 ? "max-sm:text-slate-900! max-sm:drop-shadow-none! max-sm:[text-shadow:none]!" : ""
+                } ${
                   HERO_SLIDES[currentIndex].lightCard
                     ? "text-slate-900 max-lg:[text-shadow:0_1px_2px_rgba(255,255,255,0.6)]"
-                    : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
+                    : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] drawn:filter-none max-lg:[text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_8px_rgba(0,0,0,0.45)]"
                 }`}
               >
                 {otherSlide.divisionName}

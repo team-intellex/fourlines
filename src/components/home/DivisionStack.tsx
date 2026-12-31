@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SiteLink from "@/components/SiteLink";
 import { FOCUS_RING, LINE_COLORS, useMotion } from "@/components/home/motion";
 import { DIVISIONS } from "@/lib/divisions";
@@ -29,6 +30,36 @@ function linePath(i: number, w: number, card: { right: number; top: number }) {
   const x = card.right + lineOut(i, w - card.right);
   const y = card.top + ARRIVAL;
   return `M${x},0 V${y - TURN} Q${x},${y} ${x - TURN},${y}`;
+}
+
+/** Sets off gently, then settles for a long time: no jump on the first frames. */
+const GLIDE = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+/**
+ * A card's opening, waiting at its first frame. The colour grows out of the
+ * point the line touches, and what stands on it follows once it is there. These are the browser's own
+ * animations, of sizes, turns and fades only: the graphics chip runs them by
+ * itself, so they stay smooth while the page is scrolling or busy. Do not move
+ * them to GSAP, which has to set every frame from the page's scripts.
+ */
+function openCard(stop: HTMLElement) {
+  const line = 120;
+  const parts: [string, Keyframe, number, number, string][] = [
+    ["[data-last]", { transform: "scaleX(0)" }, 0, line, "linear"],
+    ["[data-fill]", { transform: `scale(0, ${4 / stop.offsetHeight})` }, line - 20, 1100, GLIDE],
+    ["[data-square]", { transform: "rotate(-90deg)" }, line, 1300, GLIDE],
+    ["[data-arrow]", { transform: "scale(0)" }, 400, 700, "cubic-bezier(0.3, 1.3, 0.5, 1)"],
+    ["[data-copy]", { opacity: 0 }, 620, 550, "ease-out"],
+    ["[data-machine]", { transform: "translateX(24%)", opacity: 0 }, 560, 1000, "cubic-bezier(0.2, 0.7, 0.2, 1)"],
+  ];
+  return parts.flatMap(([part, from, delay, duration, easing]) =>
+    Array.from(stop.querySelectorAll<HTMLElement>(part), (el) => {
+      const to = { ...("transform" in from && { transform: "none" }), ...("opacity" in from && { opacity: 1 }) };
+      const animation = el.animate([from, to], { delay, duration, easing, fill: "backwards" });
+      animation.pause();
+      return animation;
+    })
+  );
 }
 
 /**
@@ -70,30 +101,19 @@ export default function DivisionStack() {
   useMotion(ref, (root) => {
     const media = gsap.matchMedia(root);
     media.add("(max-width: 1023px)", () => {
+      const openings: Animation[] = [];
       root.querySelectorAll<HTMLElement>("[data-stop]").forEach((stop) => {
-        const q = gsap.utils.selector(stop);
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: stop,
-              // The moment this line's tip has rounded its corner.
-              start: `top+=${ARRIVAL} ${TIP * 100}%`,
-            },
-          })
-          .fromTo(q("[data-last]"), { scaleX: 0 }, { scaleX: 1, duration: 0.12, ease: "none" })
-          // The card's colour grows out of the point the line touches. Only sizes, turns and fades: the
-          // phone's graphics chip does those alone, while a moving clip-path is redrawn on every frame.
-          .fromTo(
-            q("[data-fill]"),
-            { scaleX: 0, scaleY: () => 4 / stop.offsetHeight },
-            { scaleX: 1, scaleY: 1, duration: 0.9, ease: "expo.out" },
-            0.1
-          )
-          .fromTo(q("[data-copy]"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, 0.2)
-          .fromTo(q("[data-square]"), { rotate: -104 }, { rotate: -14, duration: 1.2, ease: "power3.out" }, 0.15)
-          .fromTo(q("[data-machine]"), { xPercent: 30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.22)
-          .fromTo(q("[data-arrow]"), { scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 0.2);
+        const opening = openCard(stop);
+        ScrollTrigger.create({
+          trigger: stop,
+          // The moment this line's tip has rounded its corner.
+          start: `top+=${ARRIVAL} ${TIP * 100}%`,
+          once: true,
+          onEnter: () => opening.forEach((a) => a.play()),
+        });
+        openings.push(...opening);
       });
+      return () => openings.forEach((a) => a.cancel());
     });
     return () => media.revert();
   });

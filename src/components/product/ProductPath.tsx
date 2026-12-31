@@ -87,18 +87,18 @@ export default function ProductPath({ product }: { product: Product }) {
       ref={ref}
       aria-label="Choose a product"
       onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(null)}
-      className="relative z-30 grid grid-cols-2 rounded-[20px] bg-white/80 ring-1 ring-white lg:flex lg:w-fit lg:max-w-full"
+      className="relative z-30 grid grid-cols-[auto_minmax(0,1fr)] rounded-[20px] sm:grid-cols-2 bg-white/80 ring-1 ring-white lg:flex lg:w-fit lg:max-w-full"
     >
       {stepsFor(product).map((step, i) => {
         const single = step.choices.length < 2;
         const on = open === i;
         const text = (
           <span className="min-w-0 text-left">
-            <span className="block text-[13px] leading-4 text-slate-600 lg:text-xs">{step.label}</span>
-            <span className="block truncate text-[15px] font-medium leading-5 lg:text-sm lg:leading-[18px]">{step.value}</span>
+            <span className="block text-[11px] leading-4 text-slate-600 sm:text-[13px] lg:text-xs">{step.label}</span>
+            <span className="block text-[13px] font-medium leading-4 tracking-tight sm:truncate sm:text-[15px] sm:leading-5 sm:tracking-normal lg:text-sm lg:leading-[18px]">{step.value}</span>
           </span>
         );
-        const box = "flex h-[60px] w-full items-center justify-between gap-5 px-5 lg:h-[calc(40px+12*var(--k))]";
+        const box = "flex h-full min-h-[52px] w-full items-center justify-between gap-1.5 px-3 py-2 sm:h-[60px] sm:gap-5 sm:px-5 sm:py-0 lg:h-[calc(40px+12*var(--k))]";
         return (
           <div
             key={step.label}
@@ -115,7 +115,7 @@ export default function ProductPath({ product }: { product: Product }) {
                 className={`${box} cursor-pointer rounded-[20px] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand`}
               >
                 {text}
-                <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-300 ${on ? "rotate-180" : ""}`} aria-hidden="true" />
+                <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform sm:h-4 sm:w-4 duration-300 ${on ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
             )}
             {/* Always in the page, so search engines can follow the links. */}
@@ -132,7 +132,7 @@ export default function ProductPath({ product }: { product: Product }) {
                       href={c.href}
                       aria-current={c.on ? "true" : undefined}
                       onClick={() => setOpen(null)}
-                      className={`flex min-h-12 items-center gap-3 rounded-[14px] px-3 py-2 text-[15px] transition-colors hover:bg-[#f1f2f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${c.on ? "font-medium" : ""}`}
+                      className={`flex min-h-12 items-center gap-3 rounded-[14px] px-3 py-2 text-sm transition-colors sm:text-[15px] hover:bg-[#f1f2f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${c.on ? "font-medium" : ""}`}
                     >
                       {c.color && <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} />}
                       {c.product && (
@@ -141,7 +141,7 @@ export default function ProductPath({ product }: { product: Product }) {
                         </span>
                       )}
                       <span className="min-w-0 flex-1">{c.name}</span>
-                      {c.note && <span className="shrink-0 pl-4 text-[13px] font-normal text-slate-500">{c.note}</span>}
+                      {c.note && <span className="shrink-0 pl-3 text-xs font-normal sm:pl-4 sm:text-[13px] text-slate-500">{c.note}</span>}
                       <Check className={`h-4 w-4 shrink-0 ${c.on ? "" : "invisible"}`} aria-hidden="true" />
                     </Link>
                   </li>

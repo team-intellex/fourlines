@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import SiteLink from "@/components/SiteLink";
 import type { MORE_PAGES } from "@/lib/pages";
 import { DIVISIONS, type DivisionId } from "@/lib/divisions";
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
+const LABEL = "font-tertiary text-sm text-slate-500";
 
 interface PhoneMenuProps {
   pages: typeof MORE_PAGES;
@@ -33,9 +34,6 @@ interface PhoneMenuProps {
 export default function PhoneMenu({ pages, open, onClose, onGo, onDivision, pathname, division, contact, style }: PhoneMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
-  // The tiles' pictures load the first time the menu is opened, not with every page.
-  const [opened, setOpened] = useState(false);
-  if (open && !opened) setOpened(true);
 
   // Keyboard focus moves into the menu, and back to the button that opened it.
   useEffect(() => {
@@ -118,114 +116,82 @@ export default function PhoneMenu({ pages, open, onClose, onGo, onDivision, path
           </SiteLink>
         </div>
 
-        <div className="flex flex-1 flex-col px-5 pb-6 pt-4 short:pb-4 short:pt-1 sm:px-8 sm:pb-10 sm:pt-10">
-          <div className="grid gap-8 short:gap-5 sm:grid-cols-2 sm:gap-12">
+        <div className="flex flex-1 flex-col px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2 sm:px-8 sm:pb-10 sm:pt-10">
+          <div className="grid gap-7 short:gap-5 sm:grid-cols-2 sm:gap-14">
             <nav aria-label="Pages">
               <ul>
                 {links.map((l, i) => (
-                  <li key={l.label} className="relative overflow-hidden">
+                  <li key={l.label} className={`border-b border-slate-200 ${rise}`} style={wait(i)}>
                     <SiteLink
                       href={l.href}
                       onGo={() => onGo(l.target)}
                       aria-current={l.current ? "page" : undefined}
-                      style={wait(i)}
-                      className={`flex h-[61px] items-center justify-between font-handel text-[30px] uppercase short:h-12 short:text-[25px] leading-none tracking-[-0.01em] active:text-brand focus:outline-none focus-visible:text-brand sm:h-[102px] sm:text-[44px] ${rise} ${
+                      className={`flex h-[58px] items-center font-handel text-[26px] uppercase leading-none tracking-[-0.01em] active:text-brand focus:outline-none focus-visible:text-brand short:h-[50px] short:text-[23px] sm:h-[84px] sm:text-[38px] ${
                         l.current ? "text-brand" : ""
                       }`}
                     >
                       {l.label}
-                      <ArrowRight
-                        className={`h-5 w-5 ${l.current ? "text-brand" : "text-slate-400"}`}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </SiteLink>
-                    <span
-                      aria-hidden="true"
-                      style={wait(i)}
-                      className={`absolute inset-x-0 bottom-0 h-px origin-left bg-slate-200 transition-[scale] motion-reduce:transition-none ${
-                        open ? "scale-x-100 duration-700 ease-out" : "scale-x-0 duration-150"
-                      }`}
-                    />
-                  </li>
-                ))}
-              </ul>
-              <ul className={`mt-3 flex flex-wrap gap-2 ${rise}`} style={wait(4)}>
-                {pages.map((p) => (
-                  <li key={p.href}>
-                    <SiteLink
-                      href={p.href}
-                      onGo={() => onGo(p.href)}
-                      aria-current={pathname === p.href ? "page" : undefined}
-                      className={`inline-flex h-11 items-center rounded-full border px-4 font-tertiary text-[15px] font-medium short:h-10 ${FOCUS_RING} ${
-                        pathname === p.href ? "border-brand text-brand" : "border-slate-300"
-                      }`}
-                    >
-                      {p.label}
                     </SiteLink>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <nav aria-label="Divisions">
-              <ul className="grid grid-cols-2 gap-2 sm:gap-3">
-                {DIVISIONS.map((d, i) => (
-                  <li key={d.id} className={rise} style={wait(3 + i)}>
-                    <SiteLink
-                      href={`/divisions/${d.id}`}
-                      onGo={() => onDivision(d.id)}
-                      aria-label={d.name}
-                      aria-current={d.id === division ? "page" : undefined}
-                      className={`relative isolate block h-[124px] overflow-hidden short:h-[104px] rounded-2xl p-3.5 transition-transform active:scale-[0.98] sm:h-[198px] sm:p-5 ${FOCUS_RING}`}
-                      style={{ backgroundColor: d.color, color: d.light ? "#18220a" : "#ffffff" }}
-                    >
-                      <span className="flex items-center justify-between font-display text-[17px] uppercase leading-none sm:text-[26px]">
-                        {d.shortName}
-                        {d.id === division && <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -right-[14%] top-[42%] -z-10 aspect-square w-[78%] rounded-[16%] transition-[rotate] duration-1000 ease-out motion-reduce:transition-none ${
-                          d.light ? "bg-white/30" : "bg-white/15"
-                        } ${open ? "-rotate-[14deg] delay-[420ms]" : "-rotate-[104deg]"}`}
-                      />
-                      <span className="absolute bottom-2.5 right-2.5 -z-10 h-[56%] w-[80%]">
-                        {opened && (
-                          <Image
-                            src={d.image}
-                            alt=""
-                            fill
-                            sizes="(max-width: 639px) 40vw, 180px"
-                            className="object-contain object-bottom-right"
-                          />
-                        )}
-                      </span>
-                    </SiteLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <div className="grid content-start gap-6 short:gap-4 sm:gap-10">
+              <nav aria-label="Divisions" className={rise} style={wait(4)}>
+                <h2 className={LABEL}>Divisions</h2>
+                <ul className="mt-2 grid grid-cols-2 gap-2">
+                  {DIVISIONS.map((d) => (
+                    <li key={d.id}>
+                      <SiteLink
+                        href={`/divisions/${d.id}`}
+                        onGo={() => onDivision(d.id)}
+                        aria-label={d.name}
+                        aria-current={d.id === division ? "page" : undefined}
+                        className={`flex h-[52px] items-center gap-3 rounded-xl px-4 font-tertiary text-base font-medium active:bg-slate-200 short:h-12 sm:h-16 ${FOCUS_RING} ${
+                          d.id === division ? "bg-white ring-2 ring-inset ring-brand" : "bg-slate-100"
+                        }`}
+                      >
+                        {/* The site's tilted square, in the division's colour. */}
+                        <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 -rotate-[14deg] rounded-[4px]" style={{ backgroundColor: d.color }} />
+                        {d.shortName.charAt(0) + d.shortName.slice(1).toLowerCase()}
+                      </SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <nav aria-label="More pages" className={rise} style={wait(5)}>
+                <h2 className={LABEL}>More</h2>
+                <ul className="mt-1 grid grid-cols-2 gap-x-2">
+                  {pages.map((p) => (
+                    <li key={p.href}>
+                      <SiteLink
+                        href={p.href}
+                        onGo={() => onGo(p.href)}
+                        aria-current={pathname === p.href ? "page" : undefined}
+                        className={`flex h-11 items-center font-tertiary text-base font-medium active:text-brand short:h-10 ${FOCUS_RING} ${
+                          pathname === p.href ? "text-brand" : ""
+                        }`}
+                      >
+                        {p.label}
+                      </SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
           </div>
 
-          <div className={`mt-auto pt-8 short:pt-5 ${rise}`} style={wait(7)}>
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <SiteLink
-                href={contact}
-                onGo={() => onGo(contact)}
-                className={`inline-flex h-[52px] items-center justify-center rounded-full bg-brand font-tertiary text-[15px] font-semibold text-white ${FOCUS_RING}`}
-              >
-                Request a quote
-              </SiteLink>
-              <SiteLink
-                href={contact}
-                onGo={() => onGo(contact)}
-                className={`inline-flex h-[52px] items-center justify-center rounded-full border border-slate-300 font-tertiary text-[15px] font-semibold ${FOCUS_RING}`}
-              >
-                Sales enquiry
-              </SiteLink>
-            </div>
-            <p className="mt-5 flex short:mt-3.5 items-center justify-between font-tertiary text-xs text-slate-500">
+          <div className={`mt-auto pt-7 short:pt-4 ${rise}`} style={wait(6)}>
+            <SiteLink
+              href={contact}
+              onGo={() => onGo(contact)}
+              className={`flex h-[52px] items-center justify-center rounded-full bg-brand font-tertiary text-base font-semibold text-white sm:max-w-sm ${FOCUS_RING}`}
+            >
+              Request a quote
+            </SiteLink>
+            <p className="mt-4 flex short:mt-3 items-center justify-between font-tertiary text-xs text-slate-500">
               <span>&copy; {new Date().getFullYear()} Four Lines Industries LLC</span>
               <span className="flex items-center gap-1.5">
                 <svg viewBox="0 0 12 6" className="h-2 w-4 shrink-0" aria-hidden="true">

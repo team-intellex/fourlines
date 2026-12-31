@@ -52,7 +52,7 @@ export default function Quarry() {
       {/* Tells the menu bar when the picture is behind it. */}
       <div data-nav-dark="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[118vh] motion-reduce:h-full" />
 
-      <div className="sticky top-0 h-svh min-h-[600px] overflow-hidden [container-type:size]">
+      <div className="sticky top-0 h-lvh min-h-[600px] overflow-hidden [container-type:size]">
         <div aria-hidden="true">
           <Heading />
         </div>
@@ -82,7 +82,8 @@ export default function Quarry() {
           </div>
         </div>
 
-        <div className={`absolute inset-x-0 bottom-8 text-white lg:bottom-12 ${GUTTER}`}>
+        {/* The picture fills the screen with the phone's address bar away; the text stays clear of the bar when it is there. */}
+        <div className={`absolute inset-x-0 bottom-[calc(2rem+100lvh-100svh)] text-white lg:bottom-[calc(3rem+100lvh-100svh)] ${GUTTER}`}>
           <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
             <div data-info className="max-w-[440px]">
               <p className="text-base leading-relaxed lg:text-xl lg:leading-relaxed">Our tipper bodies are built for quarries, dust and heat, load after load.</p>

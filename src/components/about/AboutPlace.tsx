@@ -7,8 +7,8 @@ import { ABOUT } from "@/lib/about";
 import { DISPLAY, GUTTER, useMotion, useReveal } from "@/components/home/motion";
 
 const FRAMES = [
-  { box: "lg:col-span-8", ratio: "aspect-[1.4] lg:aspect-auto lg:h-[44cqw]", sizes: "(max-width: 1023px) 100vw, 62vw", at: "object-[70%_75%]" },
-  { box: "lg:col-span-4", ratio: "aspect-[1.4] lg:aspect-auto lg:h-[32cqw]", sizes: "(max-width: 1023px) 100vw, 45vw", at: "object-[100%_50%]" },
+  { box: "col-span-7 lg:col-span-8", ratio: "h-[54cqw] lg:h-[44cqw]", sizes: "(max-width: 1023px) 90vw, 62vw", at: "object-[86%_75%] lg:object-[70%_75%]" },
+  { box: "col-span-5 lg:col-span-4", ratio: "h-[39cqw] lg:h-[32cqw]", sizes: "(max-width: 1023px) 70vw, 45vw", at: "object-[100%_50%]" },
 ];
 
 /** What Four Lines stands for, told beside its own road and yard photos. */
@@ -45,7 +45,7 @@ export default function AboutPlace() {
         </div>
       </div>
 
-      <div className="mt-16 grid gap-8 lg:mt-[7cqw] lg:grid-cols-12 lg:items-end lg:gap-6">
+      <div className="mt-12 grid grid-cols-12 items-end gap-3 sm:gap-5 lg:mt-[7cqw] lg:gap-6">
         {ABOUT.photos.map((p, i) => (
           <figure key={p.src} className={`min-w-0 ${FRAMES[i].box}`}>
             <div data-frame className={`relative overflow-hidden rounded-[10px] ${FRAMES[i].ratio}`}>
@@ -53,7 +53,7 @@ export default function AboutPlace() {
                 <Image src={p.src} alt={p.alt} fill sizes={FRAMES[i].sizes} className={`object-cover ${FRAMES[i].at}`} />
               </div>
             </div>
-            <figcaption className="mt-3 text-sm text-slate-500">{p.caption}</figcaption>
+            <figcaption className="mt-2.5 text-xs leading-snug text-slate-500 sm:text-sm lg:mt-3">{p.caption}</figcaption>
           </figure>
         ))}
       </div>

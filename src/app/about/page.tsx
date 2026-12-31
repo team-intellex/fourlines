@@ -4,6 +4,7 @@ import AboutStory from "@/components/about/AboutStory";
 import AboutPlace from "@/components/about/AboutPlace";
 import AboutStandards from "@/components/about/AboutStandards";
 import AboutDivisions from "@/components/about/AboutDivisions";
+import StartJob from "@/components/home/StartJob";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbs, pageData, pageMeta } from "@/lib/seo";
@@ -24,7 +25,13 @@ export default function AboutPage() {
       <AboutStory />
       <AboutPlace />
       <AboutStandards />
-      <AboutDivisions />
+      {/* Phones and tablets close with the home page's division bars instead. */}
+      <div className="max-lg:hidden">
+        <AboutDivisions />
+      </div>
+      <div className="lg:hidden">
+        <StartJob />
+      </div>
       <Footer />
     </div>
   );
