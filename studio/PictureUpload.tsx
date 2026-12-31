@@ -38,11 +38,11 @@ export default function PictureUpload(props: ArrayOfObjectsInputProps) {
             Gallery
           </Heading>
           <Text size={1} muted>
-            The pictures visitors see on the Gallery page of the website.
+            Pictures on the website’s Gallery page
           </Text>
           {add}
           <Text size={1} muted={!unnamed} weight={unnamed ? "semibold" : "regular"}>
-            {unnamed ? "The new pictures are yellow. Click each one to give it a name, then press Publish." : "Click a picture to rename it, drag its dots to move it, or press … to remove it."}
+            {unnamed ? "Click the yellow pictures to name them, then press Publish." : "Click to rename · Drag ⠿ to move · Press ••• to remove"}
           </Text>
         </div>
       )}
