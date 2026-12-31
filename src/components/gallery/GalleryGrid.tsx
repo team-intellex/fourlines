@@ -184,7 +184,6 @@ export default function GalleryGrid() {
                 {current.caption}
                 <span className="mt-0.5 block text-sm text-white/70">
                   {groupName(current)}
-                  {current.design && ", design image"}
                 </span>
               </p>
               <div className="flex shrink-0 gap-2">
