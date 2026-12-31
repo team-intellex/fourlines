@@ -1,15 +1,17 @@
 import { Button, Stack, Text } from "@sanity/ui";
 import { useEffect, useRef } from "react";
-import { useSource, type ArrayOfObjectsInputProps } from "sanity";
+import { useSource, type ArrayOfObjectsInputProps, type ObjectSchemaType } from "sanity";
 
 const NoFunctions = () => null;
 
 /** One button to choose one or more pictures at once, without a window for each. */
 export default function PictureUpload(props: ArrayOfObjectsInputProps) {
   const input = useRef<HTMLInputElement>(null);
-  const button = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
   const added = useRef(false);
   const count = props.value?.length ?? 0;
+  const isGallery = (props.schemaType.of[0] as ObjectSchemaType).fields.some((field) => field.name === "caption");
+  const unnamed = isGallery && props.value?.some((picture) => !(picture as { caption?: string }).caption?.trim());
   const assetSource = useSource().form.image.assetSources.find((s) => s.Uploader);
 
   const upload = (files: FileList | null) => {
@@ -20,21 +22,27 @@ export default function PictureUpload(props: ArrayOfObjectsInputProps) {
 
   // New pictures come last: in a long list, go to them.
   useEffect(() => {
-    const list = button.current?.previousElementSibling as HTMLElement | null;
-    if (added.current && list) {
-      list.style.scrollMarginBottom = "100px";
-      list.scrollIntoView({ block: "end", behavior: "smooth" });
-    }
+    if (added.current) end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
     added.current = false;
   }, [count]);
 
+  const add = <Button tone="primary" text={count ? "+ Add new pictures" : "+ Add pictures"} disabled={props.readOnly} onClick={() => input.current?.click()} />;
+  const bar = { position: "sticky", zIndex: 200, display: "grid", gap: 10, paddingBlock: 8, background: "var(--card-bg-color)" } as const;
+
   return (
     <Stack gap={2}>
+      {/* The Gallery is long: its button and the next step stay in sight at the top. */}
+      {isGallery && count > 0 && (
+        <div style={{ ...bar, top: 0 }}>
+          {add}
+          <Text size={1} muted={!unnamed} weight={unnamed ? "semibold" : "regular"} align="center">
+            {unnamed ? "Click each yellow picture to give it a name. Then press Publish." : "Click a picture to rename it. Drag its corner dots to move it. Press … to remove it."}
+          </Text>
+        </div>
+      )}
       {props.renderDefault({ ...props, arrayFunctions: NoFunctions })}
-      {/* Stays in sight below a long list. */}
-      <div ref={button} style={{ position: "sticky", bottom: 0, zIndex: 200, display: "grid", gap: 10, paddingBlock: 8, background: "var(--card-bg-color)" }}>
-        {count > 8 && <Text size={1} muted align="center">Click a picture to name it. Drag it by the dots in its corner to move it. Press … to remove it.</Text>}
-        <Button mode="ghost" text="Choose pictures" disabled={props.readOnly} onClick={() => input.current?.click()} />
+      <div ref={end} style={isGallery ? { display: "grid", paddingBlock: 8 } : { ...bar, bottom: 0 }}>
+        {add}
       </div>
       <input
         ref={input}

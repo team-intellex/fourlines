@@ -18,7 +18,7 @@ export default defineType({
       name: "pictures",
       title: "Pictures",
       type: "array",
-      description: "Press “Choose pictures” to add one or more, best about 1600 pixels wide. They are added at the end. Press Publish when you are done.",
+      description: "These are the pictures on the Gallery page. New ones are added at the end, best about 1600 pixels wide.",
       options: { layout: "grid", collapseItemsAfter: false },
       components: { input: PictureUpload },
       of: [
