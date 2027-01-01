@@ -53,7 +53,7 @@ export const DIVISION_CONTENT: Record<DivisionId, DivisionContent> = {
       headline: ["Your Cargo.", "Our Mobility.", "A Stronger", "Tomorrow."],
       highlight: "Mobility.",
       lede: "Advanced transport equipment, modular systems and integrated solutions for a safer, more efficient and sustainable world.",
-      image: "/images/products/tipper-trucks-cutout.webp",
+      image: "/images/products/tipper-trucks-clear-cutout.webp",
       imageAlt: "Fleet of Four Lines tipper trucks",
       imageRatio: "2239/1169",
       highlights: [

@@ -52,7 +52,7 @@ export const DIVISIONS: Division[] = [
     menuDescription: "Tank trailers, tippers & heavy transport",
     description:
       "From highways to heavy-duty haulage, our engineering keeps industries on the move.",
-    image: "/images/products/tipper-trucks-cutout.webp",
+    image: "/images/products/tipper-trucks-clear-cutout.webp",
     imageAlt: "Fleet of Four Lines tipper trucks with bodies raised",
     stats: [
       { value: "17+", label: "Vehicle types" },

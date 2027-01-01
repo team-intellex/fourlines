@@ -40,7 +40,7 @@ const HERO_SLIDES: HeroSlide[] = [
     letterLight: "#6a4be0",
     letterShade: "#12034f",
     mainProduct: {
-      image: "/images/products/tipper-trucks-cutout.webp",
+      image: "/images/products/tipper-trucks-clear-cutout.webp",
       alt: "Fleet of Four Lines tipper trucks with bodies raised",
       name: "Tipper & Truck Bodies",
     },

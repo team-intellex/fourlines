@@ -68,7 +68,7 @@ export default function Quarry() {
           >
             <div data-picture className="absolute -inset-[2px]">
               <Image
-                src="/images/home-tipper-quarry.webp"
+                src="/images/home-tipper-quarry-4k.webp"
                 alt="White Four Lines tipper trailer raising dust in a quarry at sunset"
                 fill
                 sizes="max(100vw, 168vh)"
