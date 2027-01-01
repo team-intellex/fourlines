@@ -22,12 +22,29 @@ export default function HomeHero() {
   const ref = useRef<HTMLElement>(null);
   const film = useRef<HTMLVideoElement>(null);
 
-  // Phones only start a film by themselves when it is surely muted.
+  // Phones only start a film by themselves when it is surely muted. Safari can
+  // stop it where it starts over, and an iPhone saving power waits for a touch.
   useEffect(() => {
     const video = film.current;
     if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     video.muted = true;
-    video.play().catch(() => {});
+    const play = () => {
+      if (video.paused && !document.hidden) video.play().catch(() => {});
+    };
+    const playAgain = () => {
+      if (video.currentTime < 0.5) play();
+    };
+    play();
+    video.addEventListener("pause", playAgain);
+    video.addEventListener("seeked", playAgain);
+    document.addEventListener("visibilitychange", play);
+    window.addEventListener("touchend", play, { once: true, passive: true });
+    return () => {
+      video.removeEventListener("pause", playAgain);
+      video.removeEventListener("seeked", playAgain);
+      document.removeEventListener("visibilitychange", play);
+      window.removeEventListener("touchend", play);
+    };
   }, []);
 
   useMotion(ref, (root) => {
