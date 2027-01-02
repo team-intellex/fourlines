@@ -2,7 +2,7 @@ import { defineArrayMember, defineField, defineType, type ImageValue, type Refer
 import { divisionName } from "../divisions";
 import { altField, isJpg, largeEnough } from "./picture";
 import CategorySelect from "../CategorySelect";
-import PictureUpload from "../PictureUpload";
+import ProductPictures from "../ProductPictures";
 import ProductSteps from "../ProductSteps";
 import { ProductIcon } from "../icons";
 
@@ -76,15 +76,14 @@ export default defineType({
       title: "Pictures",
       type: "array",
       group: "picture",
-      description: "The first picture is shown everywhere, so use one with the background removed (PNG or WebP), about 1600 pixels wide. The others appear in the gallery on the product's page. Drag to change the order; click a picture to say what it shows.",
       options: { layout: "grid" },
-      components: { input: PictureUpload },
+      components: { input: ProductPictures },
       of: [defineArrayMember({ type: "image", options: { accept: "image/png, image/webp, image/jpeg" }, fields: [altField], validation: (rule) => rule.custom((picture) => largeEnough(picture as ImageValue, 700)).warning() })],
       validation: (rule) => [
         rule
           .custom((photos, { document }) => (!photos?.length && (document as unknown as ProductValue)?.summary?.trim() ? "Without a picture the page says “Photo coming soon”." : true))
           .warning(),
-        rule.custom((photos) => (isJpg(photos?.[0] as ImageValue) ? "The first picture is a JPG, which always has a background. Use a PNG or WebP with the background removed." : true)).warning(),
+        rule.custom((photos) => (isJpg(photos?.[0] as ImageValue) ? "The main picture is a JPG, which always has a background. Use a PNG or WebP with the background removed." : true)).warning(),
       ],
     }),
     defineField({
