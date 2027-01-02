@@ -180,7 +180,7 @@ export const DIVISION_BY_ID = Object.fromEntries(DIVISIONS.map((d) => [d.id, d])
 >;
 
 export function isDivisionId(value: unknown): value is DivisionId {
-  return typeof value === "string" && value in DIVISION_BY_ID;
+  return typeof value === "string" && Object.hasOwn(DIVISION_BY_ID, value);
 }
 
 const TITLES: Record<DivisionId, string> = {
