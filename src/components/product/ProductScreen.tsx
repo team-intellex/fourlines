@@ -195,11 +195,11 @@ export default function ProductScreen({ product, siblings, path }: { product: Pr
           )}
         </div>
 
-        {/* ── Photos and versions ── */}
+        {/* ── Photos and additional details ── */}
         <div className="relative z-10 flex min-h-0 min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-2 lg:justify-end lg:gap-[calc(6px+6*var(--k))]">
           {options.length > 0 && (
             <div className={CARD}>
-              <Heading icon={ListChecks}>Versions</Heading>
+              <Heading icon={ListChecks}>Additional details</Heading>
               <div className="mt-3 lg:mt-[calc(4px+8*var(--k))]">
                 <Chips items={options} />
               </div>

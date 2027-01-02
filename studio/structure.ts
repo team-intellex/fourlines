@@ -32,7 +32,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("certificate").title("Certifications").icon(CertificateIcon),
       S.divider(),
       S.documentTypeListItem("category")
-        .title("Product categories")
+        .title("Sub-categories")
         .icon(CategoryIcon)
-        .child(S.documentTypeList("category").title("Product categories").defaultOrdering([{ field: "division", direction: "asc" }, ...ORDER])),
+        .child(S.documentTypeList("category").title("Sub-categories").defaultOrdering([{ field: "division", direction: "asc" }, ...ORDER])),
     ]);

@@ -68,7 +68,7 @@ export default function ProductSteps(props: ObjectInputProps) {
       <Card borderTop paddingTop={4}>
         <Flex align="center" justify="space-between" gap={4} wrap="wrap">
           <Text size={1} muted>
-            {!ready ? "Fill in the name and category first." : next ? "Press Publish to put it on the website, or Next to add more." : "That is everything. Press Publish to put it on the website."}
+            {!ready ? "Fill in the name, category and sub-category first." : next ? "Press Publish to put it on the website, or Next to add more." : "That is everything. Press Publish to put it on the website."}
           </Text>
           {next && <Button tone="primary" padding={3} text={`Next: ${next.title}`} onClick={() => open(next.name)} />}
         </Flex>

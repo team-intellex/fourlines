@@ -57,7 +57,7 @@ export default defineType({
               'count(*[_type == "product" && !(_id in [$id, "drafts." + $id]) && category._ref == $category && lower(name) == lower($name)])',
               { id, category: category._ref, name }
             );
-            return twin ? "This category already has a product with this name." : true;
+            return twin ? "This sub-category already has a product with this name." : true;
           })
           .warning(),
       ],
@@ -69,7 +69,7 @@ export default defineType({
       to: [{ type: "category" }],
       group: "basics",
       components: { input: CategorySelect },
-      validation: (rule) => rule.required().error("Choose a category, so the product appears on the website."),
+      validation: (rule) => rule.required().error("Choose a category and a sub-category, so the product appears on the website."),
     }),
     defineField({
       name: "photos",
@@ -109,12 +109,12 @@ export default defineType({
     }),
     defineField({
       name: "versions",
-      title: "Versions",
+      title: "Additional details",
       type: "array",
       group: "details",
-      description: "The versions it is built in, one in each line, such as “Single compartment”.",
-      of: [defineArrayMember({ type: "string", validation: (rule) => rule.max(40).warning("Keep each version short.") })],
-      validation: (rule) => rule.unique().error("This version is in the list twice."),
+      description: "Anything else worth adding, one in each line, such as “Single compartment” or “Short term”.",
+      of: [defineArrayMember({ type: "string", validation: (rule) => rule.max(40).warning("Keep each one short.") })],
+      validation: (rule) => rule.unique().error("This is in the list twice."),
     }),
     defineField({
       name: "otherNames",

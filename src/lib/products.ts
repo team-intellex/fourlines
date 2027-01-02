@@ -45,7 +45,7 @@ export interface Product extends ProductCard {
   /** Other names customers use for it. */
   otherNames: string[];
   specs: { label: SpecLabel; value: string }[];
-  /** Versions it is built in. */
+  /** Additional details: anything short worth adding, such as the versions it is built in. */
   options: string[];
   /** The first one stands for the product everywhere; with none, a placeholder does. */
   photos: ProductPhoto[];
